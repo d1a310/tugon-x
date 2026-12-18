@@ -68,7 +68,7 @@ export const StorePage: React.FC = () => {
   }, [products, search, category, condition, onlyInStock, sortBy]);
 
   return (
-    <div className="min-h-screen pt-32 pb-24 lg:pt-36">
+    <div className="min-h-screen pt-24 pb-20 sm:pt-28 lg:pt-36">
       {/* Architectural Masthead */}
       <section className="relative border-b border-white/10 pb-12">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
@@ -77,7 +77,7 @@ export const StorePage: React.FC = () => {
               <span className="font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
                 02 // TUGON-X KAYSERİ MAĞAZA &amp; CANLI STOK
               </span>
-              <h1 className="mt-3 font-[var(--font-display)] text-4xl font-extrabold tracking-tight text-[#F4F2EC] sm:text-6xl">
+              <h1 className="mt-2.5 font-[var(--font-display)] text-[28px] leading-[1.06] font-extrabold tracking-tight text-[#F4F2EC] sm:text-4xl lg:text-5xl">
                 Donanım <span className="text-molten">Envanteri.</span>
               </h1>
               <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#F4F2EC]/60 sm:text-base">

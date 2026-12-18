@@ -172,13 +172,13 @@ export const HomePage: React.FC = () => {
       {/* =================================================================== */}
       {/* MOVEMENT I — MONUMENTAL SPATIAL HERO (3D SCULPTURAL RIG + HOTSPOTS) */}
       {/* =================================================================== */}
-      <section className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden pt-28 pb-0 lg:pt-32">
+      <section className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden pt-24 pb-0 sm:pt-28 lg:pt-32">
         {/* Giant Background Architectural Ghost Wordmark */}
         <div
-          className="pointer-events-none absolute inset-x-0 top-[20%] z-0 overflow-hidden text-center select-none"
+          className="pointer-events-none absolute inset-x-0 top-[22%] z-0 overflow-hidden text-center select-none"
           aria-hidden="true"
         >
-          <div className="text-stroke-ghost font-[var(--font-display)] text-[19vw] leading-[0.82] font-extrabold tracking-[-0.05em] whitespace-nowrap">
+          <div className="text-stroke-ghost font-[var(--font-display)] text-[16vw] leading-[0.84] font-extrabold tracking-[-0.04em] whitespace-nowrap sm:text-[15vw]">
             TUGON—X
           </div>
         </div>
@@ -228,13 +228,13 @@ export const HomePage: React.FC = () => {
                 </div>
               </div>
 
-              <h1 className="mt-6 font-[var(--font-display)] text-[42px] leading-[0.95] font-extrabold tracking-[-0.03em] sm:text-6xl xl:text-[74px]">
+              <h1 className="mt-5 font-[var(--font-display)] text-[30px] leading-[1.02] font-extrabold tracking-[-0.025em] sm:text-5xl lg:text-[54px] xl:text-[60px]">
                 <span className="text-titanium block">DONANIMDA</span>
                 <span className="text-molten block">MÜHENDİSLİK</span>
                 <span className="text-titanium block">ANITI.</span>
               </h1>
 
-              <p className="mt-6 max-w-lg text-sm leading-relaxed text-[#F4F2EC]/65 sm:text-base">
+              <p className="mt-4 max-w-lg text-sm leading-relaxed text-[#F4F2EC]/65 sm:mt-5 sm:text-[15px]">
                 Sıfır ve 12-nokta testli 2. el toplama bilgisayar, şeffaf alım-satım &amp; takas,
                 PTM7950 termal bakım ve kart seviyesi tamir. Beğendiğin donanımı{' '}
                 <strong className="font-semibold text-[#F4F2EC]">sepete ekle</strong>, tek tıkla
@@ -242,13 +242,13 @@ export const HomePage: React.FC = () => {
               </p>
 
               {/* Razor Architectural CTA Strip */}
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+              <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:mt-8 sm:gap-3">
                 <Link
                   to="/magaza"
                   data-cursor="KEŞFET"
-                  className="clip-blade accent-glow group inline-flex items-center gap-3 bg-[var(--accent)] px-7 py-4 font-[var(--font-poster)] text-base font-bold tracking-[0.18em] text-[#050506] transition hover:bg-[#F4F2EC]"
+                  className="clip-blade accent-glow group inline-flex items-center gap-2.5 bg-[var(--accent)] px-5 py-3.5 font-[var(--font-poster)] text-sm font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC] sm:px-7 sm:py-4 sm:text-base"
                 >
-                  <ShoppingBag className="h-4.5 w-4.5" />
+                  <ShoppingBag className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
                   <span>MAĞAZAYA GİR</span>
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Link>
@@ -256,9 +256,9 @@ export const HomePage: React.FC = () => {
                 <Link
                   to="/toplama-pc"
                   data-cursor="TOPLA"
-                  className="clip-notch-tr inline-flex items-center gap-2.5 border border-white/20 bg-black/55 px-6 py-4 font-[var(--font-poster)] text-base font-bold tracking-[0.16em] text-[#F4F2EC] backdrop-blur-md transition hover:border-[var(--accent)] hover:bg-[rgba(var(--accent-rgb),0.14)]"
+                  className="clip-notch-tr inline-flex items-center gap-2 border border-white/20 bg-black/55 px-4 py-3.5 font-[var(--font-poster)] text-sm font-bold tracking-[0.15em] text-[#F4F2EC] transition hover:border-[var(--accent)] hover:bg-[rgba(var(--accent-rgb),0.14)] sm:px-6 sm:py-4 sm:text-base"
                 >
-                  <Cpu className="h-4.5 w-4.5 text-[var(--accent)]" />
+                  <Cpu className="h-4 w-4 text-[var(--accent)] sm:h-4.5 sm:w-4.5" />
                   <span>PC SİHİRBAZI</span>
                 </Link>
 
@@ -268,9 +268,9 @@ export const HomePage: React.FC = () => {
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 border border-[#25D366]/40 bg-[#25D366]/10 px-5 py-4 font-[var(--font-poster)] text-base font-bold tracking-[0.15em] text-[#4ADE80] transition hover:bg-[#25D366] hover:text-[#04180C]"
+                  className="inline-flex items-center gap-2 border border-[#25D366]/40 bg-[#25D366]/10 px-4 py-3.5 font-[var(--font-poster)] text-sm font-bold tracking-[0.14em] text-[#4ADE80] transition hover:bg-[#25D366] hover:text-[#04180C] sm:px-5 sm:py-4 sm:text-base"
                 >
-                  <MessageCircle className="h-4.5 w-4.5" />
+                  <MessageCircle className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
                   <span>WHATSAPP</span>
                 </a>
               </div>
@@ -344,33 +344,33 @@ export const HomePage: React.FC = () => {
                       key={spot.id}
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="absolute top-5 right-5 z-20 border border-[var(--accent)]/60 bg-black/85 px-3.5 py-2.5 backdrop-blur-xl"
+                      className="absolute top-3 right-3 z-20 border border-[var(--accent)]/60 bg-black/88 px-2.5 py-2 sm:top-5 sm:right-5 sm:px-3.5 sm:py-2.5"
                     >
-                      <div className="font-[var(--font-mono)] text-[9px] tracking-[0.22em] text-[var(--accent-soft)]">
+                      <div className="font-[var(--font-mono)] text-[8px] tracking-[0.2em] text-[var(--accent-soft)] sm:text-[9px]">
                         {spot.tag} // CANLI NOKTA
                       </div>
-                      <div className="mt-0.5 font-[var(--font-display)] text-xs font-bold text-white sm:text-sm">
+                      <div className="mt-0.5 font-[var(--font-display)] text-[11px] font-bold text-white sm:text-sm">
                         {spot.title}
                       </div>
-                      <div className="mt-0.5 font-[var(--font-mono)] text-[10px] text-[var(--diag)]">
+                      <div className="mt-0.5 font-[var(--font-mono)] text-[9px] text-[var(--diag)] sm:text-[10px]">
                         {spot.metric}
                       </div>
                     </motion.div>
                   ))}
 
                   {/* Bottom Rig Identification Strip */}
-                  <div className="absolute inset-x-0 bottom-0 z-20 flex flex-wrap items-center justify-between gap-3 border-t border-white/12 bg-black/80 px-5 py-3.5 backdrop-blur-xl">
+                  <div className="absolute inset-x-0 bottom-0 z-20 flex flex-wrap items-center justify-between gap-2 border-t border-white/12 bg-black/85 px-3.5 py-2.5 sm:px-5 sm:py-3.5">
                     <div>
-                      <div className="font-[var(--font-mono)] text-[9px] tracking-[0.24em] text-[var(--accent-soft)]">
+                      <div className="font-[var(--font-mono)] text-[8px] tracking-[0.22em] text-[var(--accent-soft)] sm:text-[9px]">
                         AMİRAL GEMİSİ // TGX-PC01
                       </div>
-                      <div className="font-[var(--font-display)] text-sm font-bold text-white">
+                      <div className="font-[var(--font-display)] text-xs font-bold text-white sm:text-sm">
                         TUGON-X APEX RTX 5080 • 9800X3D
                       </div>
                     </div>
                     <Link
                       to="/magaza"
-                      className="inline-flex items-center gap-1.5 border border-[var(--accent)] bg-[var(--accent)] px-3.5 py-1.5 font-[var(--font-poster)] text-xs font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC]"
+                      className="inline-flex items-center gap-1.5 border border-[var(--accent)] bg-[var(--accent)] px-3 py-1.5 font-[var(--font-poster)] text-xs font-bold tracking-[0.14em] text-[#050506] transition hover:bg-[#F4F2EC] sm:px-3.5"
                     >
                       <span>STOKLARI GÖR</span>
                       <ArrowUpRight className="h-3.5 w-3.5" />
@@ -403,17 +403,17 @@ export const HomePage: React.FC = () => {
       {/* =================================================================== */}
       {/* MOVEMENT II — ARCHITECTURAL BONE-WHITE LAB MANIFESTO & SPLIT CURTAIN */}
       {/* =================================================================== */}
-      <section className="bone-sheet bg-bone-grid relative z-10 border-b border-[#0A0A0D]/15 py-24 lg:py-32">
+      <section className="bone-sheet bg-bone-grid relative z-10 border-b border-[#0A0A0D]/15 py-16 sm:py-24 lg:py-28">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
           {/* Editorial Manifesto Header */}
-          <div className="grid grid-cols-1 gap-8 border-b border-[#0A0A0D]/15 pb-12 lg:grid-cols-12 lg:items-end">
+          <div className="grid grid-cols-1 gap-6 border-b border-[#0A0A0D]/15 pb-10 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-8">
-              <div className="inline-flex items-center gap-2.5 font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-on-light)]">
+              <div className="inline-flex items-center gap-2 font-[var(--font-mono)] text-[10px] font-semibold tracking-[0.22em] text-[var(--accent-on-light)] sm:text-[11px]">
                 <span>FIG. 02</span>
                 <span>//</span>
                 <span>MÜHENDİSLİK MANİFESTOSU</span>
               </div>
-              <h2 className="mt-4 font-[var(--font-display)] text-4xl leading-[0.98] font-extrabold tracking-[-0.03em] text-[#0A0A0D] sm:text-6xl">
+              <h2 className="mt-3 font-[var(--font-display)] text-[26px] leading-[1.06] font-extrabold tracking-[-0.025em] text-[#0A0A0D] sm:text-4xl lg:text-[46px]">
                 “ÇALIŞIYOR” DEMEYİZ.
                 <span className="block text-[var(--accent-on-light)]">ÖLÇER, KANITLARIZ.</span>
               </h2>
@@ -440,12 +440,12 @@ export const HomePage: React.FC = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.45, delay: i * 0.06 }}
-                className="px-4 py-8 sm:px-7"
+                className="px-4 py-6 sm:px-7 sm:py-8"
               >
-                <div className="font-[var(--font-poster)] text-5xl leading-none font-extrabold tracking-tight text-[#0A0A0D] sm:text-6xl">
+                <div className="font-[var(--font-poster)] text-4xl leading-none font-extrabold tracking-tight text-[#0A0A0D] sm:text-5xl">
                   {m.value}
                 </div>
-                <div className="mt-2.5 font-[var(--font-mono)] text-[10px] font-semibold tracking-[0.18em] text-[#0A0A0D]/60">
+                <div className="mt-2 font-[var(--font-mono)] text-[9px] font-semibold tracking-[0.14em] text-[#0A0A0D]/60 sm:text-[10px]">
                   {m.label}
                 </div>
               </motion.div>
@@ -469,7 +469,7 @@ export const HomePage: React.FC = () => {
               <span className="font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
                 FIG. 03 // DÖRT DİSİPLİN — TEK LABORATUVAR
               </span>
-              <h2 className="mt-3 font-[var(--font-display)] text-3xl font-extrabold tracking-tight text-[#F4F2EC] sm:text-5xl">
+              <h2 className="mt-2.5 font-[var(--font-display)] text-2xl font-extrabold tracking-tight text-[#F4F2EC] sm:text-4xl lg:text-[42px]">
                 Hizmet <span className="text-molten">Odalarını Keşfet.</span>
               </h2>
             </div>
@@ -480,7 +480,7 @@ export const HomePage: React.FC = () => {
           </div>
 
           {/* Interactive Kinetic Expanding Blades */}
-          <div className="flex flex-col gap-3 lg:h-[540px] lg:flex-row">
+          <div className="flex flex-col gap-3 lg:h-[500px] lg:flex-row">
             {FOUR_CHAMBERS.map((chamber, idx) => {
               const Icon = chamber.icon;
               const isOpen = activeChamber === idx;
@@ -493,7 +493,7 @@ export const HomePage: React.FC = () => {
                     isOpen
                       ? 'border-[var(--accent)]/70 lg:flex-[2.4]'
                       : 'border-white/12 lg:flex-[0.85] lg:hover:border-white/30'
-                  } min-h-[290px] lg:min-h-0`}
+                  } min-h-[250px] sm:min-h-[280px] lg:min-h-0`}
                 >
                   {/* Full-bleed Studio Photo */}
                   <img
@@ -535,7 +535,7 @@ export const HomePage: React.FC = () => {
                         {chamber.stat}
                       </div>
 
-                      <h3 className="font-[var(--font-display)] text-2xl font-extrabold text-[#F4F2EC] sm:text-3xl">
+                      <h3 className="font-[var(--font-display)] text-xl font-extrabold text-[#F4F2EC] sm:text-2xl">
                         {chamber.title}
                       </h3>
 
@@ -576,7 +576,7 @@ export const HomePage: React.FC = () => {
               <span className="font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
                 FIG. 04 // CANLI ENVANTER &amp; SERGİ
               </span>
-              <h2 className="mt-3 font-[var(--font-display)] text-3xl font-extrabold tracking-tight text-[#F4F2EC] sm:text-5xl">
+              <h2 className="mt-2.5 font-[var(--font-display)] text-2xl font-extrabold tracking-tight text-[#F4F2EC] sm:text-4xl lg:text-[42px]">
                 Sepete Ekle, <span className="text-molten">WhatsApp’tan Teslim Al.</span>
               </h2>
             </div>
@@ -646,7 +646,7 @@ export const HomePage: React.FC = () => {
             <span className="font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.26em] text-[var(--diag)]">
               FIG. 05 // CANLI LABORATUVAR OSİLOSKOBU
             </span>
-            <h2 className="mt-3 font-[var(--font-display)] text-3xl font-extrabold tracking-tight text-[#F4F2EC] sm:text-5xl">
+            <h2 className="mt-2.5 font-[var(--font-display)] text-2xl font-extrabold tracking-tight text-[#F4F2EC] sm:text-4xl lg:text-[42px]">
               6 Aşamalı <span className="text-molten">Mühendislik Protokolü.</span>
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[#F4F2EC]/60">
@@ -728,7 +728,7 @@ export const HomePage: React.FC = () => {
               <span className="font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
                 FIG. 06 // SAHA TESLİMAT SERTİFİKALARI
               </span>
-              <h2 className="mt-3 font-[var(--font-display)] text-3xl font-extrabold text-[#F4F2EC] sm:text-5xl">
+              <h2 className="mt-2.5 font-[var(--font-display)] text-2xl font-extrabold text-[#F4F2EC] sm:text-4xl lg:text-[42px]">
                 Kayseri’de Güvenenler.
               </h2>
             </div>
@@ -782,7 +782,7 @@ export const HomePage: React.FC = () => {
                 <div className="font-[var(--font-mono)] text-[11px] tracking-[0.28em] text-[var(--accent-soft)]">
                   FIG. 07 // KAYSERİ AYNI GÜN DESTEK &amp; DÜRÜST FİYAT
                 </div>
-                <h2 className="mt-4 font-[var(--font-display)] text-3xl leading-[1.02] font-extrabold text-[#F4F2EC] sm:text-5xl">
+                <h2 className="mt-3 font-[var(--font-display)] text-2xl leading-[1.08] font-extrabold text-[#F4F2EC] sm:text-4xl lg:text-[42px]">
                   Hayalindeki Sistemi Kurmaya veya Cihazını Kurtarmaya Hazır mısın?
                 </h2>
                 <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#F4F2EC]/65 sm:text-base">

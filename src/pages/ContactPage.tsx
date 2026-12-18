@@ -59,14 +59,14 @@ export const ContactPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen pt-32 pb-24 lg:pt-36">
+    <div className="min-h-screen pt-24 pb-20 sm:pt-28 lg:pt-36">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
         {/* Header */}
         <div className="max-w-3xl">
           <span className="font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
             07 // TUGON-X BİLGİSAYAR • KAYSERİ İLETİŞİM
           </span>
-          <h1 className="mt-3 font-[var(--font-display)] text-4xl font-extrabold tracking-tight text-[#F4F2EC] sm:text-6xl">
+          <h1 className="mt-2.5 font-[var(--font-display)] text-[26px] leading-[1.08] font-extrabold tracking-tight text-[#F4F2EC] sm:text-4xl lg:text-5xl">
             Tek Hat, <span className="text-molten">Anında Mühendislik Desteği.</span>
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-[#F4F2EC]/60 sm:text-base">

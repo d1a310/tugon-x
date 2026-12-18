@@ -644,7 +644,7 @@ export const AdminPage: React.FC = () => {
   // AUTHENTICATED STORE + PC BUILDER MANAGEMENT CONSOLE
   // =========================================================================
   return (
-    <div className="min-h-screen pt-32 pb-24 lg:pt-36">
+    <div className="min-h-screen pt-24 pb-20 sm:pt-28 lg:pt-36">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
         {/* Top Action Bar */}
         <div className="flex flex-col justify-between gap-5 border-b border-white/10 pb-8 lg:flex-row lg:items-end">
@@ -665,7 +665,7 @@ export const AdminPage: React.FC = () => {
                 </span>
               )}
             </div>
-            <h1 className="mt-2 font-[var(--font-display)] text-3xl font-extrabold text-[#F4F2EC] sm:text-5xl">
+            <h1 className="mt-2 font-[var(--font-display)] text-[26px] leading-[1.08] font-extrabold text-[#F4F2EC] sm:text-4xl lg:text-5xl">
               Mağaza &amp; PC Topla <span className="text-molten">Yönetimi.</span>
             </h1>
           </div>
@@ -723,7 +723,7 @@ export const AdminPage: React.FC = () => {
           >
             <div className="flex items-center gap-3.5">
               <div
-                className={`flex h-10 w-10 items-center justify-center border ${
+                className={`flex h-10 w-10 shrink-0 items-center justify-center border ${
                   activeTab === 'store'
                     ? 'border-[var(--accent)] bg-[var(--accent)] text-[#050506]'
                     : 'border-white/15 text-[#F4F2EC]/60'
@@ -732,15 +732,15 @@ export const AdminPage: React.FC = () => {
                 <ShoppingBag className="h-5 w-5" />
               </div>
               <div>
-                <div className="font-[var(--font-mono)] text-[10px] tracking-[0.2em] text-[var(--accent-soft)]">
+                <div className="font-[var(--font-mono)] text-[9px] tracking-[0.18em] text-[var(--accent-soft)] sm:text-[10px]">
                   01 // VİTRİN &amp; MAĞAZA
                 </div>
-                <div className="font-[var(--font-display)] text-lg font-bold text-white">
+                <div className="font-[var(--font-display)] text-base font-bold text-white sm:text-lg">
                   Mağaza Ürünleri ({storeStats.total})
                 </div>
               </div>
             </div>
-            <span className="font-[var(--font-mono)] text-xs text-[#F4F2EC]/55">
+            <span className="hidden font-[var(--font-mono)] text-xs text-[#F4F2EC]/55 md:inline">
               {storeStats.inStock} stokta • {storeStats.soldOut} tükendi
             </span>
           </button>
@@ -756,7 +756,7 @@ export const AdminPage: React.FC = () => {
           >
             <div className="flex items-center gap-3.5">
               <div
-                className={`flex h-10 w-10 items-center justify-center border ${
+                className={`flex h-10 w-10 shrink-0 items-center justify-center border ${
                   activeTab === 'builder'
                     ? 'border-[var(--accent)] bg-[var(--accent)] text-[#050506]'
                     : 'border-white/15 text-[#F4F2EC]/60'
@@ -765,15 +765,15 @@ export const AdminPage: React.FC = () => {
                 <Cpu className="h-5 w-5" />
               </div>
               <div>
-                <div className="font-[var(--font-mono)] text-[10px] tracking-[0.2em] text-[var(--accent-soft)]">
+                <div className="font-[var(--font-mono)] text-[9px] tracking-[0.18em] text-[var(--accent-soft)] sm:text-[10px]">
                   02 // SİSTEM SİHİRBAZI
                 </div>
-                <div className="font-[var(--font-display)] text-lg font-bold text-white">
+                <div className="font-[var(--font-display)] text-base font-bold text-white sm:text-lg">
                   PC Topla Parçaları ({builderStats.total})
                 </div>
               </div>
             </div>
-            <span className="font-[var(--font-mono)] text-xs text-[#F4F2EC]/55">
+            <span className="hidden font-[var(--font-mono)] text-xs text-[#F4F2EC]/55 md:inline">
               {builderStats.inStock} stokta • {builderStats.soldOut} tükendi
             </span>
           </button>

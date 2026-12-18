@@ -293,7 +293,10 @@ export const CartDrawer: React.FC = () => {
 
               {/* Footer Checkout Action */}
               {items.length > 0 && (
-                <div className="border-t border-white/10 bg-[#0B0B0F] px-6 py-5">
+                <div
+                  style={{ paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}
+                  className="border-t border-white/10 bg-[#0B0B0F] px-5 pt-5 sm:px-6"
+                >
                   <div className="mb-1 flex items-baseline justify-between">
                     <span className="font-[var(--font-mono)] text-[10px] tracking-[0.2em] text-[#F4F2EC]/50">
                       TAHMİNİ TOPLAM

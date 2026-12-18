@@ -257,7 +257,7 @@ export const BuildPcPage: React.FC = () => {
   const gaugeOffset = gaugeCirc * (1 - summary.perfIndex / 100);
 
   return (
-    <div className="min-h-screen pt-32 pb-24 lg:pt-36">
+    <div className="min-h-screen pt-24 pb-20 sm:pt-28 lg:pt-36">
       {/* Header Banner */}
       <section className="relative border-b border-white/10 pb-12">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
@@ -266,7 +266,7 @@ export const BuildPcPage: React.FC = () => {
               <span className="font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
                 03 // İNTERAKTİF TUGON-X SİSTEM MİMARİ KONFİGÜRATÖRÜ
               </span>
-              <h1 className="mt-3 font-[var(--font-display)] text-4xl font-extrabold tracking-tight text-[#F4F2EC] sm:text-6xl">
+              <h1 className="mt-2.5 font-[var(--font-display)] text-[26px] leading-[1.08] font-extrabold tracking-tight text-[#F4F2EC] sm:text-4xl lg:text-5xl">
                 Sıfır, Hibrit veya 2. El <span className="text-molten">Sistemini Kur.</span>
               </h1>
               <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#F4F2EC]/60 sm:text-base">

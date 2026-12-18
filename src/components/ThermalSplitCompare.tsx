@@ -70,9 +70,9 @@ export const ThermalSplitCompare: React.FC = () => {
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25" />
 
         {/* Right Side HUD Callouts */}
-        <div className="pointer-events-none absolute top-4 right-4 border border-[#00E599]/50 bg-black/80 px-3 py-2 font-[var(--font-mono)] text-[10px] backdrop-blur-md">
-          <div className="text-[#00E599]">TUGON-X KALİBRASYON</div>
-          <div className="mt-0.5 text-lg font-bold text-white">61°C / 1650 RPM</div>
+        <div className="pointer-events-none absolute top-2.5 right-2.5 border border-[#00E599]/50 bg-black/85 px-2 py-1.5 font-[var(--font-mono)] text-[8px] sm:top-4 sm:right-4 sm:px-3 sm:py-2 sm:text-[10px]">
+          <div className="text-[#00E599]">TUGON-X LAB</div>
+          <div className="mt-0.5 text-xs font-bold text-white sm:text-base">61°C / 1650 RPM</div>
         </div>
 
         {/* LEFT LAYER (Clipped Thermal Overheat / Raw Unmaintained View) */}
@@ -97,9 +97,9 @@ export const ThermalSplitCompare: React.FC = () => {
           <div className="absolute inset-0 bg-[repeating-linear-gradient(0deg,rgba(255,60,0,0.08)_0px,rgba(255,60,0,0.08)_1px,transparent_1px,transparent_4px)]" />
 
           {/* Left Side Thermal Warning Callout */}
-          <div className="absolute top-4 left-4 border border-[#FF3B00] bg-black/85 px-3 py-2 font-[var(--font-mono)] text-[10px] backdrop-blur-md">
-            <div className="text-[#FF3B00]">TERMAL THROTTLING</div>
-            <div className="mt-0.5 text-lg font-bold text-white">91°C / 3450 RPM</div>
+          <div className="absolute top-2.5 left-2.5 border border-[#FF3B00] bg-black/88 px-2 py-1.5 font-[var(--font-mono)] text-[8px] sm:top-4 sm:left-4 sm:px-3 sm:py-2 sm:text-[10px]">
+            <div className="text-[#FF3B00]">THROTTLING</div>
+            <div className="mt-0.5 text-xs font-bold text-white sm:text-base">91°C / 3450 RPM</div>
           </div>
 
           {/* Hotspot target marker */}
@@ -128,31 +128,31 @@ export const ThermalSplitCompare: React.FC = () => {
 
       {/* Live Interpolated Telemetry Bar */}
       <div className="grid grid-cols-3 divide-x divide-white/10 border-t border-white/10 bg-[#0A0A0D]">
-        <div className="px-4 py-3.5 sm:px-6">
-          <div className="font-[var(--font-mono)] text-[9px] tracking-[0.2em] text-[#F4F2EC]/45">
-            ANLIK ÇEKİRDEK
+        <div className="px-3 py-3 sm:px-6 sm:py-3.5">
+          <div className="font-[var(--font-mono)] text-[8px] tracking-[0.14em] text-[#F4F2EC]/45 sm:text-[9px] sm:tracking-[0.2em]">
+            ÇEKİRDEK
           </div>
           <div
-            className={`mt-0.5 font-[var(--font-poster)] text-2xl font-bold sm:text-3xl ${
+            className={`mt-0.5 font-[var(--font-poster)] text-xl font-bold sm:text-3xl ${
               gpuTemp <= 70 ? 'text-[#00E599]' : 'text-[#FF3B00]'
             }`}
           >
             {gpuTemp}°C
           </div>
         </div>
-        <div className="px-4 py-3.5 sm:px-6">
-          <div className="font-[var(--font-mono)] text-[9px] tracking-[0.2em] text-[#F4F2EC]/45">
+        <div className="px-3 py-3 sm:px-6 sm:py-3.5">
+          <div className="font-[var(--font-mono)] text-[8px] tracking-[0.14em] text-[#F4F2EC]/45 sm:text-[9px] sm:tracking-[0.2em]">
             FAN DEVRİ
           </div>
-          <div className="mt-0.5 font-[var(--font-poster)] text-2xl font-bold text-[#F4F2EC] sm:text-3xl">
+          <div className="mt-0.5 font-[var(--font-poster)] text-xl font-bold text-[#F4F2EC] sm:text-3xl">
             {fanRpm} RPM
           </div>
         </div>
-        <div className="px-4 py-3.5 sm:px-6">
-          <div className="font-[var(--font-mono)] text-[9px] tracking-[0.2em] text-[#F4F2EC]/45">
-            AKUSTİK SES
+        <div className="px-3 py-3 sm:px-6 sm:py-3.5">
+          <div className="font-[var(--font-mono)] text-[8px] tracking-[0.14em] text-[#F4F2EC]/45 sm:text-[9px] sm:tracking-[0.2em]">
+            AKUSTİK
           </div>
-          <div className="mt-0.5 font-[var(--font-poster)] text-2xl font-bold text-[#D9A066] sm:text-3xl">
+          <div className="mt-0.5 font-[var(--font-poster)] text-xl font-bold text-[#D9A066] sm:text-3xl">
             {dbNoise} dBA
           </div>
         </div>

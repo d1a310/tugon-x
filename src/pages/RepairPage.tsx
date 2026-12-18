@@ -80,7 +80,7 @@ export const RepairPage: React.FC = () => {
       : REPAIR_DIAGNOSTICS.filter((c) => c.device === deviceFilter);
 
   return (
-    <div className="min-h-screen pt-32 pb-24 lg:pt-36">
+    <div className="min-h-screen pt-24 pb-20 sm:pt-28 lg:pt-36">
       {/* Header */}
       <section className="relative border-b border-white/10 pb-14">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
@@ -89,7 +89,7 @@ export const RepairPage: React.FC = () => {
               <span className="font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
                 06 // KAYSERİ MİKRO-LEHİMLEME &amp; DONANIM TAMİR SERVİSİ
               </span>
-              <h1 className="mt-3 font-[var(--font-display)] text-4xl font-extrabold tracking-tight text-[#F4F2EC] sm:text-6xl">
+              <h1 className="mt-2.5 font-[var(--font-display)] text-[26px] leading-[1.08] font-extrabold tracking-tight text-[#F4F2EC] sm:text-4xl lg:text-5xl">
                 “Değişecek” Denileni{' '}
                 <span className="text-molten">Kart Seviyesinde Kurtarırız.</span>
               </h1>
@@ -148,7 +148,7 @@ export const RepairPage: React.FC = () => {
             <span className="font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
               // İNTERAKTİF ARIZA TEŞHİS ASİSTANI
             </span>
-            <h2 className="mt-2 font-[var(--font-display)] text-3xl font-extrabold text-[#F4F2EC]">
+            <h2 className="mt-2 font-[var(--font-display)] text-2xl font-extrabold text-[#F4F2EC] sm:text-3xl">
               Cihazındaki Sorunu Seç, Çözüm Yolunu Gör
             </h2>
           </div>
@@ -275,7 +275,7 @@ export const RepairPage: React.FC = () => {
           <span className="font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
             // TAMİR UZMANLIK ALANLARIMIZ
           </span>
-          <h2 className="mt-2 font-[var(--font-display)] text-3xl font-extrabold text-[#F4F2EC]">
+          <h2 className="mt-2 font-[var(--font-display)] text-2xl font-extrabold text-[#F4F2EC] sm:text-3xl">
             Her Seviyede Profesyonel Onarım
           </h2>
         </div>

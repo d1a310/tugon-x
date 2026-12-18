@@ -121,12 +121,12 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
         </div>
 
         {/* Monumental Edge-to-Edge Kinetic Footer Signature */}
-        <div className="group relative my-8 overflow-hidden py-4 select-none">
-          <div className="text-center font-[var(--font-display)] text-[14vw] leading-[0.86] font-extrabold tracking-[-0.04em] text-[#F4F2EC]/[0.06] transition-all duration-700 group-hover:text-[rgba(var(--accent-rgb),0.16)] sm:text-[13.5vw]">
+        <div className="group relative my-6 overflow-hidden py-3 select-none sm:my-8 sm:py-4">
+          <div className="text-center font-[var(--font-display)] text-[12.5vw] leading-[0.88] font-extrabold tracking-[-0.04em] text-[#F4F2EC]/[0.06] transition-all duration-700 group-hover:text-[rgba(var(--accent-rgb),0.16)] sm:text-[11.5vw]">
             TUGON—X
           </div>
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <span className="border border-white/12 bg-[#040405]/90 px-4 py-1.5 font-[var(--font-mono)] text-[10px] tracking-[0.34em] text-[#F4F2EC]/70">
+            <span className="border border-white/12 bg-[#040405]/92 px-3 py-1 font-[var(--font-mono)] text-[9px] tracking-[0.26em] text-[#F4F2EC]/70 sm:px-4 sm:py-1.5 sm:text-[10px] sm:tracking-[0.34em]">
               ATELIER OF SILICON // KAYSERİ
             </span>
           </div>

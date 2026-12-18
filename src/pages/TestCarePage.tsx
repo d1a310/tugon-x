@@ -59,7 +59,7 @@ export const TestCarePage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen pt-32 pb-24 lg:pt-36">
+    <div className="min-h-screen pt-24 pb-20 sm:pt-28 lg:pt-36">
       {/* Header */}
       <section className="relative border-b border-white/10 pb-14">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
@@ -68,7 +68,7 @@ export const TestCarePage: React.FC = () => {
               <span className="font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
                 05 // TUGON-X TERMAL &amp; EKSPERTİZ LABORATUVARI
               </span>
-              <h1 className="mt-3 font-[var(--font-display)] text-4xl font-extrabold tracking-tight text-[#F4F2EC] sm:text-6xl">
+              <h1 className="mt-2.5 font-[var(--font-display)] text-[26px] leading-[1.08] font-extrabold tracking-tight text-[#F4F2EC] sm:text-4xl lg:text-5xl">
                 Isıyı Düşür, <span className="text-molten">2. El Riskini Sıfırla.</span>
               </h1>
               <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#F4F2EC]/60 sm:text-base">
@@ -106,7 +106,7 @@ export const TestCarePage: React.FC = () => {
               <span className="font-[var(--font-mono)] text-[10px] font-semibold tracking-[0.24em] text-[var(--accent-soft)]">
                 İNTERAKTİF TERMAL SİMÜLATÖR // RTX 3080 &amp; GAMING LAPTOP VERİSİ
               </span>
-              <h2 className="mt-1.5 font-[var(--font-display)] text-2xl font-bold text-[#F4F2EC] sm:text-3xl">
+              <h2 className="mt-1.5 font-[var(--font-display)] text-xl font-bold text-[#F4F2EC] sm:text-3xl">
                 Bakım Öncesi vs. TUGON-X Bakım Sonrası Farkı Gör
               </h2>
             </div>
@@ -215,7 +215,7 @@ export const TestCarePage: React.FC = () => {
           <span className="font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
             // ŞEFFAF SERVİS PAKETLERİ
           </span>
-          <h2 className="mt-2 font-[var(--font-display)] text-3xl font-extrabold text-[#F4F2EC] sm:text-4xl">
+          <h2 className="mt-2 font-[var(--font-display)] text-2xl font-extrabold text-[#F4F2EC] sm:text-3xl">
             Bakım &amp; Ekspertiz Paketlerimiz
           </h2>
           <p className="mt-2 text-sm text-[#F4F2EC]/55">

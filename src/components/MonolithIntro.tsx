@@ -203,7 +203,7 @@ export const MonolithIntro: React.FC<MonolithIntroProps> = ({ visible, onComplet
                   ? 'DEVRE ATEŞLENDİ • SİSTEM HAZIR'
                   : 'SİLİKON DEVRE KALİBRASYONU'}
               </span>
-              <span className="opacity-0 sm:opacity-100">FIG. 00 // IGNITION</span>
+              <span className="hidden opacity-100 sm:inline">FIG. 00 // IGNITION</span>
             </div>
           </motion.div>
 
@@ -344,7 +344,7 @@ export const MonolithIntro: React.FC<MonolithIntroProps> = ({ visible, onComplet
                 initial={{ y: '115%', letterSpacing: '0.38em' }}
                 animate={{ y: '0%', letterSpacing: isIgnited ? '0.16em' : '0.26em' }}
                 transition={{ duration: 0.65, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-                className="font-[var(--font-display)] text-4xl font-extrabold text-[#F4F2EC] sm:text-6xl md:text-7xl"
+                className="font-[var(--font-display)] text-3xl font-extrabold text-[#F4F2EC] sm:text-5xl md:text-6xl"
                 style={{
                   textShadow: isIgnited
                     ? `0 0 36px rgba(${palette.rgb.join(',')}, 0.42)`
@@ -360,7 +360,7 @@ export const MonolithIntro: React.FC<MonolithIntroProps> = ({ visible, onComplet
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: 0.35 }}
-              className="mt-4 inline-flex items-center gap-3 border border-white/15 bg-black/80 px-4 py-1.5 font-[var(--font-mono)] text-[10px] tracking-[0.26em] text-[#F4F2EC]/80"
+              className="mt-4 inline-flex items-center gap-2.5 border border-white/15 bg-black/80 px-3 py-1.5 font-[var(--font-mono)] text-[9px] tracking-[0.18em] text-[#F4F2EC]/80 sm:px-4 sm:text-[10px] sm:tracking-[0.26em]"
             >
               <span
                 className="h-1.5 w-1.5"

@@ -168,7 +168,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
           <h3
             className={`mt-2.5 font-[var(--font-display)] font-bold tracking-tight text-[#F4F2EC] transition group-hover:text-white ${
-              featuredWide ? 'text-2xl sm:text-3xl' : 'text-lg'
+              featuredWide ? 'text-xl sm:text-2xl' : 'text-base sm:text-lg'
             }`}
           >
             {product.name}
@@ -214,7 +214,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </div>
 
         {/* Bottom Price + Add-to-Cart / Sold-Out Action */}
-        <div className="mt-6 flex items-end justify-between gap-3 border-t border-white/[0.09] pt-4">
+        <div className="mt-5 flex flex-wrap items-end justify-between gap-2.5 border-t border-white/[0.09] pt-4">
           <div>
             {product.oldPrice && (
               <span className="block font-[var(--font-mono)] text-[11px] text-[#F4F2EC]/35 line-through">
@@ -222,7 +222,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               </span>
             )}
             <span
-              className={`font-[var(--font-poster)] text-3xl leading-none font-bold tracking-wide ${
+              className={`font-[var(--font-poster)] text-2xl leading-none font-bold tracking-wide sm:text-3xl ${
                 isSoldOut ? 'text-[#F4F2EC]/40 line-through' : 'text-[#F4F2EC]'
               }`}
             >
