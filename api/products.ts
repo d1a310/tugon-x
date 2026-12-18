@@ -1,6 +1,6 @@
 import { Redis } from '@upstash/redis';
 import { metric } from '@vercel/functions';
-import { STORE_PRODUCTS, type StockStatus, type StoreProduct } from '../src/data/siteData';
+import { STORE_PRODUCTS, type StockStatus, type StoreProduct } from '../src/data/siteData.js';
 
 const HASH_KEY = 'tugonx:store:items';
 const ORDER_KEY = 'tugonx:store:order';

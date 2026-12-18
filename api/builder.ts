@@ -5,7 +5,7 @@ import {
   type BuilderCatalog,
   type BuilderCategoryKey,
   type BuilderOption,
-} from '../src/data/siteData';
+} from '../src/data/siteData.js';
 
 const CATALOG_KEY = 'tugonx:builder:catalog';
 const INIT_KEY = 'tugonx:builder:initialized';
