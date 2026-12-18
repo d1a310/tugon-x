@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { motion, useScroll, useSpring } from 'framer-motion';
 import { CartProvider } from './context/CartContext';
@@ -44,14 +44,14 @@ const AppShell: React.FC = () => {
   const isAdminRoute = location.pathname.startsWith('/yonetim');
   const [showIntro, setShowIntro] = useState<boolean>(() => !isAdminRoute);
 
-  const handleIntroComplete = () => {
+  const handleIntroComplete = useCallback(() => {
     setShowIntro(false);
-  };
+  }, []);
 
-  const handleReplayIntro = () => {
+  const handleReplayIntro = useCallback(() => {
     window.scrollTo({ top: 0 });
     setShowIntro(true);
-  };
+  }, []);
 
   return (
     <div className="relative min-h-screen bg-[var(--surface-0)] text-[#F4F2EC]">
