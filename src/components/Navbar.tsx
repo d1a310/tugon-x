@@ -34,6 +34,15 @@ export const Navbar: React.FC = () => {
   }, [location.pathname]);
 
   useEffect(() => {
+    if (!mobileOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [mobileOpen]);
+
+  useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -250,7 +259,8 @@ export const Navbar: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-0 top-[66px] bottom-0 z-40 overflow-y-auto border-t border-white/10 bg-[#050507]/98 px-5 py-6 sm:top-[70px] xl:hidden"
+            style={{ paddingBottom: 'max(2rem, env(safe-area-inset-bottom))' }}
+            className="fixed inset-x-0 top-[66px] bottom-0 z-[55] overflow-y-auto border-t border-white/10 bg-[#050507]/98 px-5 py-6 sm:top-[70px] xl:hidden"
           >
             {/* 4-Color Theme Grid for Mobile */}
             <div className="mb-6 border-b border-white/10 pb-5">

@@ -291,86 +291,88 @@ export const HomePage: React.FC = () => {
                 className="relative"
               >
                 {/* Floating Studio Rig fused seamlessly into the WebGL Void */}
-                <div className="relative overflow-hidden border border-white/12 bg-[#060608] shadow-[0_40px_110px_rgba(0,0,0,0.92)]">
-                  <img
-                    src="/images/hero-rig.jpg"
-                    alt="TUGON-X APEX RTX 5080 Özel Toplama Sistem"
-                    className="aspect-[16/11] w-full object-cover"
-                  />
-                  {/* Atmospheric Edge Fusion */}
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050506] via-transparent to-[#050506]/35" />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#050506]/45 via-transparent to-[#050506]/35" />
+                <div className="overflow-hidden border border-white/12 bg-[#060608] shadow-[0_40px_110px_rgba(0,0,0,0.92)]">
+                  <div className="relative">
+                    <img
+                      src="/images/hero-rig.jpg"
+                      alt="TUGON-X APEX RTX 5080 Özel Toplama Sistem"
+                      className="aspect-[16/11] w-full object-cover"
+                    />
+                    {/* Atmospheric Edge Fusion */}
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050506]/85 via-transparent to-[#050506]/35" />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#050506]/45 via-transparent to-[#050506]/35" />
 
-                  {/* Precision Corner Hairlines */}
-                  <span className="pointer-events-none absolute top-3 left-3 h-5 w-5 border-t-2 border-l-2 border-[var(--accent)]" />
-                  <span className="pointer-events-none absolute top-3 right-3 h-5 w-5 border-t-2 border-r-2 border-[var(--accent)]" />
-                  <span className="pointer-events-none absolute bottom-3 left-3 h-5 w-5 border-b-2 border-l-2 border-[var(--accent)]" />
-                  <span className="pointer-events-none absolute right-3 bottom-3 h-5 w-5 border-r-2 border-b-2 border-[var(--accent)]" />
+                    {/* Precision Corner Hairlines */}
+                    <span className="pointer-events-none absolute top-3 left-3 h-5 w-5 border-t-2 border-l-2 border-[var(--accent)]" />
+                    <span className="pointer-events-none absolute top-3 right-3 h-5 w-5 border-t-2 border-r-2 border-[var(--accent)]" />
+                    <span className="pointer-events-none absolute bottom-3 left-3 h-5 w-5 border-b-2 border-l-2 border-[var(--accent)]" />
+                    <span className="pointer-events-none absolute right-3 bottom-3 h-5 w-5 border-r-2 border-b-2 border-[var(--accent)]" />
 
-                  {/* Interactive Hardware Hotspots directly on the PC */}
-                  {HERO_HOTSPOTS.map((spot) => {
-                    const active = activeHotspot === spot.id;
-                    return (
-                      <button
+                    {/* Interactive Hardware Hotspots directly on the PC */}
+                    {HERO_HOTSPOTS.map((spot) => {
+                      const active = activeHotspot === spot.id;
+                      return (
+                        <button
+                          key={spot.id}
+                          type="button"
+                          onMouseEnter={() => setActiveHotspot(spot.id)}
+                          onClick={() => setActiveHotspot(spot.id)}
+                          style={{ left: spot.x, top: spot.y }}
+                          className="group absolute z-20 -translate-x-1/2 -translate-y-1/2"
+                          aria-label={spot.title}
+                        >
+                          <span className="relative flex h-6 w-6 items-center justify-center">
+                            <span
+                              className={`absolute inline-flex h-full w-full rounded-full ${
+                                active ? 'animate-radar bg-[var(--accent)]' : 'bg-white/25'
+                              }`}
+                            />
+                            <span
+                              className={`relative h-2.5 w-2.5 border ${
+                                active
+                                  ? 'border-[#050506] bg-[var(--accent)]'
+                                  : 'border-white bg-black/80'
+                              }`}
+                            />
+                          </span>
+                        </button>
+                      );
+                    })}
+
+                    {/* Active Hotspot Architectural Readout Box */}
+                    {HERO_HOTSPOTS.filter((s) => s.id === activeHotspot).map((spot) => (
+                      <motion.div
                         key={spot.id}
-                        type="button"
-                        onMouseEnter={() => setActiveHotspot(spot.id)}
-                        onClick={() => setActiveHotspot(spot.id)}
-                        style={{ left: spot.x, top: spot.y }}
-                        className="group absolute z-20 -translate-x-1/2 -translate-y-1/2"
-                        aria-label={spot.title}
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="absolute top-3 right-3 z-20 max-w-[60%] border border-[var(--accent)]/60 bg-black/88 px-2.5 py-2 sm:top-5 sm:right-5 sm:max-w-none sm:px-3.5 sm:py-2.5"
                       >
-                        <span className="relative flex h-6 w-6 items-center justify-center">
-                          <span
-                            className={`absolute inline-flex h-full w-full rounded-full ${
-                              active ? 'animate-radar bg-[var(--accent)]' : 'bg-white/25'
-                            }`}
-                          />
-                          <span
-                            className={`relative h-2.5 w-2.5 border ${
-                              active
-                                ? 'border-[#050506] bg-[var(--accent)]'
-                                : 'border-white bg-black/80'
-                            }`}
-                          />
-                        </span>
-                      </button>
-                    );
-                  })}
+                        <div className="truncate font-[var(--font-mono)] text-[8px] tracking-[0.18em] text-[var(--accent-soft)] sm:text-[9px]">
+                          {spot.tag} // CANLI NOKTA
+                        </div>
+                        <div className="mt-0.5 truncate font-[var(--font-display)] text-[11px] font-bold text-white sm:text-sm">
+                          {spot.title}
+                        </div>
+                        <div className="mt-0.5 truncate font-[var(--font-mono)] text-[9px] text-[var(--diag)] sm:text-[10px]">
+                          {spot.metric}
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
 
-                  {/* Active Hotspot Architectural Readout Box */}
-                  {HERO_HOTSPOTS.filter((s) => s.id === activeHotspot).map((spot) => (
-                    <motion.div
-                      key={spot.id}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="absolute top-3 right-3 z-20 border border-[var(--accent)]/60 bg-black/88 px-2.5 py-2 sm:top-5 sm:right-5 sm:px-3.5 sm:py-2.5"
-                    >
-                      <div className="font-[var(--font-mono)] text-[8px] tracking-[0.2em] text-[var(--accent-soft)] sm:text-[9px]">
-                        {spot.tag} // CANLI NOKTA
-                      </div>
-                      <div className="mt-0.5 font-[var(--font-display)] text-[11px] font-bold text-white sm:text-sm">
-                        {spot.title}
-                      </div>
-                      <div className="mt-0.5 font-[var(--font-mono)] text-[9px] text-[var(--diag)] sm:text-[10px]">
-                        {spot.metric}
-                      </div>
-                    </motion.div>
-                  ))}
-
-                  {/* Bottom Rig Identification Strip */}
-                  <div className="absolute inset-x-0 bottom-0 z-20 flex flex-wrap items-center justify-between gap-2 border-t border-white/12 bg-black/85 px-3.5 py-2.5 sm:px-5 sm:py-3.5">
-                    <div>
+                  {/* Dedicated Non-Overlapping Bottom Rig Identification Strip */}
+                  <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-white/12 bg-[#08080B] px-4 py-3 sm:px-5 sm:py-3.5">
+                    <div className="min-w-0 flex-1">
                       <div className="font-[var(--font-mono)] text-[8px] tracking-[0.22em] text-[var(--accent-soft)] sm:text-[9px]">
                         AMİRAL GEMİSİ // TGX-PC01
                       </div>
-                      <div className="font-[var(--font-display)] text-xs font-bold text-white sm:text-sm">
+                      <div className="truncate font-[var(--font-display)] text-xs font-bold text-white sm:text-sm">
                         TUGON-X APEX RTX 5080 • 9800X3D
                       </div>
                     </div>
                     <Link
                       to="/magaza"
-                      className="inline-flex items-center gap-1.5 border border-[var(--accent)] bg-[var(--accent)] px-3 py-1.5 font-[var(--font-poster)] text-xs font-bold tracking-[0.14em] text-[#050506] transition hover:bg-[#F4F2EC] sm:px-3.5"
+                      className="inline-flex shrink-0 items-center gap-1.5 border border-[var(--accent)] bg-[var(--accent)] px-3 py-1.5 font-[var(--font-poster)] text-xs font-bold tracking-[0.14em] text-[#050506] transition hover:bg-[#F4F2EC] sm:px-3.5"
                     >
                       <span>STOKLARI GÖR</span>
                       <ArrowUpRight className="h-3.5 w-3.5" />

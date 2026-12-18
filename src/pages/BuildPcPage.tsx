@@ -305,8 +305,8 @@ export const BuildPcPage: React.FC = () => {
                   className="aspect-[16/10] w-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#050506] via-transparent to-transparent" />
-                <div className="absolute bottom-3.5 left-4 flex items-center gap-2 border border-[var(--diag)]/45 bg-black/85 px-3 py-1.5 font-[var(--font-mono)] text-[10px] text-[var(--diag)] backdrop-blur-md">
-                  <Sparkles className="h-3.5 w-3.5" />
+                <div className="absolute inset-x-3 bottom-3 flex items-center gap-2 border border-[var(--diag)]/45 bg-black/88 px-3 py-1.5 font-[var(--font-mono)] text-[9px] text-[var(--diag)] sm:right-auto sm:left-4 sm:text-[10px]">
+                  <Sparkles className="h-3.5 w-3.5 shrink-0" />
                   <span>ÜCRETSİZ MONTAJ + BIOS + XMP/EXPO + 2 SAAT OCCT</span>
                 </div>
               </div>

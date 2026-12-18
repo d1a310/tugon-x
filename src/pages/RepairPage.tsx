@@ -131,8 +131,8 @@ export const RepairPage: React.FC = () => {
                   className="aspect-[4/3] w-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#050506] via-transparent to-transparent" />
-                <div className="absolute bottom-4 left-4 flex items-center gap-2 border border-[var(--accent)]/55 bg-black/85 px-3 py-1.5 font-[var(--font-mono)] text-[10px] text-[var(--accent-soft)] backdrop-blur-md">
-                  <Wrench className="h-3.5 w-3.5" />
+                <div className="absolute inset-x-3 bottom-3 flex items-center gap-2 border border-[var(--accent)]/55 bg-black/88 px-3 py-1.5 font-[var(--font-mono)] text-[9px] text-[var(--accent-soft)] sm:right-auto sm:left-4 sm:text-[10px]">
+                  <Wrench className="h-3.5 w-3.5 shrink-0" />
                   <span>YAPILAN ONARIMLARA 6 AY SERVİS GARANTİSİ</span>
                 </div>
               </div>

@@ -22,7 +22,7 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
   );
 
   return (
-    <footer className="relative z-10 overflow-hidden border-t border-white/12 bg-[#040405] pt-20 pb-24 sm:pb-10">
+    <footer className="relative z-10 overflow-hidden border-t border-white/12 bg-[#040405] pt-20 pb-28 sm:pb-24">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-[var(--accent)] to-transparent opacity-60" />
 
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6">

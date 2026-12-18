@@ -111,36 +111,36 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         )}
 
         {/* Top Spec Index Bar */}
-        <div className="absolute inset-x-3.5 top-3.5 z-10 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
+        <div className="absolute inset-x-3 top-3 z-10 flex flex-wrap items-center justify-between gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <span
-              className={`border px-2.5 py-1 font-[var(--font-mono)] text-[10px] font-semibold tracking-[0.16em] backdrop-blur-md ${conditionStyles[product.condition]}`}
+              className={`border px-2 py-0.5 font-[var(--font-mono)] text-[9px] font-semibold tracking-[0.14em] sm:px-2.5 sm:py-1 sm:text-[10px] ${conditionStyles[product.condition]}`}
             >
               {product.condition}
             </span>
             {isSoldOut ? (
-              <span className="border border-red-500/70 bg-red-500/20 px-2 py-1 font-[var(--font-mono)] text-[10px] font-bold tracking-[0.14em] text-red-300 backdrop-blur-md">
+              <span className="border border-red-500/70 bg-red-500/20 px-2 py-0.5 font-[var(--font-mono)] text-[9px] font-bold tracking-[0.12em] text-red-300 sm:py-1 sm:text-[10px]">
                 STOK YOK
               </span>
             ) : product.stockStatus === 'SON 1 ADET' ? (
-              <span className="border border-amber-400/60 bg-amber-500/20 px-2 py-1 font-[var(--font-mono)] text-[10px] font-bold tracking-[0.12em] text-amber-300 backdrop-blur-md">
+              <span className="border border-amber-400/60 bg-amber-500/20 px-2 py-0.5 font-[var(--font-mono)] text-[9px] font-bold tracking-[0.12em] text-amber-300 sm:py-1 sm:text-[10px]">
                 SON 1
               </span>
             ) : null}
           </div>
 
-          <span className="border border-white/15 bg-black/75 px-2.5 py-1 font-[var(--font-mono)] text-[10px] tracking-[0.16em] text-[#F4F2EC]/80 backdrop-blur-md">
+          <span className="shrink-0 border border-white/15 bg-black/80 px-2 py-0.5 font-[var(--font-mono)] text-[9px] tracking-[0.14em] text-[#F4F2EC]/80 sm:px-2.5 sm:py-1 sm:text-[10px]">
             {product.code}
           </span>
         </div>
 
         {/* Bottom Thermal Telemetry Bar */}
-        <div className="absolute inset-x-3.5 bottom-3 z-10 flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 border border-white/12 bg-black/80 px-2.5 py-1 font-[var(--font-mono)] text-[10px] text-[#F4F2EC]/90 backdrop-blur-md">
-            <Thermometer className="h-3 w-3 text-[var(--accent)]" />
-            <span>{product.telemetry.temp}</span>
+        <div className="absolute inset-x-3 bottom-3 z-10 flex items-center justify-between gap-2">
+          <span className="inline-flex min-w-0 items-center gap-1.5 border border-white/12 bg-black/85 px-2.5 py-1 font-[var(--font-mono)] text-[10px] text-[#F4F2EC]/90">
+            <Thermometer className="h-3 w-3 shrink-0 text-[var(--accent)]" />
+            <span className="truncate">{product.telemetry.temp}</span>
           </span>
-          <span className="inline-flex items-center gap-1 border border-white/15 bg-black/80 px-2.5 py-1 font-[var(--font-mono)] text-[10px] tracking-wider text-[#F4F2EC]/80 backdrop-blur-md transition group-hover:border-[var(--accent)] group-hover:text-white">
+          <span className="inline-flex shrink-0 items-center gap-1 border border-white/15 bg-black/85 px-2.5 py-1 font-[var(--font-mono)] text-[10px] tracking-wider text-[#F4F2EC]/80 transition group-hover:border-[var(--accent)] group-hover:text-white">
             <span>DOSYA</span>
             <ArrowUpRight className="h-3 w-3" />
           </span>

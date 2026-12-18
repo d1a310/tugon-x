@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
@@ -276,6 +277,24 @@ export const AdminPage: React.FC = () => {
     createEmptyPartForm('gpu')
   );
   const [savingPart, setSavingPart] = useState(false);
+
+  // Lock background scroll & support ESC close whenever an editor modal is open
+  useEffect(() => {
+    if (!editorOpen && !partModalOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setEditorOpen(false);
+        setPartModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [editorOpen, partModalOpen]);
 
   const flashNotice = (type: 'ok' | 'err', text: string) => {
     setStatusNotice({ type, text });
@@ -1176,35 +1195,50 @@ export const AdminPage: React.FC = () => {
       </div>
 
       {/* ===================================================================== */}
-      {/* MODAL 1: ADD / EDIT STORE PRODUCT                                     */}
+      {/* MODAL 1: ADD / EDIT STORE PRODUCT (PORTALED ABOVE NAVBAR — ZERO CLASH) */}
       {/* ===================================================================== */}
-      {editorOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+      {editorOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            onClick={() => setEditorOpen(false)}
-            className="absolute inset-0 bg-black/85 backdrop-blur-sm"
-          />
+            style={{
+              paddingTop: 'max(1rem, env(safe-area-inset-top))',
+              paddingBottom: 'max(1rem, env(safe-area-inset-bottom))',
+            }}
+            className="fixed inset-0 z-[120] flex items-center justify-center px-3.5 sm:px-6"
+          >
+            <div
+              onClick={() => setEditorOpen(false)}
+              className="absolute inset-0 bg-black/85 backdrop-blur-sm"
+            />
 
-          <div className="relative z-10 max-h-[92vh] w-full max-w-2xl overflow-y-auto border border-white/15 bg-[#09090D] shadow-2xl">
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-[#09090D] px-6 py-4">
-              <div>
-                <span className="font-[var(--font-mono)] text-[10px] tracking-[0.2em] text-[var(--accent-soft)]">
-                  {form.id ? 'ÜRÜN GÜNCELLE' : 'YENİ MAĞAZA ÜRÜNÜ'}
-                </span>
-                <h2 className="font-[var(--font-display)] text-xl font-bold text-white">
-                  {form.id ? form.name : 'Mağazaya Yeni Ürün Ekle'}
-                </h2>
+            <div className="relative z-10 flex max-h-[88dvh] w-full max-w-2xl flex-col overflow-hidden border border-white/15 bg-[#09090D] shadow-2xl">
+              {/* Fixed Non-Scrolling Header */}
+              <div className="flex shrink-0 items-center justify-between gap-4 border-b border-white/10 bg-[#050507] px-5 py-4 sm:px-6">
+                <div className="min-w-0 flex-1">
+                  <span className="block font-[var(--font-mono)] text-[10px] tracking-[0.2em] text-[var(--accent-soft)]">
+                    {form.id ? 'ÜRÜN GÜNCELLE' : 'YENİ MAĞAZA ÜRÜNÜ'}
+                  </span>
+                  <h2 className="mt-0.5 truncate font-[var(--font-display)] text-lg font-bold text-white sm:text-xl">
+                    {form.id ? form.name : 'Mağazaya Yeni Ürün Ekle'}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setEditorOpen(false)}
+                  aria-label="Kapat"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center border border-white/20 bg-white/[0.04] text-[#F4F2EC] transition hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[#050506]"
+                >
+                  <X className="h-5 w-5" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setEditorOpen(false)}
-                className="border border-white/15 p-2 text-[#F4F2EC]/70 hover:border-[var(--accent)] hover:text-white"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
 
-            <form onSubmit={handleSaveProductForm} className="space-y-5 p-6">
+              {/* Independently Scrolling Form */}
+              <form
+                onSubmit={handleSaveProductForm}
+                className="flex min-h-0 flex-1 flex-col overflow-hidden"
+              >
+                <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain p-5 sm:p-6">
               <div className="border border-white/12 bg-black/50 p-4">
                 <label className="block font-[var(--font-mono)] text-[10px] tracking-[0.2em] text-[#F4F2EC]/60">
                   ÜRÜN FOTOĞRAFI (TELEFON/PC’DEN YÜKLE VEYA HAZIR SEÇ)
@@ -1463,58 +1497,79 @@ export const AdminPage: React.FC = () => {
                   <span>Ana Sayfa Vitrininde Öne Çıkar</span>
                 </label>
               </div>
+                </div>
 
-              <div className="flex justify-end gap-2.5 border-t border-white/10 pt-4">
+                {/* Fixed Non-Scrolling Footer */}
+                <div className="flex shrink-0 justify-end gap-2.5 border-t border-white/10 bg-[#050507] px-5 py-4 sm:px-6">
+                  <button
+                    type="button"
+                    onClick={() => setEditorOpen(false)}
+                    className="border border-white/15 px-5 py-3 font-[var(--font-mono)] text-xs text-[#F4F2EC]/70 transition hover:text-white"
+                  >
+                    İPTAL
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingForm}
+                    className="clip-notch-tr bg-[var(--accent)] px-6 py-3 font-[var(--font-poster)] text-base font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC] disabled:opacity-60"
+                  >
+                    {savingForm
+                      ? 'KAYDEDİLİYOR...'
+                      : form.id
+                        ? 'DEĞİŞİKLİKLERİ KAYDET'
+                        : 'ÜRÜNÜ YAYINLA'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>,
+          document.body
+        )}
+
+      {/* ===================================================================== */}
+      {/* MODAL 2: ADD / EDIT PC BUILDER PART (PORTALED ABOVE NAVBAR)           */}
+      {/* ===================================================================== */}
+      {partModalOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            style={{
+              paddingTop: 'max(1rem, env(safe-area-inset-top))',
+              paddingBottom: 'max(1rem, env(safe-area-inset-bottom))',
+            }}
+            className="fixed inset-0 z-[120] flex items-center justify-center px-3.5 sm:px-6"
+          >
+            <div
+              onClick={() => setPartModalOpen(false)}
+              className="absolute inset-0 bg-black/85 backdrop-blur-sm"
+            />
+
+            <div className="relative z-10 flex max-h-[88dvh] w-full max-w-xl flex-col overflow-hidden border border-white/15 bg-[#09090D] shadow-2xl">
+              {/* Fixed Non-Scrolling Header */}
+              <div className="flex shrink-0 items-center justify-between gap-4 border-b border-white/10 bg-[#050507] px-5 py-4 sm:px-6">
+                <div className="min-w-0 flex-1">
+                  <span className="block font-[var(--font-mono)] text-[10px] tracking-[0.2em] text-[var(--accent-soft)]">
+                    {partForm.id ? 'PC TOPLA PARÇASINI DÜZENLE' : 'PC TOPLA’YA YENİ PARÇA EKLE'}
+                  </span>
+                  <h2 className="mt-0.5 truncate font-[var(--font-display)] text-lg font-bold text-white sm:text-xl">
+                    {partForm.id ? partForm.label : 'Yeni Donanım Parçası'}
+                  </h2>
+                </div>
                 <button
                   type="button"
-                  onClick={() => setEditorOpen(false)}
-                  className="border border-white/15 px-5 py-3 font-[var(--font-mono)] text-xs text-[#F4F2EC]/70 hover:text-white"
+                  onClick={() => setPartModalOpen(false)}
+                  aria-label="Kapat"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center border border-white/20 bg-white/[0.04] text-[#F4F2EC] transition hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[#050506]"
                 >
-                  İPTAL
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingForm}
-                  className="clip-notch-tr bg-[var(--accent)] px-7 py-3 font-[var(--font-poster)] text-base font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC] disabled:opacity-60"
-                >
-                  {savingForm ? 'KAYDEDİLİYOR...' : form.id ? 'DEĞİŞİKLİKLERİ KAYDET' : 'ÜRÜNÜ YAYINLA'}
+                  <X className="h-5 w-5" />
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
 
-      {/* ===================================================================== */}
-      {/* MODAL 2: ADD / EDIT PC BUILDER PART                                   */}
-      {/* ===================================================================== */}
-      {partModalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-          <div
-            onClick={() => setPartModalOpen(false)}
-            className="absolute inset-0 bg-black/85 backdrop-blur-sm"
-          />
-
-          <div className="relative z-10 max-h-[92vh] w-full max-w-xl overflow-y-auto border border-white/15 bg-[#09090D] shadow-2xl">
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-[#09090D] px-6 py-4">
-              <div>
-                <span className="font-[var(--font-mono)] text-[10px] tracking-[0.2em] text-[var(--accent-soft)]">
-                  {partForm.id ? 'PC TOPLA PARÇASINI DÜZENLE' : 'PC TOPLA’YA YENİ PARÇA EKLE'}
-                </span>
-                <h2 className="font-[var(--font-display)] text-xl font-bold text-white">
-                  {partForm.id ? partForm.label : 'Yeni Donanım Parçası'}
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setPartModalOpen(false)}
-                className="border border-white/15 p-2 text-[#F4F2EC]/70 hover:border-[var(--accent)] hover:text-white"
+              <form
+                onSubmit={handleSavePartForm}
+                className="flex min-h-0 flex-1 flex-col overflow-hidden"
               >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSavePartForm} className="space-y-4 p-6">
+                <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain p-5 sm:p-6">
               <div>
                 <label className="mb-1 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
                   PARÇA KATEGORİSİ
@@ -1634,27 +1689,34 @@ export const AdminPage: React.FC = () => {
                 />
                 <span>Stokta Var (İşaret kaldırılırsa TÜKENDİ görünür)</span>
               </label>
+                </div>
 
-              <div className="flex justify-end gap-2.5 border-t border-white/10 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setPartModalOpen(false)}
-                  className="border border-white/15 px-5 py-3 font-[var(--font-mono)] text-xs text-[#F4F2EC]/70 hover:text-white"
-                >
-                  İPTAL
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingPart}
-                  className="clip-notch-tr bg-[var(--accent)] px-7 py-3 font-[var(--font-poster)] text-base font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC] disabled:opacity-60"
-                >
-                  {savingPart ? 'KAYDEDİLİYOR...' : partForm.id ? 'PARÇAYI GÜNCELLE' : 'PARÇAYI EKLE'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+                {/* Fixed Non-Scrolling Footer */}
+                <div className="flex shrink-0 justify-end gap-2.5 border-t border-white/10 bg-[#050507] px-5 py-4 sm:px-6">
+                  <button
+                    type="button"
+                    onClick={() => setPartModalOpen(false)}
+                    className="border border-white/15 px-5 py-3 font-[var(--font-mono)] text-xs text-[#F4F2EC]/70 transition hover:text-white"
+                  >
+                    İPTAL
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingPart}
+                    className="clip-notch-tr bg-[var(--accent)] px-6 py-3 font-[var(--font-poster)] text-base font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC] disabled:opacity-60"
+                  >
+                    {savingPart
+                      ? 'KAYDEDİLİYOR...'
+                      : partForm.id
+                        ? 'PARÇAYI GÜNCELLE'
+                        : 'PARÇAYI EKLE'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 };

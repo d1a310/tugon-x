@@ -88,8 +88,8 @@ export const TestCarePage: React.FC = () => {
                   className="aspect-[4/3] w-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#050506] via-transparent to-transparent" />
-                <div className="absolute bottom-4 left-4 flex items-center gap-2 border border-[var(--diag)]/45 bg-black/85 px-3 py-1.5 font-[var(--font-mono)] text-[10px] text-[var(--diag)] backdrop-blur-md">
-                  <Activity className="h-3.5 w-3.5" />
+                <div className="absolute inset-x-3 bottom-3 flex items-center gap-2 border border-[var(--diag)]/45 bg-black/88 px-3 py-1.5 font-[var(--font-mono)] text-[9px] text-[var(--diag)] sm:right-auto sm:left-4 sm:text-[10px]">
+                  <Activity className="h-3.5 w-3.5 shrink-0" />
                   <span>ÖNCESİ / SONRASI TEST RAPORU ZORUNLU</span>
                 </div>
               </div>
