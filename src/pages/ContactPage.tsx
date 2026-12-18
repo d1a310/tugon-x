@@ -1,0 +1,302 @@
+import React, { useState } from 'react';
+import {
+  Check,
+  ChevronDown,
+  Clock,
+  Copy,
+  MapPin,
+  MessageCircle,
+  Phone,
+  Send,
+  ShieldCheck,
+  Truck,
+} from 'lucide-react';
+import { BRAND, buildWhatsAppUrl, FAQS } from '../data/siteData';
+
+const TOPICS = [
+  'Sıfır / 2. El Toplama PC Teklifi',
+  'Mevcut PC / Parça Satışı veya Takas',
+  'Termal Bakım & 2. El Ekspertiz Randevusu',
+  'Anakart / Ekran Kartı / Laptop Tamiri',
+  'Diğer / Genel Bilgi',
+];
+
+export const ContactPage: React.FC = () => {
+  const [copiedPhone, setCopiedPhone] = useState(false);
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [topic, setTopic] = useState(TOPICS[0]);
+  const [details, setDetails] = useState('');
+  const [ticketCode, setTicketCode] = useState<string | null>(null);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+  const handleCopyPhone = async () => {
+    try {
+      await navigator.clipboard.writeText(BRAND.phoneDisplay);
+      setCopiedPhone(true);
+      window.setTimeout(() => setCopiedPhone(false), 2000);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleCreateTicket = (e: React.FormEvent) => {
+    e.preventDefault();
+    const randomCode = `TGX-${Math.floor(1000 + Math.random() * 9000)}`;
+    setTicketCode(randomCode);
+
+    const msg = [
+      `Merhaba TUGON-X BİLGİSAYAR! Web sitesi iletişim formundan talep oluşturdum:`,
+      '',
+      `• Talep Kodu: ${randomCode}`,
+      `• Ad Soyad: ${name.trim()}`,
+      `• Telefon: ${phone.trim() || 'Belirtilmedi'}`,
+      `• Konu: ${topic}`,
+      `• Detay: ${details.trim()}`,
+    ].join('\n');
+
+    window.open(buildWhatsAppUrl(msg), '_blank', 'noopener,noreferrer');
+  };
+
+  return (
+    <div className="min-h-screen pt-32 pb-24 lg:pt-36">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
+        {/* Header */}
+        <div className="max-w-3xl">
+          <span className="font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
+            07 // TUGON-X BİLGİSAYAR • KAYSERİ İLETİŞİM
+          </span>
+          <h1 className="mt-3 font-[var(--font-display)] text-4xl font-extrabold tracking-tight text-[#F4F2EC] sm:text-6xl">
+            Tek Hat, <span className="text-molten">Anında Mühendislik Desteği.</span>
+          </h1>
+          <p className="mt-4 text-sm leading-relaxed text-[#F4F2EC]/60 sm:text-base">
+            Kayseri içi elden teslim, canlı test randevusu, anında nakit alım veya Türkiye geneli
+            korumalı kargo gönderimi için bize doğrudan ulaşın.
+          </p>
+        </div>
+
+        {/* Direct Contact Hero Matrix */}
+        <div className="mt-10 grid grid-cols-1 gap-px border border-white/12 bg-white/12 md:grid-cols-3">
+          {/* Phone */}
+          <div className="bg-[#08080B]/95 p-7">
+            <Phone className="h-5 w-5 text-[var(--accent)]" />
+            <p className="mt-4 font-[var(--font-mono)] text-[10px] tracking-[0.22em] text-[#F4F2EC]/45">
+              DİREKT TELEFON HATTI
+            </p>
+            <a
+              href={BRAND.phoneHref}
+              className="mt-1.5 block font-[var(--font-poster)] text-3xl font-bold tracking-wider text-white transition hover:text-[var(--accent)]"
+            >
+              {BRAND.phoneDisplay}
+            </a>
+            <div className="mt-5 flex gap-2">
+              <a
+                href={BRAND.phoneHref}
+                className="flex-1 bg-[var(--accent)] py-2.5 text-center font-[var(--font-poster)] text-sm font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC]"
+              >
+                HEMEN ARA
+              </a>
+              <button
+                type="button"
+                onClick={handleCopyPhone}
+                className="inline-flex items-center gap-1.5 border border-white/15 bg-white/[0.03] px-3.5 py-2.5 font-[var(--font-mono)] text-xs text-[#F4F2EC] transition hover:border-white/35"
+              >
+                {copiedPhone ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-[var(--diag)]" />
+                    <span className="text-[var(--diag)]">Kopyalandı</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    <span>Kopyala</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* WhatsApp */}
+          <div className="bg-[#08080B]/95 p-7">
+            <MessageCircle className="h-5 w-5 text-[#25D366]" />
+            <p className="mt-4 font-[var(--font-mono)] text-[10px] tracking-[0.22em] text-[#F4F2EC]/45">
+              7/24 WHATSAPP SİPARİŞ &amp; SERVİS
+            </p>
+            <div className="mt-1.5 font-[var(--font-display)] text-xl font-bold text-[#F4F2EC]">
+              Hızlı Fotoğraf &amp; Fiyat Al
+            </div>
+            <p className="mt-1.5 text-xs text-[#F4F2EC]/55">
+              Sepet özeti, arıza videosu veya takas fotoğraflarını anında ilet.
+            </p>
+            <a
+              href={buildWhatsAppUrl(
+                'Merhaba TUGON-X BİLGİSAYAR! Bilgi ve fiyat almak istiyorum.'
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="clip-notch-tr mt-5 flex w-full items-center justify-center gap-2 bg-[#25D366] py-2.5 font-[var(--font-poster)] text-sm font-bold tracking-[0.16em] text-[#041A0D] transition hover:bg-[#2EE372]"
+            >
+              <MessageCircle className="h-4 w-4" />
+              <span>WHATSAPP BAŞLAT</span>
+            </a>
+          </div>
+
+          {/* Location */}
+          <div className="bg-[#08080B]/95 p-7">
+            <MapPin className="h-5 w-5 text-[var(--accent)]" />
+            <p className="mt-4 font-[var(--font-mono)] text-[10px] tracking-[0.22em] text-[#F4F2EC]/45">
+              KONUM &amp; ÇALIŞMA SAATLERİ
+            </p>
+            <div className="mt-1.5 font-[var(--font-display)] text-xl font-bold text-[#F4F2EC]">
+              Kayseri / Merkez (38°43&apos;N)
+            </div>
+            <div className="mt-3 space-y-1.5 text-xs text-[#F4F2EC]/60">
+              <p className="flex items-center gap-2">
+                <Clock className="h-3.5 w-3.5 text-[var(--accent)]" />
+                <span>{BRAND.workingHours}</span>
+              </p>
+              <p className="flex items-center gap-2">
+                <Truck className="h-3.5 w-3.5 text-[var(--diag)]" />
+                <span>Kayseri Elden Teslim + 81 İle Kargo</span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Ticket Form + FAQ */}
+        <div className="mt-14 grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <form
+            onSubmit={handleCreateTicket}
+            className="monolith-surface p-6 sm:p-8 lg:col-span-6"
+          >
+            <h2 className="font-[var(--font-display)] text-2xl font-bold text-[#F4F2EC]">
+              Hızlı Teklif &amp; Servis Talebi Oluştur
+            </h2>
+            <p className="mt-1.5 text-xs text-[#F4F2EC]/55">
+              Formu gönderdiğinizde size özel takip kodu oluşur ve WhatsApp hattımıza hazır mesaj
+              olarak yönlendirilir.
+            </p>
+
+            {ticketCode && (
+              <div className="mt-4 flex items-center gap-2.5 border border-[var(--diag)]/45 bg-[var(--diag)]/10 px-4 py-3 text-xs text-[var(--diag)]">
+                <ShieldCheck className="h-4.5 w-4.5 shrink-0" />
+                <span>
+                  Talep kodunuz oluşturuldu: <strong className="font-mono">{ticketCode}</strong> —
+                  WhatsApp penceresinden mesajı göndermeniz yeterli!
+                </span>
+              </div>
+            )}
+
+            <div className="mt-6 space-y-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                    ADINIZ SOYADINIZ *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Örn: Burak Yılmaz"
+                    className="w-full border border-white/12 bg-black/70 px-3.5 py-3 text-sm text-white placeholder:text-[#F4F2EC]/35 focus:border-[var(--accent)] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                    TELEFON NUMARANIZ
+                  </label>
+                  <input
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="05XX XXX XX XX"
+                    className="w-full border border-white/12 bg-black/70 px-3.5 py-3 text-sm text-white placeholder:text-[#F4F2EC]/35 focus:border-[var(--accent)] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                  HİZMET KONUSU
+                </label>
+                <select
+                  value={topic}
+                  onChange={(e) => setTopic(e.target.value)}
+                  className="w-full border border-white/12 bg-black/70 px-3.5 py-3 text-sm text-white focus:border-[var(--accent)] focus:outline-none"
+                >
+                  {TOPICS.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                  BÜTÇE, CİHAZ VEYA ARIZA DETAYI *
+                </label>
+                <textarea
+                  rows={4}
+                  required
+                  value={details}
+                  onChange={(e) => setDetails(e.target.value)}
+                  placeholder="Bütçenizi, aradığınız donanımı, takas etmek istediğiniz ürünü veya yaşadığınız arızayı kısaca yazın..."
+                  className="w-full border border-white/12 bg-black/70 px-4 py-3 text-sm text-white placeholder:text-[#F4F2EC]/35 focus:border-[var(--accent)] focus:outline-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="clip-notch-tr flex w-full items-center justify-center gap-2 bg-[var(--accent)] px-6 py-4 font-[var(--font-poster)] text-base font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC]"
+              >
+                <Send className="h-4.5 w-4.5" />
+                <span>TALEBİ OLUŞTUR &amp; WHATSAPP’A GÖNDER</span>
+              </button>
+            </div>
+          </form>
+
+          {/* FAQ Accordion */}
+          <div className="lg:col-span-6">
+            <span className="font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.24em] text-[var(--accent-soft)]">
+              // SIKÇA SORULAN SORULAR
+            </span>
+            <h2 className="mt-2 font-[var(--font-display)] text-2xl font-extrabold text-[#F4F2EC] sm:text-3xl">
+              Merak Edilen Her Şey
+            </h2>
+
+            <div className="mt-6 divide-y divide-white/10 border border-white/12 bg-black/55">
+              {FAQS.map((item, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div key={item.q}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(isOpen ? null : idx)}
+                      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-white/[0.03]"
+                    >
+                      <span className="font-[var(--font-display)] text-sm font-bold text-[#F4F2EC]">
+                        {item.q}
+                      </span>
+                      <ChevronDown
+                        className={`h-4.5 w-4.5 shrink-0 text-[var(--accent)] transition-transform ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div className="border-t border-white/[0.07] bg-[#08080B] px-5 py-4 text-xs leading-relaxed text-[#F4F2EC]/65">
+                        {item.a}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
