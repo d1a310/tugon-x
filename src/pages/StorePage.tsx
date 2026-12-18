@@ -14,13 +14,13 @@ import {
 import {
   buildWhatsAppUrl,
   ItemCondition,
-  STORE_PRODUCTS,
   StoreCategory,
   StoreProduct,
 } from '../data/siteData';
 import { ProductCard } from '../components/ProductCard';
 import { ProductModal } from '../components/ProductModal';
 import { useCart } from '../context/CartContext';
+import { useStore } from '../context/StoreContext';
 
 const CATEGORIES: ('Tümü' | StoreCategory)[] = [
   'Tümü',
@@ -43,15 +43,18 @@ export const StorePage: React.FC = () => {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<'Tümü' | StoreCategory>('Tümü');
   const [condition, setCondition] = useState<'Tümü' | ItemCondition>('Tümü');
+  const [onlyInStock, setOnlyInStock] = useState(false);
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc'>('featured');
   const [selectedProduct, setSelectedProduct] = useState<StoreProduct | null>(null);
   const { totalCount, openDrawer } = useCart();
+  const { products } = useStore();
 
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const list = STORE_PRODUCTS.filter((p) => {
+    const list = products.filter((p) => {
       if (category !== 'Tümü' && p.category !== category) return false;
       if (condition !== 'Tümü' && p.condition !== condition) return false;
+      if (onlyInStock && p.stockStatus === 'TÜKENDİ') return false;
       if (q) {
         const hay = `${p.name} ${p.shortSpec} ${p.code} ${p.category} ${p.badge}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -62,7 +65,7 @@ export const StorePage: React.FC = () => {
     if (sortBy === 'price-asc') return [...list].sort((a, b) => a.price - b.price);
     if (sortBy === 'price-desc') return [...list].sort((a, b) => b.price - a.price);
     return list;
-  }, [search, category, condition, sortBy]);
+  }, [products, search, category, condition, onlyInStock, sortBy]);
 
   return (
     <div className="min-h-screen pt-32 pb-24 lg:pt-36">
@@ -153,29 +156,48 @@ export const StorePage: React.FC = () => {
               </div>
             </div>
 
-            {/* Category Index Tabs */}
-            <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
-              {CATEGORIES.map((cat) => {
-                const count =
-                  cat === 'Tümü'
-                    ? STORE_PRODUCTS.length
-                    : STORE_PRODUCTS.filter((p) => p.category === cat).length;
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setCategory(cat)}
-                    className={`inline-flex items-center gap-2 border px-4 py-2 font-[var(--font-mono)] text-[11px] font-semibold tracking-wider transition ${
-                      category === cat
-                        ? 'border-[var(--accent)] bg-[rgba(var(--accent-rgb),0.16)] text-white'
-                        : 'border-white/10 bg-black/40 text-[#F4F2EC]/55 hover:border-white/25 hover:text-white'
-                    }`}
-                  >
-                    <span>{cat}</span>
-                    <span className="bg-white/10 px-1.5 py-0.5 text-[10px]">{count}</span>
-                  </button>
-                );
-              })}
+            {/* Category Index Tabs + Stock Only Toggle */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4">
+              <div className="flex flex-wrap items-center gap-2">
+                {CATEGORIES.map((cat) => {
+                  const count =
+                    cat === 'Tümü'
+                      ? products.length
+                      : products.filter((p) => p.category === cat).length;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setCategory(cat)}
+                      className={`inline-flex items-center gap-2 border px-4 py-2 font-[var(--font-mono)] text-[11px] font-semibold tracking-wider transition ${
+                        category === cat
+                          ? 'border-[var(--accent)] bg-[rgba(var(--accent-rgb),0.16)] text-white'
+                          : 'border-white/10 bg-black/40 text-[#F4F2EC]/55 hover:border-white/25 hover:text-white'
+                      }`}
+                    >
+                      <span>{cat}</span>
+                      <span className="bg-white/10 px-1.5 py-0.5 text-[10px]">{count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setOnlyInStock((v) => !v)}
+                className={`inline-flex items-center gap-2 border px-3.5 py-2 font-[var(--font-mono)] text-[10px] font-semibold tracking-[0.14em] transition ${
+                  onlyInStock
+                    ? 'border-[var(--diag)] bg-[var(--diag)]/15 text-[var(--diag)]'
+                    : 'border-white/12 bg-black/50 text-[#F4F2EC]/60 hover:text-white'
+                }`}
+              >
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    onlyInStock ? 'bg-[var(--diag)]' : 'bg-white/25'
+                  }`}
+                />
+                <span>SADECE STOKTAKİLER</span>
+              </button>
             </div>
           </div>
         </div>
@@ -209,6 +231,7 @@ export const StorePage: React.FC = () => {
                   setSearch('');
                   setCategory('Tümü');
                   setCondition('Tümü');
+                  setOnlyInStock(false);
                 }}
                 className="bg-[var(--accent)] px-6 py-3 font-[var(--font-poster)] text-sm font-bold tracking-[0.16em] text-[#050506]"
               >

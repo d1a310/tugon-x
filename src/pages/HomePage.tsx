@@ -22,11 +22,11 @@ import { ENGINE_META, ENGINE_ORDER, useEngineMode } from '../context/ThemeModeCo
 import {
   BRAND,
   buildWhatsAppUrl,
-  STORE_PRODUCTS,
   StoreProduct,
   TEST_PROTOCOL_STEPS,
   TESTIMONIALS,
 } from '../data/siteData';
+import { useStore } from '../context/StoreContext';
 
 const HERO_HOTSPOTS = [
   {
@@ -135,6 +135,7 @@ export const HomePage: React.FC = () => {
   const [activeChamber, setActiveChamber] = useState<number>(0);
   const [activeStage, setActiveStage] = useState<number>(1);
   const { mode: engineMode, setMode: setEngineMode } = useEngineMode();
+  const { products } = useStore();
 
   // 3D magnetic tilt physics for Hero Sculptural Rig
   const tiltX = useMotionValue(0);
@@ -156,11 +157,13 @@ export const HomePage: React.FC = () => {
     tiltY.set(0);
   };
 
-  const featuredList = STORE_PRODUCTS.filter((p) => {
-    if (vitrinFilter === 'SIFIR') return p.condition === 'SIFIR';
-    if (vitrinFilter === '2EL') return p.condition !== 'SIFIR';
-    return p.featured;
-  }).slice(0, 5);
+  const featuredList = products
+    .filter((p) => {
+      if (vitrinFilter === 'SIFIR') return p.condition === 'SIFIR';
+      if (vitrinFilter === '2EL') return p.condition !== 'SIFIR';
+      return p.featured;
+    })
+    .slice(0, 5);
 
   const currentStage = TEST_PROTOCOL_STEPS[activeStage];
 
@@ -616,7 +619,7 @@ export const HomePage: React.FC = () => {
           <div className="monolith-plate mt-8 flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
             <div>
               <div className="font-[var(--font-mono)] text-[10px] tracking-[0.22em] text-[var(--accent-soft)]">
-                KAYSERİ GÜNCEL ENVANTER // {STORE_PRODUCTS.length} SEÇKİN DONANIM
+                KAYSERİ GÜNCEL ENVANTER // {products.length} SEÇKİN DONANIM
               </div>
               <p className="mt-1 font-[var(--font-display)] text-lg font-bold text-[#F4F2EC]">
                 Hazır sistemler, revizyonlu ekran kartları, oyuncu laptopları ve upgrade setleri.
@@ -627,7 +630,7 @@ export const HomePage: React.FC = () => {
               data-cursor="MAĞAZA"
               className="clip-notch-tr inline-flex shrink-0 items-center gap-2.5 bg-[#F4F2EC] px-6 py-3.5 font-[var(--font-poster)] text-sm font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[var(--accent)]"
             >
-              <span>TÜM MAĞAZAYI AÇ ({STORE_PRODUCTS.length})</span>
+              <span>TÜM MAĞAZAYI AÇ ({products.length})</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>

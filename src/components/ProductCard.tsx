@@ -3,12 +3,14 @@ import { motion } from 'framer-motion';
 import {
   Activity,
   ArrowUpRight,
+  Ban,
   Check,
+  MessageCircle,
   RefreshCw,
   ShoppingBag,
   Thermometer,
 } from 'lucide-react';
-import { formatTRY, StoreProduct } from '../data/siteData';
+import { buildWhatsAppUrl, formatTRY, StoreProduct } from '../data/siteData';
 import { useCart } from '../context/CartContext';
 
 interface ProductCardProps {
@@ -25,6 +27,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const { addItem } = useCart();
   const [justAdded, setJustAdded] = useState(false);
   const cardRef = useRef<HTMLElement | null>(null);
+  const isSoldOut = product.stockStatus === 'TÜKENDİ';
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     const el = cardRef.current;
@@ -38,6 +41,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
   const handleAdd = (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (isSoldOut) return;
     addItem({
       id: product.id,
       code: product.code,
@@ -53,7 +57,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
   const conditionStyles: Record<StoreProduct['condition'], string> = {
     SIFIR: 'border-[#00E599]/40 bg-[#00E599]/10 text-[#00E599]',
-    'TESTLİ 2. EL': 'border-[var(--accent)]/50 bg-[rgba(var(--accent-rgb),0.14)] text-[var(--accent-soft)]',
+    'TESTLİ 2. EL':
+      'border-[var(--accent)]/50 bg-[rgba(var(--accent-rgb),0.14)] text-[var(--accent-soft)]',
     HİBRİT: 'border-sky-400/40 bg-sky-400/10 text-sky-300',
     REVİZYONLU: 'border-[#D9A066]/45 bg-[#D9A066]/12 text-[#D9A066]',
   };
@@ -68,12 +73,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       onMouseMove={handleMouseMove}
       onClick={() => onInspect(product)}
-      data-cursor="İNCELE"
+      data-cursor={isSoldOut ? 'TÜKENDİ' : 'İNCELE'}
       className={`specular-card monolith-plate group relative flex cursor-pointer flex-col justify-between ${
         featuredWide ? 'lg:col-span-2 lg:flex-row' : ''
-      }`}
+      } ${isSoldOut ? 'opacity-85' : ''}`}
     >
-      {/* Machined Corner Hairline Registration Ticks */}
       <span className="pointer-events-none absolute top-0 left-0 z-20 h-3 w-3 border-t border-l border-[var(--accent)]/70 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
       <span className="pointer-events-none absolute right-0 bottom-0 z-20 h-3 w-3 border-r border-b border-[var(--accent)]/70 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
@@ -89,17 +93,42 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           src={product.image}
           alt={product.name}
           loading="lazy"
-          className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.06]"
+          className={`h-full w-full object-cover transition duration-700 ease-out ${
+            isSoldOut
+              ? 'brightness-[0.42] grayscale'
+              : 'group-hover:scale-[1.06]'
+          }`}
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#08080A] via-transparent to-[#050506]/35" />
 
+        {/* SOLD OUT Architectural Stamp */}
+        {isSoldOut && (
+          <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+            <div className="border-2 border-red-500 bg-black/85 px-5 py-2 font-[var(--font-poster)] text-2xl font-extrabold tracking-[0.26em] text-red-400 shadow-[0_0_32px_rgba(239,68,68,0.45)]">
+              TÜKENDİ
+            </div>
+          </div>
+        )}
+
         {/* Top Spec Index Bar */}
         <div className="absolute inset-x-3.5 top-3.5 z-10 flex items-center justify-between gap-2">
-          <span
-            className={`border px-2.5 py-1 font-[var(--font-mono)] text-[10px] font-semibold tracking-[0.16em] backdrop-blur-md ${conditionStyles[product.condition]}`}
-          >
-            {product.condition}
-          </span>
+          <div className="flex items-center gap-1.5">
+            <span
+              className={`border px-2.5 py-1 font-[var(--font-mono)] text-[10px] font-semibold tracking-[0.16em] backdrop-blur-md ${conditionStyles[product.condition]}`}
+            >
+              {product.condition}
+            </span>
+            {isSoldOut ? (
+              <span className="border border-red-500/70 bg-red-500/20 px-2 py-1 font-[var(--font-mono)] text-[10px] font-bold tracking-[0.14em] text-red-300 backdrop-blur-md">
+                STOK YOK
+              </span>
+            ) : product.stockStatus === 'SON 1 ADET' ? (
+              <span className="border border-amber-400/60 bg-amber-500/20 px-2 py-1 font-[var(--font-mono)] text-[10px] font-bold tracking-[0.12em] text-amber-300 backdrop-blur-md">
+                SON 1
+              </span>
+            ) : null}
+          </div>
+
           <span className="border border-white/15 bg-black/75 px-2.5 py-1 font-[var(--font-mono)] text-[10px] tracking-[0.16em] text-[#F4F2EC]/80 backdrop-blur-md">
             {product.code}
           </span>
@@ -129,7 +158,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <span className="font-[var(--font-mono)] text-[10px] font-medium tracking-[0.2em] text-[var(--accent-soft)]">
               {product.badge}
             </span>
-            {product.tradeEligible && (
+            {product.tradeEligible && !isSoldOut && (
               <span className="inline-flex items-center gap-1 font-[var(--font-mono)] text-[10px] text-[#F4F2EC]/50">
                 <RefreshCw className="h-2.5 w-2.5 text-[var(--diag)]" />
                 TAKAS
@@ -149,7 +178,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             {product.shortSpec}
           </p>
 
-          {/* Extra FPS Telemetry Strip on Wide Spotlight Card */}
           {featuredWide && product.fps && (
             <div className="mt-5 grid grid-cols-3 divide-x divide-white/10 border border-white/10 bg-black/45">
               <div className="px-3 py-2.5">
@@ -185,7 +213,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </div>
         </div>
 
-        {/* Bottom Price + Architectural Add-to-Cart */}
+        {/* Bottom Price + Add-to-Cart / Sold-Out Action */}
         <div className="mt-6 flex items-end justify-between gap-3 border-t border-white/[0.09] pt-4">
           <div>
             {product.oldPrice && (
@@ -193,33 +221,53 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 {formatTRY(product.oldPrice)}
               </span>
             )}
-            <span className="font-[var(--font-poster)] text-3xl leading-none font-bold tracking-wide text-[#F4F2EC]">
+            <span
+              className={`font-[var(--font-poster)] text-3xl leading-none font-bold tracking-wide ${
+                isSoldOut ? 'text-[#F4F2EC]/40 line-through' : 'text-[#F4F2EC]'
+              }`}
+            >
               {formatTRY(product.price)}
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={handleAdd}
-            data-cursor="EKLE"
-            className={`clip-notch-tr inline-flex items-center gap-2 px-4 py-2.5 font-[var(--font-poster)] text-sm font-bold tracking-[0.14em] transition active:scale-95 ${
-              justAdded
-                ? 'bg-[#00E599] text-[#050506]'
-                : 'bg-[var(--accent)] text-[#050506] hover:bg-[#F4F2EC]'
-            }`}
-          >
-            {justAdded ? (
-              <>
-                <Check className="h-4 w-4" />
-                <span>EKLENDİ</span>
-              </>
-            ) : (
-              <>
-                <ShoppingBag className="h-4 w-4" />
-                <span>SEPETE EKLE</span>
-              </>
-            )}
-          </button>
+          {isSoldOut ? (
+            <a
+              href={buildWhatsAppUrl(
+                `Merhaba TUGON-X! [${product.code}] ${product.name} tükenmiş görünüyor, muadil veya yeni stok bilgisi alabilir miyim?`
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="inline-flex items-center gap-1.5 border border-red-500/45 bg-red-500/12 px-3.5 py-2.5 font-[var(--font-poster)] text-xs font-bold tracking-[0.14em] text-red-300 transition hover:border-[#25D366] hover:bg-[#25D366] hover:text-[#04180C]"
+            >
+              <Ban className="h-3.5 w-3.5" />
+              <span>TÜKENDİ • MUADİL SOR</span>
+              <MessageCircle className="h-3.5 w-3.5" />
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={handleAdd}
+              data-cursor="EKLE"
+              className={`clip-notch-tr inline-flex items-center gap-2 px-4 py-2.5 font-[var(--font-poster)] text-sm font-bold tracking-[0.14em] transition active:scale-95 ${
+                justAdded
+                  ? 'bg-[#00E599] text-[#050506]'
+                  : 'bg-[var(--accent)] text-[#050506] hover:bg-[#F4F2EC]'
+              }`}
+            >
+              {justAdded ? (
+                <>
+                  <Check className="h-4 w-4" />
+                  <span>EKLENDİ</span>
+                </>
+              ) : (
+                <>
+                  <ShoppingBag className="h-4 w-4" />
+                  <span>SEPETE EKLE</span>
+                </>
+              )}
+            </button>
+          )}
         </div>
       </div>
     </motion.article>

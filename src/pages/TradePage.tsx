@@ -11,11 +11,11 @@ import {
 import {
   BRAND,
   buildWhatsAppUrl,
-  STORE_PRODUCTS,
   StoreProduct,
 } from '../data/siteData';
 import { ProductCard } from '../components/ProductCard';
 import { ProductModal } from '../components/ProductModal';
+import { useStore } from '../context/StoreContext';
 
 const DEVICE_TYPES = [
   'Masaüstü Oyuncu / İş PC',
@@ -41,8 +41,11 @@ export const TradePage: React.FC = () => {
   const [targetModel, setTargetModel] = useState('');
   const [expectedPrice, setExpectedPrice] = useState('');
   const [selectedProduct, setSelectedProduct] = useState<StoreProduct | null>(null);
+  const { products } = useStore();
 
-  const tradeStock = STORE_PRODUCTS.filter((p) => p.tradeEligible).slice(0, 6);
+  const tradeStock = products
+    .filter((p) => p.tradeEligible && p.stockStatus !== 'TÜKENDİ')
+    .slice(0, 6);
 
   const handleSubmitAppraisal = (e: React.FormEvent) => {
     e.preventDefault();

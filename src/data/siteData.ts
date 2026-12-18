@@ -28,6 +28,12 @@ export type StoreCategory =
 
 export type ItemCondition = 'SIFIR' | 'TESTLİ 2. EL' | 'HİBRİT' | 'REVİZYONLU';
 
+export type StockStatus =
+  | 'STOKTA • KAYSERİ'
+  | 'SON 1 ADET'
+  | 'AYNI GÜN MONTAJ'
+  | 'TÜKENDİ';
+
 export interface StoreProduct {
   id: string;
   code: string;
@@ -37,7 +43,7 @@ export interface StoreProduct {
   badge: string;
   price: number;
   oldPrice?: number;
-  stockStatus: 'STOKTA • KAYSERİ' | 'SON 1 ADET' | 'AYNI GÜN MONTAJ';
+  stockStatus: StockStatus;
   image: string;
   shortSpec: string;
   specs: { label: string; value: string }[];

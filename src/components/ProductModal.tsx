@@ -2,6 +2,7 @@ import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Activity,
+  Ban,
   Cpu,
   MessageCircle,
   ShieldCheck,
@@ -89,7 +90,15 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose }) 
                   <div className="flex flex-wrap items-center gap-2 font-[var(--font-mono)] text-[10px] tracking-[0.18em]">
                     <span className="text-[var(--accent-soft)]">{product.badge}</span>
                     <span className="text-white/20">/</span>
-                    <span className="text-[#F4F2EC]/65">{product.stockStatus}</span>
+                    <span
+                      className={`border px-2.5 py-1 font-[var(--font-mono)] text-[10px] font-semibold ${
+                        product.stockStatus === 'TÜKENDİ'
+                          ? 'border-red-500/60 bg-red-500/15 text-red-300'
+                          : 'border-white/10 bg-white/5 text-[#F4F2EC]/75'
+                      }`}
+                    >
+                      {product.stockStatus}
+                    </span>
                   </div>
 
                   <h3 className="mt-2 font-[var(--font-display)] text-2xl font-bold text-[#F4F2EC] sm:text-3xl">
@@ -166,39 +175,50 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose }) 
 
                 {/* Modal Checkout Bar */}
                 <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      addItem({
-                        id: product.id,
-                        code: product.code,
-                        name: product.name,
-                        badge: product.condition,
-                        specSummary: product.shortSpec,
-                        price: product.price,
-                        image: product.image,
-                      });
-                      onClose();
-                      openDrawer();
-                    }}
-                    className="clip-notch-tr flex flex-1 items-center justify-center gap-2.5 bg-[var(--accent)] px-6 py-3.5 font-[var(--font-poster)] text-base font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC]"
-                  >
-                    <ShoppingBag className="h-4 w-4" />
-                    <span>SEPETE EKLE</span>
-                  </button>
+                  {product.stockStatus === 'TÜKENDİ' ? (
+                    <div className="flex flex-1 items-center justify-center gap-2 border border-red-500/45 bg-red-500/10 px-6 py-3.5 font-[var(--font-poster)] text-base font-bold tracking-[0.16em] text-red-300">
+                      <Ban className="h-4 w-4" />
+                      <span>STOK TÜKENDİ</span>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        addItem({
+                          id: product.id,
+                          code: product.code,
+                          name: product.name,
+                          badge: product.condition,
+                          specSummary: product.shortSpec,
+                          price: product.price,
+                          image: product.image,
+                        });
+                        onClose();
+                        openDrawer();
+                      }}
+                      className="clip-notch-tr flex flex-1 items-center justify-center gap-2.5 bg-[var(--accent)] px-6 py-3.5 font-[var(--font-poster)] text-base font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC]"
+                    >
+                      <ShoppingBag className="h-4 w-4" />
+                      <span>SEPETE EKLE</span>
+                    </button>
+                  )}
 
                   <a
                     href={buildWhatsAppUrl(
-                      `Merhaba TUGON-X! [${product.code}] ${product.name} (${formatTRY(
-                        product.price
-                      )}) ürünü hakkında stok ve Kayseri teslim/takas bilgisi alabilir miyim?`
+                      product.stockStatus === 'TÜKENDİ'
+                        ? `Merhaba TUGON-X! [${product.code}] ${product.name} tükenmiş görünüyor. Benzer / muadil stok hakkında bilgi alabilir miyim?`
+                        : `Merhaba TUGON-X! [${product.code}] ${product.name} (${formatTRY(
+                            product.price
+                          )}) ürünü hakkında stok ve Kayseri teslim/takas bilgisi alabilir miyim?`
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center justify-center gap-2 border border-[#25D366]/50 bg-[#25D366]/10 px-6 py-3.5 font-[var(--font-poster)] text-base font-bold tracking-[0.16em] text-[#4ADE80] transition hover:bg-[#25D366] hover:text-[#04180C]"
                   >
                     <MessageCircle className="h-4 w-4" />
-                    <span>WHATSAPP SOR</span>
+                    <span>
+                      {product.stockStatus === 'TÜKENDİ' ? 'MUADİL SOR' : 'WHATSAPP SOR'}
+                    </span>
                   </a>
                 </div>
               </div>

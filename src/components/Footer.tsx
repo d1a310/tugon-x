@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   ArrowUpRight,
   Clock,
+  Lock,
   MapPin,
   MessageCircle,
   Phone,
@@ -138,14 +139,24 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
             — KAYSERİ. TÜM HAKLARI SAKLIDIR.
           </p>
 
-          <button
-            type="button"
-            onClick={onReplayIntro}
-            className="inline-flex items-center gap-2 border border-white/15 bg-white/[0.03] px-3.5 py-1.5 text-[10px] tracking-[0.18em] text-[#F4F2EC]/75 transition hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[#050506]"
-          >
-            <RotateCcw className="h-3 w-3" />
-            <span>AÇILIŞ SEKANSI TEKRAR İZLE</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to="/yonetim"
+              className="inline-flex items-center gap-1.5 border border-white/12 bg-white/[0.02] px-3 py-1.5 text-[10px] tracking-[0.16em] text-[#F4F2EC]/55 transition hover:border-[var(--accent)] hover:text-white"
+            >
+              <Lock className="h-3 w-3" />
+              <span>MAĞAZA YÖNETİMİ</span>
+            </Link>
+
+            <button
+              type="button"
+              onClick={onReplayIntro}
+              className="inline-flex items-center gap-2 border border-white/15 bg-white/[0.03] px-3.5 py-1.5 text-[10px] tracking-[0.18em] text-[#F4F2EC]/75 transition hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[#050506]"
+            >
+              <RotateCcw className="h-3 w-3" />
+              <span>AÇILIŞ SEKANSI TEKRAR İZLE</span>
+            </button>
+          </div>
         </div>
       </div>
     </footer>

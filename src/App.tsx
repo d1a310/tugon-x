@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { motion, useScroll, useSpring } from 'framer-motion';
 import { CartProvider } from './context/CartContext';
 import { EngineModeProvider } from './context/ThemeModeContext';
+import { StoreProvider } from './context/StoreContext';
 import { ShaderBackground } from './components/ShaderBackground';
 import { MagneticCursor } from './components/MagneticCursor';
 import { MonolithIntro } from './components/MonolithIntro';
@@ -17,6 +18,7 @@ import { TradePage } from './pages/TradePage';
 import { TestCarePage } from './pages/TestCarePage';
 import { RepairPage } from './pages/RepairPage';
 import { ContactPage } from './pages/ContactPage';
+import { AdminPage } from './pages/AdminPage';
 
 const ScrollToTop: React.FC = () => {
   const { pathname } = useLocation();
@@ -38,7 +40,9 @@ const ScrollProgressRail: React.FC = () => {
 };
 
 const AppShell: React.FC = () => {
-  const [showIntro, setShowIntro] = useState<boolean>(true);
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith('/yonetim');
+  const [showIntro, setShowIntro] = useState<boolean>(() => !isAdminRoute);
 
   const handleIntroComplete = () => {
     setShowIntro(false);
@@ -51,15 +55,11 @@ const AppShell: React.FC = () => {
 
   return (
     <div className="relative min-h-screen bg-[var(--surface-0)] text-[#F4F2EC]">
-      {/* Precision 60FPS Silicon Circuit & Architectural Laser-Grid Engine */}
       <ShaderBackground />
-
-      {/* Desktop precision engineering reticle cursor */}
       <MagneticCursor />
-
       <ScrollProgressRail />
       <ScrollToTop />
-      <MonolithIntro visible={showIntro} onComplete={handleIntroComplete} />
+      <MonolithIntro visible={showIntro && !isAdminRoute} onComplete={handleIntroComplete} />
       <Navbar />
       <CartDrawer />
 
@@ -72,12 +72,13 @@ const AppShell: React.FC = () => {
           <Route path="/test-bakim" element={<TestCarePage />} />
           <Route path="/tamir" element={<RepairPage />} />
           <Route path="/iletisim" element={<ContactPage />} />
+          <Route path="/yonetim" element={<AdminPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
 
       <Footer onReplayIntro={handleReplayIntro} />
-      <FloatingWhatsApp />
+      {!isAdminRoute && <FloatingWhatsApp />}
     </div>
   );
 };
@@ -86,9 +87,11 @@ export const App: React.FC = () => {
   return (
     <BrowserRouter>
       <EngineModeProvider>
-        <CartProvider>
-          <AppShell />
-        </CartProvider>
+        <StoreProvider>
+          <CartProvider>
+            <AppShell />
+          </CartProvider>
+        </StoreProvider>
       </EngineModeProvider>
     </BrowserRouter>
   );
