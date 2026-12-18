@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Ban,
   Check,
   CheckCircle2,
   Cpu,
@@ -15,12 +16,13 @@ import {
   Zap,
 } from 'lucide-react';
 import {
-  BUILDER_CATALOG,
+  BuilderCategoryKey,
   BuilderOption,
   buildWhatsAppUrl,
   formatTRY,
 } from '../data/siteData';
 import { useCart } from '../context/CartContext';
+import { useStore } from '../context/StoreContext';
 
 type BuildMode = 'SIFIR' | 'HIBRIT' | '2EL';
 
@@ -89,7 +91,7 @@ const PRESETS: PresetConfig[] = [
 ];
 
 const PART_SECTIONS: {
-  key: keyof typeof BUILDER_CATALOG;
+  key: BuilderCategoryKey;
   code: string;
   title: string;
   icon: React.FC<{ className?: string }>;
@@ -102,11 +104,31 @@ const PART_SECTIONS: {
   { key: 'cooling', code: '06', title: 'Soğutma, Kasa & PSU', icon: Gauge },
 ];
 
+const EMPTY_OPTION: BuilderOption = {
+  id: 'empty',
+  label: 'Stokta Parça Yok',
+  sublabel: 'WhatsApp’tan tedarik sorabilirsiniz',
+  priceNew: 0,
+  priceUsed: 0,
+  watts: 0,
+  score: 50,
+  inStock: false,
+};
+
+function resolveOption(list: BuilderOption[], wantedId: string): BuilderOption {
+  const exact = list.find((x) => x.id === wantedId && x.inStock !== false);
+  if (exact) return exact;
+  const firstInStock = list.find((x) => x.inStock !== false);
+  if (firstInStock) return firstInStock;
+  return list[0] ?? EMPTY_OPTION;
+}
+
 export const BuildPcPage: React.FC = () => {
   const { addItem, openDrawer } = useCart();
+  const { builderCatalog } = useStore();
 
   const [mode, setMode] = useState<BuildMode>('HIBRIT');
-  const [selected, setSelected] = useState<Record<keyof typeof BUILDER_CATALOG, string>>({
+  const [selected, setSelected] = useState<Record<BuilderCategoryKey, string>>({
     cpu: 'r5-7600x',
     gpu: 'rtx-4070s',
     motherboard: 'mb-b650',
@@ -128,7 +150,7 @@ export const BuildPcPage: React.FC = () => {
     });
   };
 
-  const getOptionPrice = (key: keyof typeof BUILDER_CATALOG, opt: BuilderOption) => {
+  const getOptionPrice = (key: BuilderCategoryKey, opt: BuilderOption) => {
     if (mode === 'SIFIR') return opt.priceNew;
     if (mode === '2EL') return opt.priceUsed;
     if (key === 'gpu' || key === 'cpu') return opt.priceUsed;
@@ -137,12 +159,12 @@ export const BuildPcPage: React.FC = () => {
 
   const summary = useMemo(() => {
     const picked = {
-      cpu: BUILDER_CATALOG.cpu.find((x) => x.id === selected.cpu)!,
-      gpu: BUILDER_CATALOG.gpu.find((x) => x.id === selected.gpu)!,
-      motherboard: BUILDER_CATALOG.motherboard.find((x) => x.id === selected.motherboard)!,
-      ram: BUILDER_CATALOG.ram.find((x) => x.id === selected.ram)!,
-      storage: BUILDER_CATALOG.storage.find((x) => x.id === selected.storage)!,
-      cooling: BUILDER_CATALOG.cooling.find((x) => x.id === selected.cooling)!,
+      cpu: resolveOption(builderCatalog.cpu, selected.cpu),
+      gpu: resolveOption(builderCatalog.gpu, selected.gpu),
+      motherboard: resolveOption(builderCatalog.motherboard, selected.motherboard),
+      ram: resolveOption(builderCatalog.ram, selected.ram),
+      storage: resolveOption(builderCatalog.storage, selected.storage),
+      cooling: resolveOption(builderCatalog.cooling, selected.cooling),
     };
 
     const totalPrice =
@@ -190,7 +212,7 @@ export const BuildPcPage: React.FC = () => {
       cyberpunkFps,
       renderScore,
     };
-  }, [selected, mode]);
+  }, [builderCatalog, selected, mode]);
 
   const modeLabel =
     mode === 'SIFIR' ? 'SIFIR TOPLAMA' : mode === 'HIBRIT' ? 'HİBRİT TOPLAMA' : 'TESTLİ 2. EL';
@@ -198,7 +220,7 @@ export const BuildPcPage: React.FC = () => {
   const specLine = `${summary.picked.cpu.label} • ${summary.picked.gpu.label} • ${summary.picked.ram.label} • ${summary.picked.storage.label}`;
 
   const handleAddBuildToCart = () => {
-    const customId = `custom-${mode}-${selected.cpu}-${selected.gpu}-${selected.ram}-${selected.storage}-${selected.cooling}`;
+    const customId = `custom-${mode}-${summary.picked.cpu.id}-${summary.picked.gpu.id}-${summary.picked.ram.id}-${summary.picked.storage.id}-${summary.picked.cooling.id}`;
     addItem({
       id: customId,
       code: 'TGX-OZEL',
@@ -230,7 +252,6 @@ export const BuildPcPage: React.FC = () => {
     ].join('\n')
   );
 
-  // Radial gauge arc geometry
   const gaugeRadius = 42;
   const gaugeCirc = 2 * Math.PI * gaugeRadius;
   const gaugeOffset = gaugeCirc * (1 - summary.perfIndex / 100);
@@ -346,63 +367,89 @@ export const BuildPcPage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          {/* Left: Component Architecture Matrix */}
+          {/* Left: Live Component Architecture Matrix */}
           <div className="space-y-6 lg:col-span-7 xl:col-span-8">
-            {PART_SECTIONS.map(({ key, code, title, icon: Icon }) => (
-              <div key={key} className="monolith-plate p-5 sm:p-6">
-                <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3.5">
-                  <div className="flex items-center gap-3">
-                    <span className="font-[var(--font-poster)] text-2xl font-bold text-[var(--accent)]">
-                      {code}
-                    </span>
-                    <Icon className="h-4 w-4 text-[#F4F2EC]/60" />
-                    <h2 className="font-[var(--font-display)] text-base font-bold text-[#F4F2EC]">
-                      {title}
-                    </h2>
-                  </div>
-                  <span className="font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/45">
-                    {mode === 'HIBRIT' && (key === 'gpu' || key === 'cpu')
-                      ? 'TESTLİ 2. EL'
-                      : mode === '2EL'
-                        ? 'TESTLİ 2. EL'
-                        : 'SIFIR'}
-                  </span>
-                </div>
+            {PART_SECTIONS.map(({ key, code, title, icon: Icon }) => {
+              const list = builderCatalog[key] ?? [];
+              const activeId = summary.picked[key].id;
 
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  {BUILDER_CATALOG[key].map((opt) => {
-                    const isSelected = selected[key] === opt.id;
-                    const price = getOptionPrice(key, opt);
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => setSelected((prev) => ({ ...prev, [key]: opt.id }))}
-                        className={`flex flex-col justify-between border p-3.5 text-left transition ${
-                          isSelected
-                            ? 'border-[var(--accent)] bg-[rgba(var(--accent-rgb),0.14)]'
-                            : 'border-white/10 bg-black/55 hover:border-white/25'
-                        }`}
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <span className="font-[var(--font-display)] text-sm font-bold text-[#F4F2EC]">
-                            {opt.label}
-                          </span>
-                          {isSelected && <Check className="h-4 w-4 shrink-0 text-[var(--accent)]" />}
-                        </div>
-                        <p className="mt-1 text-[11px] text-[#F4F2EC]/55">{opt.sublabel}</p>
-                        <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2 font-[var(--font-mono)] text-xs">
-                          <span className="text-[#F4F2EC]/40">{opt.watts}W</span>
-                          <span className="font-semibold text-[var(--accent-soft)]">
-                            {formatTRY(price)}
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
+              return (
+                <div key={key} className="monolith-plate p-5 sm:p-6">
+                  <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3.5">
+                    <div className="flex items-center gap-3">
+                      <span className="font-[var(--font-poster)] text-2xl font-bold text-[var(--accent)]">
+                        {code}
+                      </span>
+                      <Icon className="h-4 w-4 text-[#F4F2EC]/60" />
+                      <h2 className="font-[var(--font-display)] text-base font-bold text-[#F4F2EC]">
+                        {title}
+                      </h2>
+                    </div>
+                    <span className="font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/45">
+                      {mode === 'HIBRIT' && (key === 'gpu' || key === 'cpu')
+                        ? 'TESTLİ 2. EL'
+                        : mode === '2EL'
+                          ? 'TESTLİ 2. EL'
+                          : 'SIFIR'}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    {list.map((opt) => {
+                      const isOut = opt.inStock === false;
+                      const isSelected = !isOut && activeId === opt.id;
+                      const price = getOptionPrice(key, opt);
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          disabled={isOut}
+                          onClick={() => setSelected((prev) => ({ ...prev, [key]: opt.id }))}
+                          className={`flex flex-col justify-between border p-3.5 text-left transition ${
+                            isOut
+                              ? 'cursor-not-allowed border-red-500/25 bg-red-950/15 opacity-60'
+                              : isSelected
+                                ? 'border-[var(--accent)] bg-[rgba(var(--accent-rgb),0.14)]'
+                                : 'border-white/10 bg-black/55 hover:border-white/25'
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <span
+                              className={`font-[var(--font-display)] text-sm font-bold ${
+                                isOut ? 'text-[#F4F2EC]/55 line-through' : 'text-[#F4F2EC]'
+                              }`}
+                            >
+                              {opt.label}
+                            </span>
+                            {isOut ? (
+                              <span className="inline-flex shrink-0 items-center gap-1 border border-red-500/60 bg-red-500/15 px-1.5 py-0.5 font-[var(--font-mono)] text-[9px] font-bold text-red-300">
+                                <Ban className="h-2.5 w-2.5" />
+                                TÜKENDİ
+                              </span>
+                            ) : (
+                              isSelected && (
+                                <Check className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+                              )
+                            )}
+                          </div>
+                          <p className="mt-1 text-[11px] text-[#F4F2EC]/55">{opt.sublabel}</p>
+                          <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2 font-[var(--font-mono)] text-xs">
+                            <span className="text-[#F4F2EC]/40">{opt.watts}W</span>
+                            <span
+                              className={`font-semibold ${
+                                isOut ? 'text-[#F4F2EC]/35 line-through' : 'text-[var(--accent-soft)]'
+                              }`}
+                            >
+                              {formatTRY(price)}
+                            </span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           {/* Right: Sticky Live Architectural Telemetry & Checkout Dossier */}

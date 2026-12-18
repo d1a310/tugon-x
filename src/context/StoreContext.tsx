@@ -1,7 +1,16 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { STORE_PRODUCTS, StockStatus, StoreProduct } from '../data/siteData';
+import {
+  BUILDER_CATALOG,
+  BuilderCatalog,
+  BuilderCategoryKey,
+  BuilderOption,
+  STORE_PRODUCTS,
+  StockStatus,
+  StoreProduct,
+} from '../data/siteData';
 
 const LOCAL_STORE_KEY = 'tugonx_store_products_v1';
+const LOCAL_BUILDER_KEY = 'tugonx_builder_catalog_v1';
 const LOCAL_FALLBACK_PASSWORD = 'tugonx2026';
 
 export type StorageMode = 'cloud' | 'local';
@@ -13,6 +22,7 @@ interface ActionResult {
 
 interface StoreContextValue {
   products: StoreProduct[];
+  builderCatalog: BuilderCatalog;
   loading: boolean;
   storageMode: StorageMode;
   apiReachable: boolean;
@@ -26,9 +36,37 @@ interface StoreContextValue {
   ) => Promise<ActionResult>;
   deleteProduct: (id: string, adminPassword: string) => Promise<ActionResult>;
   resetToDefaults: (adminPassword: string) => Promise<ActionResult>;
+  saveBuilderPart: (
+    category: BuilderCategoryKey,
+    part: BuilderOption,
+    adminPassword: string
+  ) => Promise<ActionResult>;
+  toggleBuilderPartStock: (
+    category: BuilderCategoryKey,
+    id: string,
+    inStock: boolean,
+    adminPassword: string
+  ) => Promise<ActionResult>;
+  deleteBuilderPart: (
+    category: BuilderCategoryKey,
+    id: string,
+    adminPassword: string
+  ) => Promise<ActionResult>;
+  resetBuilderDefaults: (adminPassword: string) => Promise<ActionResult>;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
+
+function cloneDefaultBuilder(): BuilderCatalog {
+  return {
+    cpu: BUILDER_CATALOG.cpu.map((x) => ({ ...x, inStock: x.inStock ?? true })),
+    gpu: BUILDER_CATALOG.gpu.map((x) => ({ ...x, inStock: x.inStock ?? true })),
+    motherboard: BUILDER_CATALOG.motherboard.map((x) => ({ ...x, inStock: x.inStock ?? true })),
+    ram: BUILDER_CATALOG.ram.map((x) => ({ ...x, inStock: x.inStock ?? true })),
+    storage: BUILDER_CATALOG.storage.map((x) => ({ ...x, inStock: x.inStock ?? true })),
+    cooling: BUILDER_CATALOG.cooling.map((x) => ({ ...x, inStock: x.inStock ?? true })),
+  };
+}
 
 function loadLocalProducts(): StoreProduct[] {
   try {
@@ -49,8 +87,31 @@ function saveLocalProducts(list: StoreProduct[]) {
   }
 }
 
+function loadLocalBuilder(): BuilderCatalog {
+  try {
+    const raw = localStorage.getItem(LOCAL_BUILDER_KEY);
+    if (!raw) return cloneDefaultBuilder();
+    const parsed = JSON.parse(raw) as BuilderCatalog;
+    if (parsed && Array.isArray(parsed.cpu) && Array.isArray(parsed.gpu)) {
+      return parsed;
+    }
+    return cloneDefaultBuilder();
+  } catch {
+    return cloneDefaultBuilder();
+  }
+}
+
+function saveLocalBuilder(catalog: BuilderCatalog) {
+  try {
+    localStorage.setItem(LOCAL_BUILDER_KEY, JSON.stringify(catalog));
+  } catch {
+    // ignore storage quota
+  }
+}
+
 export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [products, setProducts] = useState<StoreProduct[]>(() => loadLocalProducts());
+  const [builderCatalog, setBuilderCatalog] = useState<BuilderCatalog>(() => loadLocalBuilder());
   const [loading, setLoading] = useState<boolean>(true);
   const [storageMode, setStorageMode] = useState<StorageMode>('local');
   const [apiReachable, setApiReachable] = useState<boolean>(false);
@@ -58,33 +119,53 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const refreshProducts = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/products', { cache: 'no-store' });
-      const contentType = res.headers.get('content-type') || '';
-      if (!res.ok || !contentType.includes('application/json')) {
+      const [prodRes, builderRes] = await Promise.all([
+        fetch('/api/products', { cache: 'no-store' }),
+        fetch('/api/builder', { cache: 'no-store' }),
+      ]);
+
+      const prodCt = prodRes.headers.get('content-type') || '';
+      if (!prodRes.ok || !prodCt.includes('application/json')) {
         setApiReachable(false);
         setStorageMode('local');
         setProducts(loadLocalProducts());
+        setBuilderCatalog(loadLocalBuilder());
         return;
       }
 
-      const data = (await res.json()) as {
+      const prodData = (await prodRes.json()) as {
         ok?: boolean;
         mode?: StorageMode;
         products?: StoreProduct[] | null;
       };
 
       setApiReachable(true);
-      if (data.mode === 'cloud' && Array.isArray(data.products)) {
+      if (prodData.mode === 'cloud' && Array.isArray(prodData.products)) {
         setStorageMode('cloud');
-        setProducts(data.products);
+        setProducts(prodData.products);
       } else {
         setStorageMode('local');
         setProducts(loadLocalProducts());
+      }
+
+      const builderCt = builderRes.headers.get('content-type') || '';
+      if (builderRes.ok && builderCt.includes('application/json')) {
+        const bData = (await builderRes.json()) as {
+          ok?: boolean;
+          mode?: StorageMode;
+          catalog?: BuilderCatalog | null;
+        };
+        if (bData.mode === 'cloud' && bData.catalog) {
+          setBuilderCatalog(bData.catalog);
+        } else {
+          setBuilderCatalog(loadLocalBuilder());
+        }
       }
     } catch {
       setApiReachable(false);
       setStorageMode('local');
       setProducts(loadLocalProducts());
+      setBuilderCatalog(loadLocalBuilder());
     } finally {
       setLoading(false);
     }
@@ -122,11 +203,12 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (clean === LOCAL_FALLBACK_PASSWORD) {
         return { ok: true };
       }
-      return { ok: false, error: 'Şifre hatalı. Varsayılan şifre: tugonx2026' };
+      return { ok: false, error: 'Yönetici şifresi hatalı.' };
     },
     [apiReachable]
   );
 
+  // ---------------- STORE PRODUCTS ACTIONS ----------------
   const saveProduct = useCallback(
     async (product: StoreProduct, adminPassword: string): Promise<ActionResult> => {
       if (storageMode === 'cloud') {
@@ -154,7 +236,6 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         }
       }
 
-      // Local fallback mode
       setProducts((prev) => {
         const exists = prev.some((p) => p.id === product.id);
         const next = exists
@@ -215,9 +296,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         try {
           const res = await fetch(`/api/products?id=${encodeURIComponent(id)}`, {
             method: 'DELETE',
-            headers: {
-              'x-admin-password': adminPassword,
-            },
+            headers: { 'x-admin-password': adminPassword },
           });
           const data = (await res.json()) as {
             ok?: boolean;
@@ -278,10 +357,183 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     [storageMode]
   );
 
+  // ---------------- PC BUILDER CATALOG ACTIONS ----------------
+  const saveBuilderPart = useCallback(
+    async (
+      category: BuilderCategoryKey,
+      part: BuilderOption,
+      adminPassword: string
+    ): Promise<ActionResult> => {
+      if (storageMode === 'cloud') {
+        try {
+          const res = await fetch('/api/builder', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-admin-password': adminPassword,
+            },
+            body: JSON.stringify({ category, part }),
+          });
+          const data = (await res.json()) as {
+            ok?: boolean;
+            catalog?: BuilderCatalog;
+            error?: string;
+          };
+          if (!res.ok || !data.ok) {
+            return { ok: false, error: data.error || 'Parça kaydedilemedi.' };
+          }
+          if (data.catalog) setBuilderCatalog(data.catalog);
+          return { ok: true };
+        } catch {
+          return { ok: false, error: 'Sunucuya bağlanılamadı.' };
+        }
+      }
+
+      setBuilderCatalog((prev) => {
+        const list = prev[category] ?? [];
+        const exists = list.some((x) => x.id === part.id);
+        const nextList = exists
+          ? list.map((x) => (x.id === part.id ? part : x))
+          : [...list, part];
+        const next = { ...prev, [category]: nextList };
+        saveLocalBuilder(next);
+        return next;
+      });
+      return { ok: true };
+    },
+    [storageMode]
+  );
+
+  const toggleBuilderPartStock = useCallback(
+    async (
+      category: BuilderCategoryKey,
+      id: string,
+      inStock: boolean,
+      adminPassword: string
+    ): Promise<ActionResult> => {
+      if (storageMode === 'cloud') {
+        try {
+          const res = await fetch('/api/builder', {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-admin-password': adminPassword,
+            },
+            body: JSON.stringify({ category, id, inStock }),
+          });
+          const data = (await res.json()) as {
+            ok?: boolean;
+            catalog?: BuilderCatalog;
+            error?: string;
+          };
+          if (!res.ok || !data.ok) {
+            return { ok: false, error: data.error || 'Parça stoğu güncellenemedi.' };
+          }
+          if (data.catalog) setBuilderCatalog(data.catalog);
+          return { ok: true };
+        } catch {
+          return { ok: false, error: 'Sunucuya bağlanılamadı.' };
+        }
+      }
+
+      setBuilderCatalog((prev) => {
+        const next = {
+          ...prev,
+          [category]: (prev[category] ?? []).map((item) =>
+            item.id === id ? { ...item, inStock } : item
+          ),
+        };
+        saveLocalBuilder(next);
+        return next;
+      });
+      return { ok: true };
+    },
+    [storageMode]
+  );
+
+  const deleteBuilderPart = useCallback(
+    async (
+      category: BuilderCategoryKey,
+      id: string,
+      adminPassword: string
+    ): Promise<ActionResult> => {
+      if (storageMode === 'cloud') {
+        try {
+          const res = await fetch(
+            `/api/builder?category=${encodeURIComponent(category)}&id=${encodeURIComponent(id)}`,
+            {
+              method: 'DELETE',
+              headers: { 'x-admin-password': adminPassword },
+            }
+          );
+          const data = (await res.json()) as {
+            ok?: boolean;
+            catalog?: BuilderCatalog;
+            error?: string;
+          };
+          if (!res.ok || !data.ok) {
+            return { ok: false, error: data.error || 'Parça silinemedi.' };
+          }
+          if (data.catalog) setBuilderCatalog(data.catalog);
+          return { ok: true };
+        } catch {
+          return { ok: false, error: 'Sunucuya bağlanılamadı.' };
+        }
+      }
+
+      setBuilderCatalog((prev) => {
+        const next = {
+          ...prev,
+          [category]: (prev[category] ?? []).filter((item) => item.id !== id),
+        };
+        saveLocalBuilder(next);
+        return next;
+      });
+      return { ok: true };
+    },
+    [storageMode]
+  );
+
+  const resetBuilderDefaults = useCallback(
+    async (adminPassword: string): Promise<ActionResult> => {
+      if (storageMode === 'cloud') {
+        try {
+          const res = await fetch('/api/builder', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-admin-password': adminPassword,
+            },
+            body: JSON.stringify({ action: 'reset' }),
+          });
+          const data = (await res.json()) as {
+            ok?: boolean;
+            catalog?: BuilderCatalog;
+            error?: string;
+          };
+          if (!res.ok || !data.ok) {
+            return { ok: false, error: data.error || 'Varsayılan parçalar yüklenemedi.' };
+          }
+          if (data.catalog) setBuilderCatalog(data.catalog);
+          return { ok: true };
+        } catch {
+          return { ok: false, error: 'Sunucuya bağlanılamadı.' };
+        }
+      }
+
+      const defaults = cloneDefaultBuilder();
+      saveLocalBuilder(defaults);
+      setBuilderCatalog(defaults);
+      return { ok: true };
+    },
+    [storageMode]
+  );
+
   return (
     <StoreContext.Provider
       value={{
         products,
+        builderCatalog,
         loading,
         storageMode,
         apiReachable,
@@ -291,6 +543,10 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setStockStatus,
         deleteProduct,
         resetToDefaults,
+        saveBuilderPart,
+        toggleBuilderPartStock,
+        deleteBuilderPart,
+        resetBuilderDefaults,
       }}
     >
       {children}

@@ -5,6 +5,7 @@ import {
   Check,
   CheckCircle2,
   Cloud,
+  Cpu,
   Database,
   Edit3,
   ExternalLink,
@@ -16,10 +17,13 @@ import {
   Plus,
   RotateCcw,
   Search,
+  ShoppingBag,
   Trash2,
   X,
 } from 'lucide-react';
 import {
+  BuilderCategoryKey,
+  BuilderOption,
   formatTRY,
   ItemCondition,
   StockStatus,
@@ -45,6 +49,15 @@ const STOCK_STATUSES: StockStatus[] = [
   'SON 1 ADET',
   'AYNI GÜN MONTAJ',
   'TÜKENDİ',
+];
+
+const BUILDER_CATEGORIES: { key: BuilderCategoryKey; label: string; short: string }[] = [
+  { key: 'cpu', label: 'İşlemci (CPU)', short: 'İşlemci' },
+  { key: 'gpu', label: 'Ekran Kartı (GPU)', short: 'Ekran Kartı' },
+  { key: 'motherboard', label: 'Anakart', short: 'Anakart' },
+  { key: 'ram', label: 'Bellek (RAM)', short: 'RAM' },
+  { key: 'storage', label: 'NVMe SSD Depolama', short: 'SSD' },
+  { key: 'cooling', label: 'Soğutma, Kasa & PSU', short: 'Kasa / PSU' },
 ];
 
 const PRESET_IMAGES = [
@@ -76,7 +89,19 @@ interface ProductFormState {
   featured: boolean;
 }
 
-function createEmptyForm(): ProductFormState {
+interface BuilderPartFormState {
+  id: string;
+  category: BuilderCategoryKey;
+  label: string;
+  sublabel: string;
+  priceNew: string;
+  priceUsed: string;
+  watts: string;
+  score: string;
+  inStock: boolean;
+}
+
+function createEmptyProductForm(): ProductFormState {
   return {
     id: '',
     code: `TGX-${Math.floor(100 + Math.random() * 900)}`,
@@ -120,6 +145,42 @@ function productToForm(p: StoreProduct): ProductFormState {
   };
 }
 
+function createEmptyPartForm(category: BuilderCategoryKey): BuilderPartFormState {
+  const defaultWatts: Record<BuilderCategoryKey, number> = {
+    cpu: 95,
+    gpu: 220,
+    motherboard: 45,
+    ram: 14,
+    storage: 8,
+    cooling: 35,
+  };
+  return {
+    id: '',
+    category,
+    label: '',
+    sublabel: '',
+    priceNew: '',
+    priceUsed: '',
+    watts: String(defaultWatts[category]),
+    score: '85',
+    inStock: true,
+  };
+}
+
+function partToForm(category: BuilderCategoryKey, opt: BuilderOption): BuilderPartFormState {
+  return {
+    id: opt.id,
+    category,
+    label: opt.label,
+    sublabel: opt.sublabel,
+    priceNew: String(opt.priceNew),
+    priceUsed: String(opt.priceUsed),
+    watts: String(opt.watts),
+    score: String(opt.score),
+    inStock: opt.inStock !== false,
+  };
+}
+
 function compressImageFile(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -149,8 +210,7 @@ function compressImageFile(file: File): Promise<string> {
           return;
         }
         ctx.drawImage(img, 0, 0, w, h);
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
-        resolve(dataUrl);
+        resolve(canvas.toDataURL('image/jpeg', 0.78));
       };
       img.src = String(reader.result);
     };
@@ -161,12 +221,17 @@ function compressImageFile(file: File): Promise<string> {
 export const AdminPage: React.FC = () => {
   const {
     products,
+    builderCatalog,
     storageMode,
     verifyAdminPassword,
     saveProduct,
     setStockStatus,
     deleteProduct,
     resetToDefaults,
+    saveBuilderPart,
+    toggleBuilderPartStock,
+    deleteBuilderPart,
+    resetBuilderDefaults,
   } = useStore();
 
   const [adminPassword, setAdminPassword] = useState<string>(() => {
@@ -181,19 +246,36 @@ export const AdminPage: React.FC = () => {
   const [loginError, setLoginError] = useState('');
   const [loginBusy, setLoginBusy] = useState(false);
 
+  // Active top tab: Store Products vs PC Builder Parts
+  const [activeTab, setActiveTab] = useState<'store' | 'builder'>('store');
+
+  // Store tab state
   const [search, setSearch] = useState('');
   const [stockFilter, setStockFilter] = useState<'ALL' | 'IN_STOCK' | 'SOLD_OUT'>('ALL');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
+  // Builder tab state
+  const [builderCategory, setBuilderCategory] = useState<BuilderCategoryKey>('gpu');
+  const [confirmDeletePartId, setConfirmDeletePartId] = useState<string | null>(null);
+
+  // Notifications
   const [statusNotice, setStatusNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(
     null
   );
 
-  // Add / Edit Product Modal State
+  // Product Editor Modal
   const [editorOpen, setEditorOpen] = useState(false);
-  const [form, setForm] = useState<ProductFormState>(createEmptyForm);
+  const [form, setForm] = useState<ProductFormState>(createEmptyProductForm);
   const [savingForm, setSavingForm] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+
+  // Builder Part Editor Modal
+  const [partModalOpen, setPartModalOpen] = useState(false);
+  const [partForm, setPartForm] = useState<BuilderPartFormState>(() =>
+    createEmptyPartForm('gpu')
+  );
+  const [savingPart, setSavingPart] = useState(false);
 
   const flashNotice = (type: 'ok' | 'err', text: string) => {
     setStatusNotice({ type, text });
@@ -231,7 +313,8 @@ export const AdminPage: React.FC = () => {
     }
   };
 
-  const stats = useMemo(() => {
+  // Store stats
+  const storeStats = useMemo(() => {
     const soldOut = products.filter((p) => p.stockStatus === 'TÜKENDİ').length;
     const lastOne = products.filter((p) => p.stockStatus === 'SON 1 ADET').length;
     return {
@@ -242,7 +325,14 @@ export const AdminPage: React.FC = () => {
     };
   }, [products]);
 
-  const filtered = useMemo(() => {
+  // Builder total parts stats
+  const builderStats = useMemo(() => {
+    const all = BUILDER_CATEGORIES.flatMap((c) => builderCatalog[c.key] ?? []);
+    const soldOut = all.filter((p) => p.inStock === false).length;
+    return { total: all.length, inStock: all.length - soldOut, soldOut };
+  }, [builderCatalog]);
+
+  const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
     return products.filter((p) => {
       if (stockFilter === 'IN_STOCK' && p.stockStatus === 'TÜKENDİ') return false;
@@ -255,6 +345,9 @@ export const AdminPage: React.FC = () => {
     });
   }, [products, search, stockFilter]);
 
+  const activeBuilderList = builderCatalog[builderCategory] ?? [];
+
+  // ---------------- STORE HANDLERS ----------------
   const handleQuickStock = async (id: string, nextStatus: StockStatus) => {
     setBusyId(id);
     const res = await setStockStatus(id, nextStatus, adminPassword);
@@ -272,7 +365,7 @@ export const AdminPage: React.FC = () => {
     );
   };
 
-  const handleDelete = async (id: string) => {
+  const handleDeleteProduct = async (id: string) => {
     setBusyId(id);
     const res = await deleteProduct(id, adminPassword);
     setBusyId(null);
@@ -284,12 +377,12 @@ export const AdminPage: React.FC = () => {
     flashNotice('ok', 'Ürün mağazadan kaldırıldı.');
   };
 
-  const openNewEditor = () => {
-    setForm(createEmptyForm());
+  const openNewProductEditor = () => {
+    setForm(createEmptyProductForm());
     setEditorOpen(true);
   };
 
-  const openEditEditor = (p: StoreProduct) => {
+  const openEditProductEditor = (p: StoreProduct) => {
     setForm(productToForm(p));
     setEditorOpen(true);
   };
@@ -309,7 +402,7 @@ export const AdminPage: React.FC = () => {
     }
   };
 
-  const handleSaveForm = async (e: React.FormEvent) => {
+  const handleSaveProductForm = async (e: React.FormEvent) => {
     e.preventDefault();
     const numericPrice = Number(form.price.replace(/[^\d]/g, ''));
     if (!form.name.trim() || !numericPrice) {
@@ -377,12 +470,101 @@ export const AdminPage: React.FC = () => {
     flashNotice('ok', form.id ? 'Ürün güncellendi!' : 'Yeni ürün mağazaya eklendi!');
   };
 
-  const handleResetDefaults = async () => {
+  const handleResetStoreDefaults = async () => {
     if (!window.confirm('Mağazayı varsayılan 13 ürüne döndürmek istediğinize emin misiniz?')) {
       return;
     }
     const res = await resetToDefaults(adminPassword);
     if (res.ok) flashNotice('ok', 'Varsayılan mağaza kataloğu geri yüklendi.');
+    else flashNotice('err', res.error || 'Sıfırlama başarısız.');
+  };
+
+  // ---------------- PC BUILDER HANDLERS ----------------
+  const openNewPartEditor = () => {
+    setPartForm(createEmptyPartForm(builderCategory));
+    setPartModalOpen(true);
+  };
+
+  const openEditPartEditor = (opt: BuilderOption) => {
+    setPartForm(partToForm(builderCategory, opt));
+    setPartModalOpen(true);
+  };
+
+  const handleTogglePartStock = async (id: string, inStock: boolean) => {
+    setBusyId(id);
+    const res = await toggleBuilderPartStock(builderCategory, id, inStock, adminPassword);
+    setBusyId(null);
+    if (!res.ok) {
+      flashNotice('err', res.error || 'Parça stoğu güncellenemedi.');
+      return;
+    }
+    flashNotice(
+      'ok',
+      inStock ? 'Parça PC Topla listesinde STOKTA VAR yapıldı.' : 'Parça TÜKENDİ olarak kilitlendi.'
+    );
+  };
+
+  const handleDeletePart = async (id: string) => {
+    setBusyId(id);
+    const res = await deleteBuilderPart(builderCategory, id, adminPassword);
+    setBusyId(null);
+    setConfirmDeletePartId(null);
+    if (!res.ok) {
+      flashNotice('err', res.error || 'Parça silinemedi.');
+      return;
+    }
+    flashNotice('ok', 'Parça PC Topla listesinden silindi.');
+  };
+
+  const handleSavePartForm = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const pNew = Number(partForm.priceNew.replace(/[^\d]/g, ''));
+    const pUsed = Number(partForm.priceUsed.replace(/[^\d]/g, ''));
+    if (!partForm.label.trim() || !Number.isFinite(pNew) || !Number.isFinite(pUsed)) {
+      flashNotice('err', 'Parça adı, sıfır fiyatı ve 2. el fiyatını girin.');
+      return;
+    }
+
+    const payload: BuilderOption = {
+      id:
+        partForm.id ||
+        `part-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
+      label: partForm.label.trim(),
+      sublabel: partForm.sublabel.trim() || 'TUGON-X Uyumlu Donanım',
+      priceNew: pNew,
+      priceUsed: pUsed,
+      watts: Math.max(5, Math.min(800, Number(partForm.watts) || 65)),
+      score: Math.max(30, Math.min(100, Number(partForm.score) || 80)),
+      inStock: partForm.inStock,
+    };
+
+    setSavingPart(true);
+    const res = await saveBuilderPart(partForm.category, payload, adminPassword);
+    setSavingPart(false);
+
+    if (!res.ok) {
+      flashNotice('err', res.error || 'Parça kaydedilemedi.');
+      return;
+    }
+
+    setBuilderCategory(partForm.category);
+    setPartModalOpen(false);
+    flashNotice(
+      'ok',
+      partForm.id ? 'PC Topla parçası güncellendi!' : 'Yeni parça PC Topla sihirbazına eklendi!'
+    );
+  };
+
+  const handleResetBuilderDefaults = async () => {
+    if (
+      !window.confirm(
+        'PC Topla parça listesini varsayılan parçalara döndürmek istediğinize emin misiniz?'
+      )
+    ) {
+      return;
+    }
+    const res = await resetBuilderDefaults(adminPassword);
+    if (res.ok) flashNotice('ok', 'PC Topla parçaları varsayılana döndürüldü.');
     else flashNotice('err', res.error || 'Sıfırlama başarısız.');
   };
 
@@ -402,13 +584,13 @@ export const AdminPage: React.FC = () => {
                 TUGON-X // YETKİLİ GİRİŞİ
               </span>
               <h1 className="font-[var(--font-display)] text-2xl font-extrabold text-[#F4F2EC]">
-                Mağaza Yönetimi
+                Mağaza &amp; PC Topla Yönetimi
               </h1>
             </div>
           </div>
 
           <p className="mt-4 text-xs leading-relaxed text-[#F4F2EC]/60">
-            Mağazaya ürün eklemek, fiyat/bilgi düzenlemek veya tek dokunuşla{' '}
+            Mağaza ürünlerini ve PC Topla parçalarını eklemek, fiyat güncellemek veya tek tuşla{' '}
             <strong className="text-white">Stokta Var / Tükendi</strong> yapmak için yönetici
             şifrenizi girin.
           </p>
@@ -459,7 +641,7 @@ export const AdminPage: React.FC = () => {
   }
 
   // =========================================================================
-  // AUTHENTICATED STORE MANAGEMENT CONSOLE
+  // AUTHENTICATED STORE + PC BUILDER MANAGEMENT CONSOLE
   // =========================================================================
   return (
     <div className="min-h-screen pt-32 pb-24 lg:pt-36">
@@ -469,7 +651,7 @@ export const AdminPage: React.FC = () => {
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="font-[var(--font-mono)] text-[10px] font-semibold tracking-[0.24em] text-[var(--accent-soft)]">
-                TUGON-X // MAĞAZA KONTROL MERKEZİ
+                TUGON-X // ENVANTER KONTROL MERKEZİ
               </span>
               {storageMode === 'cloud' ? (
                 <span className="inline-flex items-center gap-1.5 border border-[#00E599]/45 bg-[#00E599]/12 px-2.5 py-0.5 font-[var(--font-mono)] text-[10px] font-semibold text-[#00E599]">
@@ -484,25 +666,36 @@ export const AdminPage: React.FC = () => {
               )}
             </div>
             <h1 className="mt-2 font-[var(--font-display)] text-3xl font-extrabold text-[#F4F2EC] sm:text-5xl">
-              Stok &amp; Ürün <span className="text-molten">Yönetimi.</span>
+              Mağaza &amp; PC Topla <span className="text-molten">Yönetimi.</span>
             </h1>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={openNewEditor}
-              className="clip-notch-tr inline-flex items-center gap-2 bg-[var(--accent)] px-5 py-3 font-[var(--font-poster)] text-sm font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC]"
-            >
-              <Plus className="h-4.5 w-4.5" />
-              <span>YENİ ÜRÜN EKLE</span>
-            </button>
+            {activeTab === 'store' ? (
+              <button
+                type="button"
+                onClick={openNewProductEditor}
+                className="clip-notch-tr inline-flex items-center gap-2 bg-[var(--accent)] px-5 py-3 font-[var(--font-poster)] text-sm font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC]"
+              >
+                <Plus className="h-4.5 w-4.5" />
+                <span>MAĞAZAYA YENİ ÜRÜN EKLE</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={openNewPartEditor}
+                className="clip-notch-tr inline-flex items-center gap-2 bg-[var(--accent)] px-5 py-3 font-[var(--font-poster)] text-sm font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC]"
+              >
+                <Plus className="h-4.5 w-4.5" />
+                <span>PC TOPLA’YA YENİ PARÇA EKLE</span>
+              </button>
+            )}
 
             <Link
-              to="/magaza"
+              to={activeTab === 'store' ? '/magaza' : '/toplama-pc'}
               className="inline-flex items-center gap-1.5 border border-white/15 bg-black/60 px-4 py-3 font-[var(--font-mono)] text-xs text-[#F4F2EC] transition hover:border-[var(--accent)]"
             >
-              <span>MAĞAZAYI GÖR</span>
+              <span>{activeTab === 'store' ? 'MAĞAZAYI GÖR' : 'PC TOPLA’YI GÖR'}</span>
               <ExternalLink className="h-3.5 w-3.5" />
             </Link>
 
@@ -517,21 +710,90 @@ export const AdminPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Cloud Connection Hint (shown only when Upstash Redis isn't attached yet) */}
+        {/* 2-TAB MAIN SECTION SWITCHER */}
+        <div className="mt-6 grid grid-cols-1 gap-px border border-white/15 bg-white/15 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() => setActiveTab('store')}
+            className={`flex items-center justify-between p-5 text-left transition ${
+              activeTab === 'store'
+                ? 'bg-[rgba(var(--accent-rgb),0.16)]'
+                : 'bg-[#08080B] hover:bg-[#101116]'
+            }`}
+          >
+            <div className="flex items-center gap-3.5">
+              <div
+                className={`flex h-10 w-10 items-center justify-center border ${
+                  activeTab === 'store'
+                    ? 'border-[var(--accent)] bg-[var(--accent)] text-[#050506]'
+                    : 'border-white/15 text-[#F4F2EC]/60'
+                }`}
+              >
+                <ShoppingBag className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="font-[var(--font-mono)] text-[10px] tracking-[0.2em] text-[var(--accent-soft)]">
+                  01 // VİTRİN &amp; MAĞAZA
+                </div>
+                <div className="font-[var(--font-display)] text-lg font-bold text-white">
+                  Mağaza Ürünleri ({storeStats.total})
+                </div>
+              </div>
+            </div>
+            <span className="font-[var(--font-mono)] text-xs text-[#F4F2EC]/55">
+              {storeStats.inStock} stokta • {storeStats.soldOut} tükendi
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('builder')}
+            className={`flex items-center justify-between p-5 text-left transition ${
+              activeTab === 'builder'
+                ? 'bg-[rgba(var(--accent-rgb),0.16)]'
+                : 'bg-[#08080B] hover:bg-[#101116]'
+            }`}
+          >
+            <div className="flex items-center gap-3.5">
+              <div
+                className={`flex h-10 w-10 items-center justify-center border ${
+                  activeTab === 'builder'
+                    ? 'border-[var(--accent)] bg-[var(--accent)] text-[#050506]'
+                    : 'border-white/15 text-[#F4F2EC]/60'
+                }`}
+              >
+                <Cpu className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="font-[var(--font-mono)] text-[10px] tracking-[0.2em] text-[var(--accent-soft)]">
+                  02 // SİSTEM SİHİRBAZI
+                </div>
+                <div className="font-[var(--font-display)] text-lg font-bold text-white">
+                  PC Topla Parçaları ({builderStats.total})
+                </div>
+              </div>
+            </div>
+            <span className="font-[var(--font-mono)] text-xs text-[#F4F2EC]/55">
+              {builderStats.inStock} stokta • {builderStats.soldOut} tükendi
+            </span>
+          </button>
+        </div>
+
+        {/* Cloud Connection Hint (local preview only) */}
         {storageMode === 'local' && (
-          <div className="mt-6 flex items-start gap-3.5 border border-amber-400/35 bg-amber-400/[0.07] p-4 text-xs leading-relaxed text-amber-100/90">
+          <div className="mt-5 flex items-start gap-3.5 border border-amber-400/35 bg-amber-400/[0.07] p-4 text-xs leading-relaxed text-amber-100/90">
             <Database className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" />
             <div>
               <strong className="font-semibold text-amber-200">
-                Şu an Yerel Modda test ediyorsunuz:
+                Şu an Yerel Önizleme Modundasınız:
               </strong>{' '}
-              Yaptığınız değişiklikler şu an bu tarayıcıda anında görünür. Tüm müşterilerin
-              telefonunda canlı senkron olması için Vercel panelinde projenize girip{' '}
+              Değişiklikler bu tarayıcıda anında görünür. Tüm müşterilerde canlı senkron olması
+              için Vercel’de{' '}
               <strong className="text-white">
                 Storage → Create Database → Upstash Redis (Ücretsiz)
               </strong>{' '}
-              eklemeniz yeterli — kodda başka hiçbir ayar yapmadan otomatik{' '}
-              <strong className="text-[#00E599]">BULUT SENKRON AKTİF</strong> moduna geçer.
+              ekleyip 1 kez Redeploy etmeniz yeterli — hem Mağaza hem PC Topla otomatik buluta
+              bağlanır.
             </div>
           </div>
         )}
@@ -554,235 +816,367 @@ export const AdminPage: React.FC = () => {
           </div>
         )}
 
-        {/* 4 Summary Metrics */}
-        <div className="mt-7 grid grid-cols-2 gap-px border border-white/12 bg-white/12 sm:grid-cols-4">
-          <div className="bg-[#08080B] p-5">
-            <div className="font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/45">
-              TOPLAM ÜRÜN
-            </div>
-            <div className="mt-1 font-[var(--font-poster)] text-4xl font-bold text-white">
-              {stats.total}
-            </div>
-          </div>
-          <div className="bg-[#08080B] p-5">
-            <div className="font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#00E599]/80">
-              STOKTA VAR
-            </div>
-            <div className="mt-1 font-[var(--font-poster)] text-4xl font-bold text-[#00E599]">
-              {stats.inStock}
-            </div>
-          </div>
-          <div className="bg-[#08080B] p-5">
-            <div className="font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-amber-300/80">
-              SON 1 ADET
-            </div>
-            <div className="mt-1 font-[var(--font-poster)] text-4xl font-bold text-amber-300">
-              {stats.lastOne}
-            </div>
-          </div>
-          <div className="bg-[#08080B] p-5">
-            <div className="font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-red-400/80">
-              TÜKENDİ
-            </div>
-            <div className="mt-1 font-[var(--font-poster)] text-4xl font-bold text-red-400">
-              {stats.soldOut}
-            </div>
-          </div>
-        </div>
+        {/* ================================================================= */}
+        {/* TAB 1: MAĞAZA ÜRÜNLERİ                                            */}
+        {/* ================================================================= */}
+        {activeTab === 'store' && (
+          <>
+            <div className="monolith-plate mt-6 flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
+              <div className="relative flex-1">
+                <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#F4F2EC]/40" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Ürün adı, kodu veya kategori ara..."
+                  className="w-full border border-white/12 bg-black/70 py-2.5 pr-4 pl-10 text-sm text-white placeholder:text-[#F4F2EC]/35 focus:border-[var(--accent)] focus:outline-none"
+                />
+              </div>
 
-        {/* Filter & Search Toolbar */}
-        <div className="monolith-plate mt-6 flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#F4F2EC]/40" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Ürün adı, kodu veya kategori ara..."
-              className="w-full border border-white/12 bg-black/70 py-2.5 pr-4 pl-10 text-sm text-white placeholder:text-[#F4F2EC]/35 focus:border-[var(--accent)] focus:outline-none"
-            />
-          </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {[
+                  { id: 'ALL', label: `TÜMÜ (${storeStats.total})` },
+                  { id: 'IN_STOCK', label: `STOKTA (${storeStats.inStock})` },
+                  { id: 'SOLD_OUT', label: `TÜKENDİ (${storeStats.soldOut})` },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setStockFilter(tab.id as 'ALL' | 'IN_STOCK' | 'SOLD_OUT')}
+                    className={`border px-3 py-2 font-[var(--font-mono)] text-[10px] font-semibold tracking-wider transition ${
+                      stockFilter === tab.id
+                        ? 'border-[var(--accent)] bg-[var(--accent)] text-[#050506]'
+                        : 'border-white/12 bg-black/60 text-[#F4F2EC]/65 hover:text-white'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            {[
-              { id: 'ALL', label: `TÜMÜ (${stats.total})` },
-              { id: 'IN_STOCK', label: `STOKTA (${stats.inStock})` },
-              { id: 'SOLD_OUT', label: `TÜKENDİ (${stats.soldOut})` },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setStockFilter(tab.id as 'ALL' | 'IN_STOCK' | 'SOLD_OUT')}
-                className={`border px-3 py-2 font-[var(--font-mono)] text-[10px] font-semibold tracking-wider transition ${
-                  stockFilter === tab.id
-                    ? 'border-[var(--accent)] bg-[var(--accent)] text-[#050506]'
-                    : 'border-white/12 bg-black/60 text-[#F4F2EC]/65 hover:text-white'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-
-            <button
-              type="button"
-              onClick={handleResetDefaults}
-              title="Varsayılan kataloğu geri yükle"
-              className="inline-flex items-center gap-1 border border-white/12 bg-black/60 px-3 py-2 font-[var(--font-mono)] text-[10px] text-[#F4F2EC]/55 transition hover:border-white/30 hover:text-white"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              <span className="hidden md:inline">VARSAYILAN</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Product Management List (Phone + Desktop Optimized) */}
-        <div className="mt-5 space-y-3">
-          {filtered.length === 0 ? (
-            <div className="monolith-plate p-10 text-center">
-              <Package className="mx-auto h-8 w-8 text-[#F4F2EC]/35" />
-              <p className="mt-3 font-[var(--font-display)] text-lg font-bold text-[#F4F2EC]">
-                Listelenecek ürün bulunamadı
-              </p>
-            </div>
-          ) : (
-            filtered.map((item) => {
-              const isSoldOut = item.stockStatus === 'TÜKENDİ';
-              const isLastOne = item.stockStatus === 'SON 1 ADET';
-              const isNormalStock = !isSoldOut && !isLastOne;
-              const isBusy = busyId === item.id;
-
-              return (
-                <div
-                  key={item.id}
-                  className={`monolith-plate flex flex-col gap-4 p-4 transition lg:flex-row lg:items-center lg:justify-between ${
-                    isSoldOut ? 'border-red-500/35 bg-red-950/15' : ''
-                  }`}
+                <button
+                  type="button"
+                  onClick={handleResetStoreDefaults}
+                  title="Varsayılan kataloğu geri yükle"
+                  className="inline-flex items-center gap-1 border border-white/12 bg-black/60 px-3 py-2 font-[var(--font-mono)] text-[10px] text-[#F4F2EC]/55 transition hover:border-white/30 hover:text-white"
                 >
-                  {/* Product Identity */}
-                  <div className="flex min-w-0 items-center gap-4">
-                    <div className="relative h-18 w-22 shrink-0 overflow-hidden border border-white/12 bg-black">
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className={`h-full w-full object-cover ${
-                          isSoldOut ? 'brightness-50 grayscale' : ''
-                        }`}
-                      />
-                      {isSoldOut && (
-                        <span className="absolute inset-x-0 bottom-0 bg-red-600 py-0.5 text-center font-[var(--font-mono)] text-[8px] font-bold tracking-widest text-white">
-                          TÜKENDİ
-                        </span>
-                      )}
-                    </div>
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span className="hidden md:inline">VARSAYILAN</span>
+                </button>
+              </div>
+            </div>
 
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2 font-[var(--font-mono)] text-[10px]">
-                        <span className="text-[var(--accent-soft)]">{item.code}</span>
-                        <span className="text-white/20">/</span>
-                        <span className="text-[#F4F2EC]/55">{item.category}</span>
-                        <span className="text-white/20">/</span>
-                        <span className="text-[#F4F2EC]/70">{item.condition}</span>
-                      </div>
-                      <h3 className="mt-0.5 truncate font-[var(--font-display)] text-base font-bold text-[#F4F2EC]">
-                        {item.name}
-                      </h3>
-                      <div className="mt-1 flex items-baseline gap-2.5">
-                        <span className="font-[var(--font-poster)] text-2xl font-bold text-white">
-                          {formatTRY(item.price)}
-                        </span>
-                        {item.oldPrice && (
-                          <span className="font-[var(--font-mono)] text-xs text-[#F4F2EC]/35 line-through">
-                            {formatTRY(item.oldPrice)}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Quick 1-Tap Stock Controls + Edit/Delete */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3 lg:justify-end lg:border-t-0 lg:pt-0">
-                    {/* 3-State Instant Stock Switcher */}
-                    <div className="flex items-center border border-white/12 bg-black/70 p-0.5">
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => handleQuickStock(item.id, 'STOKTA • KAYSERİ')}
-                        className={`px-3 py-2 font-[var(--font-mono)] text-[10px] font-semibold tracking-wider transition ${
-                          isNormalStock
-                            ? 'bg-[#00E599] text-[#050506]'
-                            : 'text-[#F4F2EC]/55 hover:text-white'
-                        }`}
-                      >
-                        STOKTA VAR
-                      </button>
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => handleQuickStock(item.id, 'SON 1 ADET')}
-                        className={`px-3 py-2 font-[var(--font-mono)] text-[10px] font-semibold tracking-wider transition ${
-                          isLastOne
-                            ? 'bg-amber-400 text-[#050506]'
-                            : 'text-[#F4F2EC]/55 hover:text-white'
-                        }`}
-                      >
-                        SON 1
-                      </button>
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => handleQuickStock(item.id, 'TÜKENDİ')}
-                        className={`px-3 py-2 font-[var(--font-mono)] text-[10px] font-semibold tracking-wider transition ${
-                          isSoldOut
-                            ? 'bg-red-500 text-white'
-                            : 'text-[#F4F2EC]/55 hover:text-red-300'
-                        }`}
-                      >
-                        TÜKENDİ
-                      </button>
-                    </div>
-
-                    {/* Edit & Delete Buttons */}
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => openEditEditor(item)}
-                        className="inline-flex items-center gap-1.5 border border-white/15 bg-white/[0.03] px-3 py-2 font-[var(--font-mono)] text-[10px] font-semibold text-[#F4F2EC] transition hover:border-[var(--accent)] hover:text-white"
-                      >
-                        <Edit3 className="h-3.5 w-3.5" />
-                        <span>DÜZENLE</span>
-                      </button>
-
-                      {confirmDeleteId === item.id ? (
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() => handleDelete(item.id)}
-                          className="inline-flex items-center gap-1 border border-red-500 bg-red-500 px-3 py-2 font-[var(--font-mono)] text-[10px] font-bold text-white"
-                        >
-                          <Check className="h-3.5 w-3.5" />
-                          <span>SİL ONAY</span>
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(item.id)}
-                          className="inline-flex items-center justify-center border border-white/15 bg-white/[0.03] p-2 text-[#F4F2EC]/55 transition hover:border-red-500/60 hover:text-red-400"
-                          aria-label={`${item.name} sil`}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
+            <div className="mt-5 space-y-3">
+              {filteredProducts.length === 0 ? (
+                <div className="monolith-plate p-10 text-center">
+                  <Package className="mx-auto h-8 w-8 text-[#F4F2EC]/35" />
+                  <p className="mt-3 font-[var(--font-display)] text-lg font-bold text-[#F4F2EC]">
+                    Listelenecek ürün bulunamadı
+                  </p>
                 </div>
-              );
-            })
-          )}
-        </div>
+              ) : (
+                filteredProducts.map((item) => {
+                  const isSoldOut = item.stockStatus === 'TÜKENDİ';
+                  const isLastOne = item.stockStatus === 'SON 1 ADET';
+                  const isNormalStock = !isSoldOut && !isLastOne;
+                  const isBusy = busyId === item.id;
+
+                  return (
+                    <div
+                      key={item.id}
+                      className={`monolith-plate flex flex-col gap-4 p-4 transition lg:flex-row lg:items-center lg:justify-between ${
+                        isSoldOut ? 'border-red-500/35 bg-red-950/15' : ''
+                      }`}
+                    >
+                      <div className="flex min-w-0 items-center gap-4">
+                        <div className="relative h-18 w-22 shrink-0 overflow-hidden border border-white/12 bg-black">
+                          <img
+                            src={item.image}
+                            alt={item.name}
+                            className={`h-full w-full object-cover ${
+                              isSoldOut ? 'brightness-50 grayscale' : ''
+                            }`}
+                          />
+                          {isSoldOut && (
+                            <span className="absolute inset-x-0 bottom-0 bg-red-600 py-0.5 text-center font-[var(--font-mono)] text-[8px] font-bold tracking-widest text-white">
+                              TÜKENDİ
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2 font-[var(--font-mono)] text-[10px]">
+                            <span className="text-[var(--accent-soft)]">{item.code}</span>
+                            <span className="text-white/20">/</span>
+                            <span className="text-[#F4F2EC]/55">{item.category}</span>
+                            <span className="text-white/20">/</span>
+                            <span className="text-[#F4F2EC]/70">{item.condition}</span>
+                          </div>
+                          <h3 className="mt-0.5 truncate font-[var(--font-display)] text-base font-bold text-[#F4F2EC]">
+                            {item.name}
+                          </h3>
+                          <div className="mt-1 flex items-baseline gap-2.5">
+                            <span className="font-[var(--font-poster)] text-2xl font-bold text-white">
+                              {formatTRY(item.price)}
+                            </span>
+                            {item.oldPrice && (
+                              <span className="font-[var(--font-mono)] text-xs text-[#F4F2EC]/35 line-through">
+                                {formatTRY(item.oldPrice)}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3 lg:justify-end lg:border-t-0 lg:pt-0">
+                        <div className="flex items-center border border-white/12 bg-black/70 p-0.5">
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => handleQuickStock(item.id, 'STOKTA • KAYSERİ')}
+                            className={`px-3 py-2 font-[var(--font-mono)] text-[10px] font-semibold tracking-wider transition ${
+                              isNormalStock
+                                ? 'bg-[#00E599] text-[#050506]'
+                                : 'text-[#F4F2EC]/55 hover:text-white'
+                            }`}
+                          >
+                            STOKTA VAR
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => handleQuickStock(item.id, 'SON 1 ADET')}
+                            className={`px-3 py-2 font-[var(--font-mono)] text-[10px] font-semibold tracking-wider transition ${
+                              isLastOne
+                                ? 'bg-amber-400 text-[#050506]'
+                                : 'text-[#F4F2EC]/55 hover:text-white'
+                            }`}
+                          >
+                            SON 1
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => handleQuickStock(item.id, 'TÜKENDİ')}
+                            className={`px-3 py-2 font-[var(--font-mono)] text-[10px] font-semibold tracking-wider transition ${
+                              isSoldOut
+                                ? 'bg-red-500 text-white'
+                                : 'text-[#F4F2EC]/55 hover:text-red-300'
+                            }`}
+                          >
+                            TÜKENDİ
+                          </button>
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => openEditProductEditor(item)}
+                            className="inline-flex items-center gap-1.5 border border-white/15 bg-white/[0.03] px-3 py-2 font-[var(--font-mono)] text-[10px] font-semibold text-[#F4F2EC] transition hover:border-[var(--accent)] hover:text-white"
+                          >
+                            <Edit3 className="h-3.5 w-3.5" />
+                            <span>DÜZENLE</span>
+                          </button>
+
+                          {confirmDeleteId === item.id ? (
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => handleDeleteProduct(item.id)}
+                              className="inline-flex items-center gap-1 border border-red-500 bg-red-500 px-3 py-2 font-[var(--font-mono)] text-[10px] font-bold text-white"
+                            >
+                              <Check className="h-3.5 w-3.5" />
+                              <span>SİL ONAY</span>
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(item.id)}
+                              className="inline-flex items-center justify-center border border-white/15 bg-white/[0.03] p-2 text-[#F4F2EC]/55 transition hover:border-red-500/60 hover:text-red-400"
+                              aria-label={`${item.name} sil`}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </>
+        )}
+
+        {/* ================================================================= */}
+        {/* TAB 2: PC TOPLA PARÇALARI                                         */}
+        {/* ================================================================= */}
+        {activeTab === 'builder' && (
+          <>
+            {/* 6 Builder Category Pills */}
+            <div className="monolith-plate mt-6 flex flex-wrap items-center justify-between gap-3 p-4">
+              <div className="flex flex-wrap items-center gap-2">
+                {BUILDER_CATEGORIES.map((cat) => {
+                  const list = builderCatalog[cat.key] ?? [];
+                  const active = builderCategory === cat.key;
+                  return (
+                    <button
+                      key={cat.key}
+                      type="button"
+                      onClick={() => setBuilderCategory(cat.key)}
+                      className={`inline-flex items-center gap-2 border px-3.5 py-2 font-[var(--font-mono)] text-[11px] font-semibold tracking-wider transition ${
+                        active
+                          ? 'border-[var(--accent)] bg-[var(--accent)] text-[#050506]'
+                          : 'border-white/12 bg-black/60 text-[#F4F2EC]/65 hover:border-white/30 hover:text-white'
+                      }`}
+                    >
+                      <span>{cat.short}</span>
+                      <span
+                        className={`px-1.5 py-0.5 text-[10px] ${
+                          active ? 'bg-black/20 text-[#050506]' : 'bg-white/10'
+                        }`}
+                      >
+                        {list.length}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleResetBuilderDefaults}
+                className="inline-flex items-center gap-1.5 border border-white/12 bg-black/60 px-3 py-2 font-[var(--font-mono)] text-[10px] text-[#F4F2EC]/55 transition hover:border-white/30 hover:text-white"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>VARSAYILAN PARÇALAR</span>
+              </button>
+            </div>
+
+            {/* Active Category Parts List */}
+            <div className="mt-5 space-y-3">
+              {activeBuilderList.length === 0 ? (
+                <div className="monolith-plate p-10 text-center">
+                  <Cpu className="mx-auto h-8 w-8 text-[#F4F2EC]/35" />
+                  <p className="mt-3 font-[var(--font-display)] text-lg font-bold text-[#F4F2EC]">
+                    Bu kategoride parça yok — yukarıdan yeni parça ekleyin
+                  </p>
+                </div>
+              ) : (
+                activeBuilderList.map((part) => {
+                  const isInStock = part.inStock !== false;
+                  const isBusy = busyId === part.id;
+
+                  return (
+                    <div
+                      key={part.id}
+                      className={`monolith-plate flex flex-col gap-4 p-4 transition lg:flex-row lg:items-center lg:justify-between ${
+                        !isInStock ? 'border-red-500/35 bg-red-950/15' : ''
+                      }`}
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2 font-[var(--font-mono)] text-[10px]">
+                          <span className="text-[var(--accent-soft)]">
+                            {BUILDER_CATEGORIES.find((c) => c.key === builderCategory)?.label.toUpperCase()}
+                          </span>
+                          <span className="text-white/20">/</span>
+                          <span className="text-[#F4F2EC]/55">{part.watts}W</span>
+                          <span className="text-white/20">/</span>
+                          <span className="text-[#F4F2EC]/55">Skor: {part.score}/100</span>
+                        </div>
+
+                        <h3
+                          className={`mt-1 font-[var(--font-display)] text-base font-bold ${
+                            isInStock ? 'text-[#F4F2EC]' : 'text-[#F4F2EC]/55 line-through'
+                          }`}
+                        >
+                          {part.label}
+                        </h3>
+                        <p className="text-xs text-[#F4F2EC]/55">{part.sublabel}</p>
+
+                        <div className="mt-2 flex flex-wrap items-center gap-4 font-[var(--font-mono)] text-xs">
+                          <span className="text-[#F4F2EC]">
+                            Sıfır: <strong className="text-white">{formatTRY(part.priceNew)}</strong>
+                          </span>
+                          <span className="text-[#F4F2EC]/75">
+                            Testli 2. El:{' '}
+                            <strong className="text-[var(--accent-soft)]">
+                              {formatTRY(part.priceUsed)}
+                            </strong>
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3 lg:justify-end lg:border-t-0 lg:pt-0">
+                        <div className="flex items-center border border-white/12 bg-black/70 p-0.5">
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => handleTogglePartStock(part.id, true)}
+                            className={`px-3.5 py-2 font-[var(--font-mono)] text-[10px] font-semibold tracking-wider transition ${
+                              isInStock
+                                ? 'bg-[#00E599] text-[#050506]'
+                                : 'text-[#F4F2EC]/55 hover:text-white'
+                            }`}
+                          >
+                            STOKTA VAR
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => handleTogglePartStock(part.id, false)}
+                            className={`px-3.5 py-2 font-[var(--font-mono)] text-[10px] font-semibold tracking-wider transition ${
+                              !isInStock
+                                ? 'bg-red-500 text-white'
+                                : 'text-[#F4F2EC]/55 hover:text-red-300'
+                            }`}
+                          >
+                            TÜKENDİ
+                          </button>
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => openEditPartEditor(part)}
+                            className="inline-flex items-center gap-1.5 border border-white/15 bg-white/[0.03] px-3 py-2 font-[var(--font-mono)] text-[10px] font-semibold text-[#F4F2EC] transition hover:border-[var(--accent)] hover:text-white"
+                          >
+                            <Edit3 className="h-3.5 w-3.5" />
+                            <span>DÜZENLE</span>
+                          </button>
+
+                          {confirmDeletePartId === part.id ? (
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => handleDeletePart(part.id)}
+                              className="inline-flex items-center gap-1 border border-red-500 bg-red-500 px-3 py-2 font-[var(--font-mono)] text-[10px] font-bold text-white"
+                            >
+                              <Check className="h-3.5 w-3.5" />
+                              <span>SİL ONAY</span>
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeletePartId(part.id)}
+                              className="inline-flex items-center justify-center border border-white/15 bg-white/[0.03] p-2 text-[#F4F2EC]/55 transition hover:border-red-500/60 hover:text-red-400"
+                              aria-label={`${part.label} sil`}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </>
+        )}
       </div>
 
       {/* ===================================================================== */}
-      {/* ADD / EDIT PRODUCT MODAL                                              */}
+      {/* MODAL 1: ADD / EDIT STORE PRODUCT                                     */}
       {/* ===================================================================== */}
       {editorOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
@@ -810,8 +1204,7 @@ export const AdminPage: React.FC = () => {
               </button>
             </div>
 
-            <form onSubmit={handleSaveForm} className="space-y-5 p-6">
-              {/* Photo Upload + Preset Studio Picker */}
+            <form onSubmit={handleSaveProductForm} className="space-y-5 p-6">
               <div className="border border-white/12 bg-black/50 p-4">
                 <label className="block font-[var(--font-mono)] text-[10px] tracking-[0.2em] text-[#F4F2EC]/60">
                   ÜRÜN FOTOĞRAFI (TELEFON/PC’DEN YÜKLE VEYA HAZIR SEÇ)
@@ -858,7 +1251,6 @@ export const AdminPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Core Fields */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div className="sm:col-span-2">
                   <label className="mb-1 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
@@ -1086,6 +1478,177 @@ export const AdminPage: React.FC = () => {
                   className="clip-notch-tr bg-[var(--accent)] px-7 py-3 font-[var(--font-poster)] text-base font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC] disabled:opacity-60"
                 >
                   {savingForm ? 'KAYDEDİLİYOR...' : form.id ? 'DEĞİŞİKLİKLERİ KAYDET' : 'ÜRÜNÜ YAYINLA'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ===================================================================== */}
+      {/* MODAL 2: ADD / EDIT PC BUILDER PART                                   */}
+      {/* ===================================================================== */}
+      {partModalOpen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          <div
+            onClick={() => setPartModalOpen(false)}
+            className="absolute inset-0 bg-black/85 backdrop-blur-sm"
+          />
+
+          <div className="relative z-10 max-h-[92vh] w-full max-w-xl overflow-y-auto border border-white/15 bg-[#09090D] shadow-2xl">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-[#09090D] px-6 py-4">
+              <div>
+                <span className="font-[var(--font-mono)] text-[10px] tracking-[0.2em] text-[var(--accent-soft)]">
+                  {partForm.id ? 'PC TOPLA PARÇASINI DÜZENLE' : 'PC TOPLA’YA YENİ PARÇA EKLE'}
+                </span>
+                <h2 className="font-[var(--font-display)] text-xl font-bold text-white">
+                  {partForm.id ? partForm.label : 'Yeni Donanım Parçası'}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPartModalOpen(false)}
+                className="border border-white/15 p-2 text-[#F4F2EC]/70 hover:border-[var(--accent)] hover:text-white"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSavePartForm} className="space-y-4 p-6">
+              <div>
+                <label className="mb-1 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                  PARÇA KATEGORİSİ
+                </label>
+                <select
+                  value={partForm.category}
+                  disabled={Boolean(partForm.id)}
+                  onChange={(e) =>
+                    setPartForm((p) => ({
+                      ...p,
+                      category: e.target.value as BuilderCategoryKey,
+                    }))
+                  }
+                  className="w-full border border-white/12 bg-black/70 px-3.5 py-2.5 text-sm text-white focus:border-[var(--accent)] focus:outline-none disabled:opacity-60"
+                >
+                  {BUILDER_CATEGORIES.map((c) => (
+                    <option key={c.key} value={c.key}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="mb-1 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                  PARÇA ADI *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={partForm.label}
+                  onChange={(e) => setPartForm((p) => ({ ...p, label: e.target.value }))}
+                  placeholder="Örn: GeForce RTX 5070 Ti 16GB"
+                  className="w-full border border-white/12 bg-black/70 px-3.5 py-2.5 text-sm text-white focus:border-[var(--accent)] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                  ALT AÇIKLAMA
+                </label>
+                <input
+                  type="text"
+                  value={partForm.sublabel}
+                  onChange={(e) => setPartForm((p) => ({ ...p, sublabel: e.target.value }))}
+                  placeholder="Örn: 2K / 4K Ultra • DLSS 4 Frame Gen"
+                  className="w-full border border-white/12 bg-black/70 px-3.5 py-2.5 text-sm text-white focus:border-[var(--accent)] focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                    SIFIR FİYATI (₺) *
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    min={0}
+                    value={partForm.priceNew}
+                    onChange={(e) => setPartForm((p) => ({ ...p, priceNew: e.target.value }))}
+                    placeholder="38500"
+                    className="w-full border border-white/12 bg-black/70 px-3.5 py-2.5 font-[var(--font-mono)] text-sm text-white focus:border-[var(--accent)] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                    TESTLİ 2. EL FİYATI (₺) *
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    min={0}
+                    value={partForm.priceUsed}
+                    onChange={(e) => setPartForm((p) => ({ ...p, priceUsed: e.target.value }))}
+                    placeholder="31500"
+                    className="w-full border border-white/12 bg-black/70 px-3.5 py-2.5 font-[var(--font-mono)] text-sm text-white focus:border-[var(--accent)] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                    GÜÇ TÜKETİMİ (WATT)
+                  </label>
+                  <input
+                    type="number"
+                    min={5}
+                    max={800}
+                    value={partForm.watts}
+                    onChange={(e) => setPartForm((p) => ({ ...p, watts: e.target.value }))}
+                    className="w-full border border-white/12 bg-black/70 px-3.5 py-2.5 font-[var(--font-mono)] text-sm text-white focus:border-[var(--accent)] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                    PERFORMANS PUANI (30–100)
+                  </label>
+                  <input
+                    type="number"
+                    min={30}
+                    max={100}
+                    value={partForm.score}
+                    onChange={(e) => setPartForm((p) => ({ ...p, score: e.target.value }))}
+                    className="w-full border border-white/12 bg-black/70 px-3.5 py-2.5 font-[var(--font-mono)] text-sm text-white focus:border-[var(--accent)] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <label className="inline-flex cursor-pointer items-center gap-2 pt-1 text-xs text-[#F4F2EC]/85">
+                <input
+                  type="checkbox"
+                  checked={partForm.inStock}
+                  onChange={(e) => setPartForm((p) => ({ ...p, inStock: e.target.checked }))}
+                  className="h-4 w-4 accent-[var(--accent)]"
+                />
+                <span>Stokta Var (İşaret kaldırılırsa TÜKENDİ görünür)</span>
+              </label>
+
+              <div className="flex justify-end gap-2.5 border-t border-white/10 pt-4">
+                <button
+                  type="button"
+                  onClick={() => setPartModalOpen(false)}
+                  className="border border-white/15 px-5 py-3 font-[var(--font-mono)] text-xs text-[#F4F2EC]/70 hover:text-white"
+                >
+                  İPTAL
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingPart}
+                  className="clip-notch-tr bg-[var(--accent)] px-7 py-3 font-[var(--font-poster)] text-base font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC] disabled:opacity-60"
+                >
+                  {savingPart ? 'KAYDEDİLİYOR...' : partForm.id ? 'PARÇAYI GÜNCELLE' : 'PARÇAYI EKLE'}
                 </button>
               </div>
             </form>

@@ -457,6 +457,14 @@ export const TEST_PROTOCOL_STEPS = [
   },
 ];
 
+export type BuilderCategoryKey =
+  | 'cpu'
+  | 'gpu'
+  | 'motherboard'
+  | 'ram'
+  | 'storage'
+  | 'cooling';
+
 export interface BuilderOption {
   id: string;
   label: string;
@@ -465,12 +473,12 @@ export interface BuilderOption {
   priceUsed: number;
   watts: number;
   score: number;
+  inStock?: boolean;
 }
 
-export const BUILDER_CATALOG: Record<
-  'cpu' | 'gpu' | 'motherboard' | 'ram' | 'storage' | 'cooling',
-  BuilderOption[]
-> = {
+export type BuilderCatalog = Record<BuilderCategoryKey, BuilderOption[]>;
+
+export const BUILDER_CATALOG: BuilderCatalog = {
   cpu: [
     {
       id: 'r5-5600',
