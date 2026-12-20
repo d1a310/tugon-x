@@ -44,6 +44,10 @@ const AppShell: React.FC = () => {
   const isAdminRoute = location.pathname.startsWith('/yonetim');
   const [showIntro, setShowIntro] = useState<boolean>(() => !isAdminRoute);
 
+  useEffect(() => {
+    if (isAdminRoute) setShowIntro(false);
+  }, [isAdminRoute]);
+
   const handleIntroComplete = useCallback(() => {
     setShowIntro(false);
   }, []);
@@ -59,7 +63,7 @@ const AppShell: React.FC = () => {
       <MagneticCursor />
       <ScrollProgressRail />
       <ScrollToTop />
-      <MonolithIntro visible={showIntro && !isAdminRoute} onComplete={handleIntroComplete} />
+      <MonolithIntro visible={showIntro} onComplete={handleIntroComplete} />
       <Navbar />
       <CartDrawer />
 

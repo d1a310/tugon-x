@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import {
@@ -16,6 +16,7 @@ import {
   LogOut,
   Package,
   Plus,
+  RefreshCw,
   RotateCcw,
   Search,
   ShoppingBag,
@@ -211,7 +212,16 @@ function compressImageFile(file: File): Promise<string> {
           return;
         }
         ctx.drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL('image/jpeg', 0.78));
+        const qualities = [0.78, 0.66, 0.54, 0.42];
+        let output = canvas.toDataURL('image/jpeg', qualities[0]);
+        for (let i = 1; i < qualities.length && output.length > 360_000; i++) {
+          output = canvas.toDataURL('image/jpeg', qualities[i]);
+        }
+        if (output.length > 395_000) {
+          reject(new Error('Fotoğraf boyutu çok büyük. Lütfen daha küçük bir görsel seçin.'));
+          return;
+        }
+        resolve(output);
       };
       img.src = String(reader.result);
     };
@@ -223,7 +233,9 @@ export const AdminPage: React.FC = () => {
   const {
     products,
     builderCatalog,
+    loading,
     storageMode,
+    refreshProducts,
     verifyAdminPassword,
     saveProduct,
     setStockStatus,
@@ -264,6 +276,8 @@ export const AdminPage: React.FC = () => {
   const [statusNotice, setStatusNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(
     null
   );
+  const noticeTimerRef = useRef<number | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
 
   // Product Editor Modal
   const [editorOpen, setEditorOpen] = useState(false);
@@ -277,6 +291,60 @@ export const AdminPage: React.FC = () => {
     createEmptyPartForm('gpu')
   );
   const [savingPart, setSavingPart] = useState(false);
+
+  const flashNotice = useCallback((type: 'ok' | 'err', text: string) => {
+    if (noticeTimerRef.current !== null) {
+      window.clearTimeout(noticeTimerRef.current);
+    }
+    setStatusNotice({ type, text });
+    noticeTimerRef.current = window.setTimeout(() => {
+      setStatusNotice(null);
+      noticeTimerRef.current = null;
+    }, 3400);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (noticeTimerRef.current !== null) {
+        window.clearTimeout(noticeTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleLogout = useCallback((reason?: string) => {
+    setAuthenticated(false);
+    setAdminPassword('');
+    setLoginInput('');
+    setEditorOpen(false);
+    setPartModalOpen(false);
+    if (reason) setLoginError(reason);
+    try {
+      sessionStorage.removeItem(SESSION_AUTH_KEY);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  // Re-verify cached sessionStorage password silently on mount so stale passwords don't fail mid-edit
+  useEffect(() => {
+    if (!authenticated || !adminPassword) return;
+    let active = true;
+    void verifyAdminPassword(adminPassword).then((res) => {
+      if (active && !res.ok && res.unauthorized) {
+        handleLogout('Yönetici oturumu sona erdi veya şifre değişti. Lütfen tekrar giriş yapın.');
+      }
+    });
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Clear armed delete buttons when changing tabs, categories, or search filters
+  useEffect(() => {
+    setConfirmDeleteId(null);
+    setConfirmDeletePartId(null);
+  }, [activeTab, builderCategory, search, stockFilter]);
 
   // Lock background scroll & support ESC close whenever an editor modal is open
   useEffect(() => {
@@ -295,11 +363,6 @@ export const AdminPage: React.FC = () => {
       window.removeEventListener('keydown', onKey);
     };
   }, [editorOpen, partModalOpen]);
-
-  const flashNotice = (type: 'ok' | 'err', text: string) => {
-    setStatusNotice({ type, text });
-    window.setTimeout(() => setStatusNotice(null), 3200);
-  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -321,15 +384,11 @@ export const AdminPage: React.FC = () => {
     }
   };
 
-  const handleLogout = () => {
-    setAuthenticated(false);
-    setAdminPassword('');
-    setLoginInput('');
-    try {
-      sessionStorage.removeItem(SESSION_AUTH_KEY);
-    } catch {
-      // ignore
-    }
+  const handleManualRefresh = async () => {
+    setRefreshing(true);
+    await refreshProducts();
+    setRefreshing(false);
+    flashNotice('ok', 'Güncel stok verileri senkronize edildi.');
   };
 
   // Store stats
@@ -373,7 +432,7 @@ export const AdminPage: React.FC = () => {
     setBusyId(null);
     if (!res.ok) {
       flashNotice('err', res.error || 'Güncelleme başarısız.');
-      if (res.error?.toLowerCase().includes('şifre')) handleLogout();
+      if (res.unauthorized) handleLogout('Yönetici şifresi geçersiz. Lütfen tekrar giriş yapın.');
       return;
     }
     flashNotice(
@@ -391,6 +450,7 @@ export const AdminPage: React.FC = () => {
     setConfirmDeleteId(null);
     if (!res.ok) {
       flashNotice('err', res.error || 'Ürün silinemedi.');
+      if (res.unauthorized) handleLogout('Yönetici şifresi geçersiz. Lütfen tekrar giriş yapın.');
       return;
     }
     flashNotice('ok', 'Ürün mağazadan kaldırıldı.');
@@ -408,6 +468,7 @@ export const AdminPage: React.FC = () => {
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
     setUploadingPhoto(true);
     try {
@@ -482,6 +543,7 @@ export const AdminPage: React.FC = () => {
 
     if (!res.ok) {
       flashNotice('err', res.error || 'Ürün kaydedilemedi.');
+      if (res.unauthorized) handleLogout('Yönetici şifresi geçersiz. Lütfen tekrar giriş yapın.');
       return;
     }
 
@@ -494,8 +556,12 @@ export const AdminPage: React.FC = () => {
       return;
     }
     const res = await resetToDefaults(adminPassword);
-    if (res.ok) flashNotice('ok', 'Varsayılan mağaza kataloğu geri yüklendi.');
-    else flashNotice('err', res.error || 'Sıfırlama başarısız.');
+    if (res.ok) {
+      flashNotice('ok', 'Varsayılan mağaza kataloğu geri yüklendi.');
+    } else {
+      flashNotice('err', res.error || 'Sıfırlama başarısız.');
+      if (res.unauthorized) handleLogout('Yönetici şifresi geçersiz. Lütfen tekrar giriş yapın.');
+    }
   };
 
   // ---------------- PC BUILDER HANDLERS ----------------
@@ -515,6 +581,7 @@ export const AdminPage: React.FC = () => {
     setBusyId(null);
     if (!res.ok) {
       flashNotice('err', res.error || 'Parça stoğu güncellenemedi.');
+      if (res.unauthorized) handleLogout('Yönetici şifresi geçersiz. Lütfen tekrar giriş yapın.');
       return;
     }
     flashNotice(
@@ -530,6 +597,7 @@ export const AdminPage: React.FC = () => {
     setConfirmDeletePartId(null);
     if (!res.ok) {
       flashNotice('err', res.error || 'Parça silinemedi.');
+      if (res.unauthorized) handleLogout('Yönetici şifresi geçersiz. Lütfen tekrar giriş yapın.');
       return;
     }
     flashNotice('ok', 'Parça PC Topla listesinden silindi.');
@@ -537,9 +605,17 @@ export const AdminPage: React.FC = () => {
 
   const handleSavePartForm = async (e: React.FormEvent) => {
     e.preventDefault();
-    const pNew = Number(partForm.priceNew.replace(/[^\d]/g, ''));
-    const pUsed = Number(partForm.priceUsed.replace(/[^\d]/g, ''));
-    if (!partForm.label.trim() || !Number.isFinite(pNew) || !Number.isFinite(pUsed)) {
+    const rawNew = partForm.priceNew.replace(/[^\d]/g, '');
+    const rawUsed = partForm.priceUsed.replace(/[^\d]/g, '');
+    const pNew = Number(rawNew);
+    const pUsed = Number(rawUsed);
+    if (
+      !partForm.label.trim() ||
+      !rawNew ||
+      !rawUsed ||
+      !Number.isFinite(pNew) ||
+      !Number.isFinite(pUsed)
+    ) {
       flashNotice('err', 'Parça adı, sıfır fiyatı ve 2. el fiyatını girin.');
       return;
     }
@@ -563,6 +639,7 @@ export const AdminPage: React.FC = () => {
 
     if (!res.ok) {
       flashNotice('err', res.error || 'Parça kaydedilemedi.');
+      if (res.unauthorized) handleLogout('Yönetici şifresi geçersiz. Lütfen tekrar giriş yapın.');
       return;
     }
 
@@ -583,8 +660,12 @@ export const AdminPage: React.FC = () => {
       return;
     }
     const res = await resetBuilderDefaults(adminPassword);
-    if (res.ok) flashNotice('ok', 'PC Topla parçaları varsayılana döndürüldü.');
-    else flashNotice('err', res.error || 'Sıfırlama başarısız.');
+    if (res.ok) {
+      flashNotice('ok', 'PC Topla parçaları varsayılana döndürüldü.');
+    } else {
+      flashNotice('err', res.error || 'Sıfırlama başarısız.');
+      if (res.unauthorized) handleLogout('Yönetici şifresi geçersiz. Lütfen tekrar giriş yapın.');
+    }
   };
 
   // =========================================================================
@@ -720,7 +801,18 @@ export const AdminPage: React.FC = () => {
 
             <button
               type="button"
-              onClick={handleLogout}
+              onClick={handleManualRefresh}
+              disabled={refreshing || loading}
+              title="Buluttan güncel stokları yenile"
+              className="inline-flex items-center gap-1.5 border border-white/15 bg-black/60 px-3.5 py-3 font-[var(--font-mono)] text-xs text-[#F4F2EC]/80 transition hover:border-[var(--accent)] hover:text-white disabled:opacity-50"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${refreshing || loading ? 'animate-spin' : ''}`} />
+              <span className="hidden sm:inline">YENİLE</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleLogout()}
               className="inline-flex items-center gap-1.5 border border-white/15 bg-white/[0.03] px-3.5 py-3 font-[var(--font-mono)] text-xs text-[#F4F2EC]/70 transition hover:border-red-500/60 hover:text-red-300"
             >
               <LogOut className="h-3.5 w-3.5" />

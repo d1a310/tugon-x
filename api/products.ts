@@ -1,10 +1,31 @@
 import { Redis } from '@upstash/redis';
 import { metric } from '@vercel/functions';
-import { STORE_PRODUCTS, type StockStatus, type StoreProduct } from '../src/data/siteData.js';
+import {
+  STORE_PRODUCTS,
+  type ItemCondition,
+  type StockStatus,
+  type StoreCategory,
+  type StoreProduct,
+} from '../src/data/siteData.js';
 
 const HASH_KEY = 'tugonx:store:items';
 const ORDER_KEY = 'tugonx:store:order';
 const INIT_KEY = 'tugonx:store:initialized';
+
+const VALID_CATEGORIES: StoreCategory[] = [
+  'Hazır Sistemler',
+  'Ekran Kartları',
+  'Laptoplar',
+  'İşlemci & Set',
+  'Parça & Ekipman',
+];
+
+const VALID_CONDITIONS: ItemCondition[] = [
+  'SIFIR',
+  'TESTLİ 2. EL',
+  'HİBRİT',
+  'REVİZYONLU',
+];
 
 const VALID_STOCK_STATUSES: StockStatus[] = [
   'STOKTA • KAYSERİ',
@@ -104,11 +125,17 @@ async function ensureSeeded(redis: Redis): Promise<void> {
   await redis.set(INIT_KEY, 'ready');
 }
 
+async function readOrder(redis: Redis): Promise<string[]> {
+  const rawOrder = await redis.get<unknown>(ORDER_KEY);
+  const parsed = parseRecord<string[]>(rawOrder);
+  return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+}
+
 async function readAllProducts(redis: Redis): Promise<StoreProduct[]> {
   await ensureSeeded(redis);
   const [rawMap, order] = await Promise.all([
     redis.hgetall<Record<string, unknown>>(HASH_KEY),
-    redis.get<string[]>(ORDER_KEY),
+    readOrder(redis),
   ]);
 
   if (!rawMap) return [];
@@ -121,7 +148,7 @@ async function readAllProducts(redis: Redis): Promise<StoreProduct[]> {
     }
   }
 
-  const orderedIds = Array.isArray(order) ? order : Object.keys(map);
+  const orderedIds = order.length > 0 ? order : Object.keys(map);
   const result: StoreProduct[] = [];
   const seen = new Set<string>();
 
@@ -140,13 +167,26 @@ async function readAllProducts(redis: Redis): Promise<StoreProduct[]> {
   return result;
 }
 
+function isSafeImageSrc(src: string): boolean {
+  return (
+    src.startsWith('/images/') ||
+    src.startsWith('https://') ||
+    src.startsWith('http://') ||
+    src.startsWith('data:image/')
+  );
+}
+
 function sanitizeProduct(raw: Partial<StoreProduct>): StoreProduct | null {
-  if (!raw.name || !raw.category || !raw.condition) return null;
+  if (!raw.name || !raw.name.trim()) return null;
+  if (!raw.category || !VALID_CATEGORIES.includes(raw.category)) return null;
+  if (!raw.condition || !VALID_CONDITIONS.includes(raw.condition)) return null;
+
   const price = Number(raw.price);
   if (!Number.isFinite(price) || price < 0) return null;
+  const roundedPrice = Math.round(price);
 
   const image = (raw.image || '/images/hero-rig.jpg').trim();
-  if (image.length > 420_000) return null;
+  if (!isSafeImageSrc(image) || image.length > 420_000) return null;
 
   const id =
     (raw.id || '').trim() ||
@@ -158,10 +198,12 @@ function sanitizeProduct(raw: Partial<StoreProduct>): StoreProduct | null {
     ? (raw.stockStatus as StockStatus)
     : 'STOKTA • KAYSERİ';
 
-  const oldPriceVal =
-    raw.oldPrice !== undefined && raw.oldPrice !== null && Number(raw.oldPrice) > 0
+  const rawOldPrice =
+    raw.oldPrice !== undefined && raw.oldPrice !== null && Number.isFinite(Number(raw.oldPrice))
       ? Math.round(Number(raw.oldPrice))
       : undefined;
+  const oldPriceVal =
+    rawOldPrice !== undefined && rawOldPrice > roundedPrice ? rawOldPrice : undefined;
 
   return {
     id,
@@ -170,7 +212,7 @@ function sanitizeProduct(raw: Partial<StoreProduct>): StoreProduct | null {
     category: raw.category,
     condition: raw.condition,
     badge: (raw.badge || 'TUGON-X SEÇKİN').trim().slice(0, 64).toUpperCase(),
-    price: Math.round(price),
+    price: roundedPrice,
     ...(oldPriceVal ? { oldPrice: oldPriceVal } : {}),
     stockStatus,
     image,
@@ -265,7 +307,7 @@ export async function POST(req: Request): Promise<Response> {
     }
 
     await ensureSeeded(redis);
-    const existingOrder = (await redis.get<string[]>(ORDER_KEY)) ?? [];
+    const existingOrder = await readOrder(redis);
     const nextOrder = existingOrder.includes(sanitized.id)
       ? existingOrder
       : [sanitized.id, ...existingOrder];
@@ -301,8 +343,14 @@ export async function PATCH(req: Request): Promise<Response> {
     return json({ ok: false, mode: 'local', error: 'Bulut veritabanı bağlı değil.' }, 503);
   }
 
+  let body: { id?: string; stockStatus?: StockStatus; price?: number } = {};
   try {
-    const body = (await req.json()) as { id?: string; stockStatus?: StockStatus; price?: number };
+    body = (await req.json()) as { id?: string; stockStatus?: StockStatus; price?: number };
+  } catch {
+    return json({ ok: false, error: 'Geçersiz istek gövdesi.' }, 400);
+  }
+
+  try {
     if (!body.id) return json({ ok: false, error: 'Ürün kimliği eksik.' }, 400);
 
     await ensureSeeded(redis);
@@ -351,7 +399,7 @@ export async function DELETE(req: Request): Promise<Response> {
     if (!id) return json({ ok: false, error: 'Silinecek ürün ID eksik.' }, 400);
 
     await ensureSeeded(redis);
-    const existingOrder = (await redis.get<string[]>(ORDER_KEY)) ?? [];
+    const existingOrder = await readOrder(redis);
     const nextOrder = existingOrder.filter((x) => x !== id);
 
     await Promise.all([

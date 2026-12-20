@@ -86,17 +86,43 @@ function isInitializedFlag(val: unknown): boolean {
   return val === 'ready' || val === '1' || val === 1 || val === true;
 }
 
+function parseRecord<T>(val: unknown): T | null {
+  if (!val) return null;
+  if (typeof val === 'string') {
+    try {
+      return JSON.parse(val) as T;
+    } catch {
+      return null;
+    }
+  }
+  if (typeof val === 'object') return val as T;
+  return null;
+}
+
+function normalizeCatalog(raw: Partial<BuilderCatalog>): BuilderCatalog {
+  const defaults = cloneDefaultCatalog();
+  return {
+    cpu: Array.isArray(raw.cpu) ? raw.cpu : defaults.cpu,
+    gpu: Array.isArray(raw.gpu) ? raw.gpu : defaults.gpu,
+    motherboard: Array.isArray(raw.motherboard) ? raw.motherboard : defaults.motherboard,
+    ram: Array.isArray(raw.ram) ? raw.ram : defaults.ram,
+    storage: Array.isArray(raw.storage) ? raw.storage : defaults.storage,
+    cooling: Array.isArray(raw.cooling) ? raw.cooling : defaults.cooling,
+  };
+}
+
 async function readCatalog(redis: Redis): Promise<BuilderCatalog> {
-  const [initialized, stored] = await Promise.all([
+  const [initialized, storedRaw] = await Promise.all([
     redis.get<unknown>(INIT_KEY),
-    redis.get<BuilderCatalog>(CATALOG_KEY),
+    redis.get<unknown>(CATALOG_KEY),
   ]);
 
-  if (stored && typeof stored === 'object' && Array.isArray(stored.cpu)) {
+  const stored = parseRecord<Partial<BuilderCatalog>>(storedRaw);
+  if (stored && VALID_CATEGORIES.some((k) => Array.isArray(stored[k]))) {
     if (!isInitializedFlag(initialized)) {
       await redis.set(INIT_KEY, 'ready');
     }
-    return stored;
+    return normalizeCatalog(stored);
   }
 
   const seeded = cloneDefaultCatalog();
@@ -164,13 +190,22 @@ export async function POST(req: Request): Promise<Response> {
     return json({ ok: false, mode: 'local', error: 'Bulut veritabanı bağlı değil.' }, 503);
   }
 
+  let body: {
+    action?: string;
+    category?: BuilderCategoryKey;
+    part?: Partial<BuilderOption>;
+  } = {};
   try {
-    const body = (await req.json()) as {
+    body = (await req.json()) as {
       action?: string;
       category?: BuilderCategoryKey;
       part?: Partial<BuilderOption>;
     };
+  } catch {
+    return json({ ok: false, error: 'Geçersiz istek gövdesi.' }, 400);
+  }
 
+  try {
     if (body.action === 'reset') {
       const defaults = cloneDefaultCatalog();
       await redis.set(CATALOG_KEY, defaults);
@@ -226,19 +261,32 @@ export async function PATCH(req: Request): Promise<Response> {
     return json({ ok: false, mode: 'local', error: 'Bulut veritabanı bağlı değil.' }, 503);
   }
 
+  let body: {
+    category?: BuilderCategoryKey;
+    id?: string;
+    inStock?: boolean;
+  } = {};
   try {
-    const body = (await req.json()) as {
+    body = (await req.json()) as {
       category?: BuilderCategoryKey;
       id?: string;
       inStock?: boolean;
     };
+  } catch {
+    return json({ ok: false, error: 'Geçersiz istek gövdesi.' }, 400);
+  }
 
+  try {
     if (!body.category || !VALID_CATEGORIES.includes(body.category) || !body.id) {
       return json({ ok: false, error: 'Kategori veya parça ID eksik.' }, 400);
     }
 
     const catalog = await readCatalog(redis);
     const list = catalog[body.category] ?? [];
+    if (!list.some((item) => item.id === body.id)) {
+      return json({ ok: false, error: 'Parça bulunamadı.' }, 404);
+    }
+
     const nextList = list.map((item) =>
       item.id === body.id ? { ...item, inStock: Boolean(body.inStock) } : item
     );

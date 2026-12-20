@@ -200,8 +200,11 @@ export const BuildPcPage: React.FC = () => {
     const cyberpunkFps = Math.round(32 + picked.gpu.score * 1.08);
     const renderScore = Math.min(100, Math.round(perfIndex * 0.8 + picked.ram.score * 0.2));
 
+    const hasOutOfStock = Object.values(picked).some((item) => item.inStock === false);
+
     return {
       picked,
+      hasOutOfStock,
       totalPrice,
       savings: Math.max(0, allNewPrice - totalPrice),
       totalWatts,
@@ -220,6 +223,7 @@ export const BuildPcPage: React.FC = () => {
   const specLine = `${summary.picked.cpu.label} • ${summary.picked.gpu.label} • ${summary.picked.ram.label} • ${summary.picked.storage.label}`;
 
   const handleAddBuildToCart = () => {
+    if (summary.hasOutOfStock) return;
     const customId = `custom-${mode}-${summary.picked.cpu.id}-${summary.picked.gpu.id}-${summary.picked.ram.id}-${summary.picked.storage.id}-${summary.picked.cooling.id}`;
     addItem({
       id: customId,
@@ -394,6 +398,12 @@ export const BuildPcPage: React.FC = () => {
                     </span>
                   </div>
 
+                  {list.length === 0 ? (
+                    <div className="border border-white/10 bg-black/45 px-4 py-6 text-center font-[var(--font-mono)] text-xs text-[#F4F2EC]/50">
+                      Bu kategoride şu an listelenmiş parça yok — WhatsApp’tan özel tedarik
+                      sorabilirsiniz.
+                    </div>
+                  ) : (
                   <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     {list.map((opt) => {
                       const isOut = opt.inStock === false;
@@ -447,6 +457,7 @@ export const BuildPcPage: React.FC = () => {
                       );
                     })}
                   </div>
+                  )}
                 </div>
               );
             })}
@@ -464,9 +475,15 @@ export const BuildPcPage: React.FC = () => {
                     {modeLabel}
                   </h3>
                 </div>
-                <span className="border border-[var(--diag)]/45 bg-[var(--diag)]/12 px-2.5 py-1 font-[var(--font-mono)] text-[10px] font-semibold text-[var(--diag)]">
-                  UYUMLU ✓
-                </span>
+                {summary.hasOutOfStock ? (
+                  <span className="border border-red-500/55 bg-red-500/15 px-2.5 py-1 font-[var(--font-mono)] text-[10px] font-semibold text-red-300">
+                    STOK EKSİK
+                  </span>
+                ) : (
+                  <span className="border border-[var(--diag)]/45 bg-[var(--diag)]/12 px-2.5 py-1 font-[var(--font-mono)] text-[10px] font-semibold text-[var(--diag)]">
+                    UYUMLU ✓
+                  </span>
+                )}
               </div>
 
               {/* Radial Performance Index + Power Telemetry */}
@@ -610,10 +627,16 @@ export const BuildPcPage: React.FC = () => {
                 <div className="mt-5 space-y-2.5">
                   <button
                     type="button"
+                    disabled={summary.hasOutOfStock}
                     onClick={handleAddBuildToCart}
-                    className="clip-notch-tr flex w-full items-center justify-center gap-2 bg-[var(--accent)] px-5 py-3.5 font-[var(--font-poster)] text-base font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC]"
+                    className="clip-notch-tr flex w-full items-center justify-center gap-2 bg-[var(--accent)] px-5 py-3.5 font-[var(--font-poster)] text-base font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC] disabled:cursor-not-allowed disabled:bg-white/15 disabled:text-[#F4F2EC]/45"
                   >
-                    {addedFeedback ? (
+                    {summary.hasOutOfStock ? (
+                      <>
+                        <Ban className="h-4.5 w-4.5" />
+                        <span>STOKTA OLMAYAN PARÇA VAR</span>
+                      </>
+                    ) : addedFeedback ? (
                       <>
                         <Check className="h-4.5 w-4.5" />
                         <span>SEPETE EKLENDİ!</span>

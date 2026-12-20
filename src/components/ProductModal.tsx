@@ -152,9 +152,9 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose }) 
                         <span>DONANIM MİMARİSİ</span>
                       </h4>
                       <div className="divide-y divide-white/[0.08] border border-white/10 bg-black/45">
-                        {product.specs.map((sp) => (
+                        {product.specs.map((sp, idx) => (
                           <div
-                            key={sp.label}
+                            key={`${sp.label}-${idx}`}
                             className="flex items-start justify-between gap-4 px-3.5 py-2.5 text-xs"
                           >
                             <span className="shrink-0 font-[var(--font-mono)] text-[#F4F2EC]/45">

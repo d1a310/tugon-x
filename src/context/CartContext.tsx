@@ -49,7 +49,20 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [items, setItems] = useState<CartItem[]>(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as CartItem[]) : [];
+      if (!raw) return [];
+      const parsed = JSON.parse(raw) as unknown;
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter(
+        (x): x is CartItem =>
+          Boolean(x) &&
+          typeof x === 'object' &&
+          typeof (x as CartItem).id === 'string' &&
+          typeof (x as CartItem).name === 'string' &&
+          typeof (x as CartItem).price === 'number' &&
+          Number.isFinite((x as CartItem).price) &&
+          typeof (x as CartItem).quantity === 'number' &&
+          (x as CartItem).quantity > 0
+      );
     } catch {
       return [];
     }

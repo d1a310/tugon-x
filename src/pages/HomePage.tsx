@@ -157,13 +157,16 @@ export const HomePage: React.FC = () => {
     tiltY.set(0);
   };
 
-  const featuredList = products
-    .filter((p) => {
-      if (vitrinFilter === 'SIFIR') return p.condition === 'SIFIR';
-      if (vitrinFilter === '2EL') return p.condition !== 'SIFIR';
-      return p.featured;
-    })
-    .slice(0, 5);
+  const featuredList = (() => {
+    if (vitrinFilter === 'SIFIR') {
+      return products.filter((p) => p.condition === 'SIFIR').slice(0, 5);
+    }
+    if (vitrinFilter === '2EL') {
+      return products.filter((p) => p.condition !== 'SIFIR').slice(0, 5);
+    }
+    const flagged = products.filter((p) => p.featured);
+    return (flagged.length > 0 ? flagged : products).slice(0, 5);
+  })();
 
   const currentStage = TEST_PROTOCOL_STEPS[activeStage];
 
@@ -606,16 +609,31 @@ export const HomePage: React.FC = () => {
           </div>
 
           {/* Asymmetric Editorial Grid: Item #0 spans 2 columns as Wide Specimen */}
-          <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {featuredList.map((product, idx) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                featuredWide={idx === 0}
-                onInspect={(p) => setSelectedProduct(p)}
-              />
-            ))}
-          </div>
+          {featuredList.length === 0 ? (
+            <div className="monolith-plate mt-10 p-10 text-center">
+              <p className="font-[var(--font-display)] text-lg font-bold text-[#F4F2EC]">
+                Bu vitrin filtresinde şu an listelenen ürün yok
+              </p>
+              <button
+                type="button"
+                onClick={() => setVitrinFilter('ALL')}
+                className="mt-4 bg-[var(--accent)] px-5 py-2.5 font-[var(--font-poster)] text-sm font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC]"
+              >
+                TÜM VİTRİNİ GÖSTER
+              </button>
+            </div>
+          ) : (
+            <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {featuredList.map((product, idx) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  featuredWide={idx === 0}
+                  onInspect={(p) => setSelectedProduct(p)}
+                />
+              ))}
+            </div>
+          )}
 
           {/* Full Catalog Architectural Strip */}
           <div className="monolith-plate mt-8 flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">

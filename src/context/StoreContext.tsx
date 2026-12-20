@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   BUILDER_CATALOG,
   BuilderCatalog,
@@ -18,6 +18,30 @@ export type StorageMode = 'cloud' | 'local';
 interface ActionResult {
   ok: boolean;
   error?: string;
+  unauthorized?: boolean;
+}
+
+async function parseJsonSafe<T>(res: Response): Promise<T | null> {
+  const ct = res.headers.get('content-type') || '';
+  if (!ct.includes('application/json')) return null;
+  try {
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
+function getHttpError(res: Response, fallback: string, apiError?: string): ActionResult {
+  if (res.status === 401) {
+    return { ok: false, unauthorized: true, error: apiError || 'Yönetici şifresi hatalı.' };
+  }
+  if (res.status === 413) {
+    return {
+      ok: false,
+      error: 'Fotoğraf boyutu sunucu sınırını aşıyor. Daha küçük bir görsel seçin.',
+    };
+  }
+  return { ok: false, error: apiError || fallback };
 }
 
 interface StoreContextValue {
@@ -71,9 +95,9 @@ function cloneDefaultBuilder(): BuilderCatalog {
 function loadLocalProducts(): StoreProduct[] {
   try {
     const raw = localStorage.getItem(LOCAL_STORE_KEY);
-    if (!raw) return STORE_PRODUCTS;
+    if (raw === null) return STORE_PRODUCTS;
     const parsed = JSON.parse(raw) as StoreProduct[];
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : STORE_PRODUCTS;
+    return Array.isArray(parsed) ? parsed : STORE_PRODUCTS;
   } catch {
     return STORE_PRODUCTS;
   }
@@ -115,6 +139,13 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [loading, setLoading] = useState<boolean>(true);
   const [storageMode, setStorageMode] = useState<StorageMode>('local');
   const [apiReachable, setApiReachable] = useState<boolean>(false);
+
+  const productsRef = useRef<StoreProduct[]>(products);
+  productsRef.current = products;
+  const builderRef = useRef<BuilderCatalog>(builderCatalog);
+  builderRef.current = builderCatalog;
+  const pendingStorePatchesRef = useRef(0);
+  const pendingBuilderPatchesRef = useRef(0);
 
   const refreshProducts = useCallback(async () => {
     setLoading(true);
@@ -188,15 +219,17 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         },
         body: JSON.stringify({ action: 'verify' }),
       });
-      const ct = res.headers.get('content-type') || '';
-      if (ct.includes('application/json')) {
-        const data = (await res.json()) as { ok?: boolean; mode?: StorageMode; error?: string };
+      const data = await parseJsonSafe<{ ok?: boolean; mode?: StorageMode; error?: string }>(res);
+      if (data) {
         setApiReachable(true);
         if (data.mode === 'cloud') setStorageMode('cloud');
         if (!res.ok || !data.ok) {
-          return { ok: false, error: data.error || 'Yönetici şifresi hatalı.' };
+          return getHttpError(res, 'Yönetici şifresi hatalı.', data.error);
         }
         return { ok: true };
+      }
+      if (res.status === 401) {
+        return { ok: false, unauthorized: true, error: 'Yönetici şifresi hatalı.' };
       }
     } catch {
       // fall through to local verify when running offline/local preview
@@ -205,7 +238,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (clean === LOCAL_FALLBACK_PASSWORD) {
       return { ok: true };
     }
-    return { ok: false, error: 'Yönetici şifresi hatalı.' };
+    return { ok: false, unauthorized: true, error: 'Yönetici şifresi hatalı.' };
   }, []);
 
   // ---------------- STORE PRODUCTS ACTIONS ----------------
@@ -221,13 +254,13 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             },
             body: JSON.stringify({ product }),
           });
-          const data = (await res.json()) as {
+          const data = await parseJsonSafe<{
             ok?: boolean;
             products?: StoreProduct[];
             error?: string;
-          };
-          if (!res.ok || !data.ok) {
-            return { ok: false, error: data.error || 'Ürün kaydedilemedi.' };
+          }>(res);
+          if (!res.ok || !data?.ok) {
+            return getHttpError(res, 'Ürün kaydedilemedi.', data?.error);
           }
           if (Array.isArray(data.products)) setProducts(data.products);
           return { ok: true };
@@ -255,15 +288,16 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       stockStatus: StockStatus,
       adminPassword: string
     ): Promise<ActionResult> => {
-      let snapshot: StoreProduct[] = [];
+      const prevStatus = productsRef.current.find((p) => p.id === id)?.stockStatus;
+
       setProducts((prev) => {
-        snapshot = prev;
         const next = prev.map((p) => (p.id === id ? { ...p, stockStatus } : p));
         if (storageMode !== 'cloud') saveLocalProducts(next);
         return next;
       });
 
       if (storageMode === 'cloud') {
+        pendingStorePatchesRef.current += 1;
         try {
           const res = await fetch('/api/products', {
             method: 'PATCH',
@@ -273,20 +307,32 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             },
             body: JSON.stringify({ id, stockStatus }),
           });
-          const data = (await res.json()) as {
+          const data = await parseJsonSafe<{
             ok?: boolean;
             products?: StoreProduct[];
             error?: string;
-          };
-          if (!res.ok || !data.ok) {
-            setProducts(snapshot);
-            return { ok: false, error: data.error || 'Stok durumu güncellenemedi.' };
+          }>(res);
+          if (!res.ok || !data?.ok) {
+            if (prevStatus !== undefined) {
+              setProducts((prev) =>
+                prev.map((p) => (p.id === id ? { ...p, stockStatus: prevStatus } : p))
+              );
+            }
+            return getHttpError(res, 'Stok durumu güncellenemedi.', data?.error);
           }
-          if (Array.isArray(data.products)) setProducts(data.products);
+          if (pendingStorePatchesRef.current <= 1 && Array.isArray(data.products)) {
+            setProducts(data.products);
+          }
           return { ok: true };
         } catch {
-          setProducts(snapshot);
+          if (prevStatus !== undefined) {
+            setProducts((prev) =>
+              prev.map((p) => (p.id === id ? { ...p, stockStatus: prevStatus } : p))
+            );
+          }
           return { ok: false, error: 'Sunucuya bağlanılamadı.' };
+        } finally {
+          pendingStorePatchesRef.current = Math.max(0, pendingStorePatchesRef.current - 1);
         }
       }
 
@@ -303,13 +349,13 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             method: 'DELETE',
             headers: { 'x-admin-password': adminPassword },
           });
-          const data = (await res.json()) as {
+          const data = await parseJsonSafe<{
             ok?: boolean;
             products?: StoreProduct[];
             error?: string;
-          };
-          if (!res.ok || !data.ok) {
-            return { ok: false, error: data.error || 'Ürün silinemedi.' };
+          }>(res);
+          if (!res.ok || !data?.ok) {
+            return getHttpError(res, 'Ürün silinemedi.', data?.error);
           }
           if (Array.isArray(data.products)) setProducts(data.products);
           return { ok: true };
@@ -340,13 +386,13 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             },
             body: JSON.stringify({ action: 'reset' }),
           });
-          const data = (await res.json()) as {
+          const data = await parseJsonSafe<{
             ok?: boolean;
             products?: StoreProduct[];
             error?: string;
-          };
-          if (!res.ok || !data.ok) {
-            return { ok: false, error: data.error || 'Varsayılan ürünler yüklenemedi.' };
+          }>(res);
+          if (!res.ok || !data?.ok) {
+            return getHttpError(res, 'Varsayılan ürünler yüklenemedi.', data?.error);
           }
           if (Array.isArray(data.products)) setProducts(data.products);
           return { ok: true };
@@ -379,13 +425,13 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             },
             body: JSON.stringify({ category, part }),
           });
-          const data = (await res.json()) as {
+          const data = await parseJsonSafe<{
             ok?: boolean;
             catalog?: BuilderCatalog;
             error?: string;
-          };
-          if (!res.ok || !data.ok) {
-            return { ok: false, error: data.error || 'Parça kaydedilemedi.' };
+          }>(res);
+          if (!res.ok || !data?.ok) {
+            return getHttpError(res, 'Parça kaydedilemedi.', data?.error);
           }
           if (data.catalog) setBuilderCatalog(data.catalog);
           return { ok: true };
@@ -416,9 +462,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       inStock: boolean,
       adminPassword: string
     ): Promise<ActionResult> => {
-      let snapshot: BuilderCatalog | null = null;
+      const prevInStock = builderRef.current[category]?.find((x) => x.id === id)?.inStock;
+
       setBuilderCatalog((prev) => {
-        snapshot = prev;
         const next = {
           ...prev,
           [category]: (prev[category] ?? []).map((item) =>
@@ -430,6 +476,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       });
 
       if (storageMode === 'cloud') {
+        pendingBuilderPatchesRef.current += 1;
         try {
           const res = await fetch('/api/builder', {
             method: 'PATCH',
@@ -439,20 +486,34 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             },
             body: JSON.stringify({ category, id, inStock }),
           });
-          const data = (await res.json()) as {
+          const data = await parseJsonSafe<{
             ok?: boolean;
             catalog?: BuilderCatalog;
             error?: string;
-          };
-          if (!res.ok || !data.ok) {
-            if (snapshot) setBuilderCatalog(snapshot);
-            return { ok: false, error: data.error || 'Parça stoğu güncellenemedi.' };
+          }>(res);
+          if (!res.ok || !data?.ok) {
+            setBuilderCatalog((prev) => ({
+              ...prev,
+              [category]: (prev[category] ?? []).map((item) =>
+                item.id === id ? { ...item, inStock: prevInStock ?? true } : item
+              ),
+            }));
+            return getHttpError(res, 'Parça stoğu güncellenemedi.', data?.error);
           }
-          if (data.catalog) setBuilderCatalog(data.catalog);
+          if (pendingBuilderPatchesRef.current <= 1 && data.catalog) {
+            setBuilderCatalog(data.catalog);
+          }
           return { ok: true };
         } catch {
-          if (snapshot) setBuilderCatalog(snapshot);
+          setBuilderCatalog((prev) => ({
+            ...prev,
+            [category]: (prev[category] ?? []).map((item) =>
+              item.id === id ? { ...item, inStock: prevInStock ?? true } : item
+            ),
+          }));
           return { ok: false, error: 'Sunucuya bağlanılamadı.' };
+        } finally {
+          pendingBuilderPatchesRef.current = Math.max(0, pendingBuilderPatchesRef.current - 1);
         }
       }
 
@@ -476,13 +537,13 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               headers: { 'x-admin-password': adminPassword },
             }
           );
-          const data = (await res.json()) as {
+          const data = await parseJsonSafe<{
             ok?: boolean;
             catalog?: BuilderCatalog;
             error?: string;
-          };
-          if (!res.ok || !data.ok) {
-            return { ok: false, error: data.error || 'Parça silinemedi.' };
+          }>(res);
+          if (!res.ok || !data?.ok) {
+            return getHttpError(res, 'Parça silinemedi.', data?.error);
           }
           if (data.catalog) setBuilderCatalog(data.catalog);
           return { ok: true };
@@ -516,13 +577,13 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             },
             body: JSON.stringify({ action: 'reset' }),
           });
-          const data = (await res.json()) as {
+          const data = await parseJsonSafe<{
             ok?: boolean;
             catalog?: BuilderCatalog;
             error?: string;
-          };
-          if (!res.ok || !data.ok) {
-            return { ok: false, error: data.error || 'Varsayılan parçalar yüklenemedi.' };
+          }>(res);
+          if (!res.ok || !data?.ok) {
+            return getHttpError(res, 'Varsayılan parçalar yüklenemedi.', data?.error);
           }
           if (data.catalog) setBuilderCatalog(data.catalog);
           return { ok: true };

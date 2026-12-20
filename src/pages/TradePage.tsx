@@ -318,27 +318,29 @@ export const TradePage: React.FC = () => {
       </section>
 
       {/* Trade-Eligible Inventory */}
-      <section className="mx-auto max-w-[1440px] px-4 pt-20 sm:px-6">
-        <div className="mb-8">
-          <span className="inline-flex items-center gap-1.5 font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.22em] text-[var(--accent-soft)]">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>TAKASA UYGUN GÜNCEL STOKLAR</span>
-          </span>
-          <h2 className="mt-2 font-[var(--font-display)] text-2xl font-extrabold text-[#F4F2EC] sm:text-3xl">
-            Sepete Ekle veya Eski Cihazınla Takas Et
-          </h2>
-        </div>
+      {tradeStock.length > 0 && (
+        <section className="mx-auto max-w-[1440px] px-4 pt-20 sm:px-6">
+          <div className="mb-8">
+            <span className="inline-flex items-center gap-1.5 font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.22em] text-[var(--accent-soft)]">
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>TAKASA UYGUN GÜNCEL STOKLAR</span>
+            </span>
+            <h2 className="mt-2 font-[var(--font-display)] text-2xl font-extrabold text-[#F4F2EC] sm:text-3xl">
+              Sepete Ekle veya Eski Cihazınla Takas Et
+            </h2>
+          </div>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {tradeStock.map((item) => (
-            <ProductCard
-              key={item.id}
-              product={item}
-              onInspect={(p) => setSelectedProduct(p)}
-            />
-          ))}
-        </div>
-      </section>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {tradeStock.map((item) => (
+              <ProductCard
+                key={item.id}
+                product={item}
+                onInspect={(p) => setSelectedProduct(p)}
+              />
+            ))}
+          </div>
+        </section>
+      )}
 
       <ProductModal product={selectedProduct} onClose={() => setSelectedProduct(null)} />
     </div>

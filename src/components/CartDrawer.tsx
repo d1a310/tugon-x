@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  AlertTriangle,
   Check,
   Copy,
   MessageCircle,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
+import { useStore } from '../context/StoreContext';
 import { BRAND, formatTRY } from '../data/siteData';
 
 const DELIVERY_OPTIONS = [
@@ -38,10 +40,31 @@ export const CartDrawer: React.FC = () => {
     checkoutViaWhatsApp,
   } = useCart();
 
+  const { products } = useStore();
   const [customerName, setCustomerName] = useState('');
   const [deliveryMethod, setDeliveryMethod] = useState(DELIVERY_OPTIONS[0]);
   const [note, setNote] = useState('');
   const [copied, setCopied] = useState(false);
+
+  const soldOutIds = useMemo(
+    () => new Set(products.filter((p) => p.stockStatus === 'TÜKENDİ').map((p) => p.id)),
+    [products]
+  );
+
+  // Lock background scroll & support ESC close while Cart Drawer is open
+  useEffect(() => {
+    if (!isDrawerOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeDrawer();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [isDrawerOpen, closeDrawer]);
 
   const handleCopySummary = async () => {
     if (items.length === 0) return;
@@ -178,22 +201,38 @@ export const CartDrawer: React.FC = () => {
                       </button>
                     </div>
 
-                    {items.map((item) => (
+                    {items.map((item) => {
+                      const isNowSoldOut = soldOutIds.has(item.id);
+                      return (
                       <div
                         key={item.id}
-                        className="flex gap-3.5 border border-white/10 bg-[#0E0F13] p-3.5"
+                        className={`flex gap-3.5 border p-3.5 ${
+                          isNowSoldOut
+                            ? 'border-red-500/45 bg-red-950/20'
+                            : 'border-white/10 bg-[#0E0F13]'
+                        }`}
                       >
                         <img
                           src={item.image}
                           alt={item.name}
-                          className="h-20 w-20 shrink-0 border border-white/10 object-cover"
+                          className={`h-20 w-20 shrink-0 border border-white/10 object-cover ${
+                            isNowSoldOut ? 'brightness-50 grayscale' : ''
+                          }`}
                         />
 
                         <div className="min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-2">
-                            <span className="border border-[var(--accent)]/40 bg-[rgba(var(--accent-rgb),0.12)] px-1.5 py-0.5 font-[var(--font-mono)] text-[9px] font-semibold tracking-wider text-[var(--accent-soft)]">
-                              {item.badge}
-                            </span>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="border border-[var(--accent)]/40 bg-[rgba(var(--accent-rgb),0.12)] px-1.5 py-0.5 font-[var(--font-mono)] text-[9px] font-semibold tracking-wider text-[var(--accent-soft)]">
+                                {item.badge}
+                              </span>
+                              {isNowSoldOut && (
+                                <span className="inline-flex items-center gap-1 border border-red-500/60 bg-red-500/20 px-1.5 py-0.5 font-[var(--font-mono)] text-[9px] font-bold text-red-300">
+                                  <AlertTriangle className="h-2.5 w-2.5" />
+                                  TÜKENDİ
+                                </span>
+                              )}
+                            </div>
                             <button
                               type="button"
                               onClick={() => removeItem(item.id)}
@@ -208,7 +247,9 @@ export const CartDrawer: React.FC = () => {
                             {item.name}
                           </h4>
                           <p className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-[#F4F2EC]/50">
-                            {item.specSummary}
+                            {isNowSoldOut
+                              ? 'Bu ürün az önce tükendi — sepetten kaldırabilir veya WhatsApp’tan muadilini sorabilirsiniz.'
+                              : item.specSummary}
                           </p>
 
                           <div className="mt-3 flex items-center justify-between">
@@ -240,7 +281,8 @@ export const CartDrawer: React.FC = () => {
                           </div>
                         </div>
                       </div>
-                    ))}
+                      );
+                    })}
 
                     {/* Delivery & Checkout Options */}
                     <div className="mt-5 space-y-3.5 border border-white/10 bg-black/45 p-4">
