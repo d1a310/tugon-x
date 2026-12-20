@@ -65,9 +65,33 @@ function json(data: unknown, status = 200): Response {
   });
 }
 
+function isInitializedFlag(val: unknown): boolean {
+  return val === 'ready' || val === '1' || val === 1 || val === true;
+}
+
+function parseRecord<T>(val: unknown): T | null {
+  if (!val) return null;
+  if (typeof val === 'string') {
+    try {
+      return JSON.parse(val) as T;
+    } catch {
+      return null;
+    }
+  }
+  if (typeof val === 'object') return val as T;
+  return null;
+}
+
 async function ensureSeeded(redis: Redis): Promise<void> {
-  const initialized = await redis.get<string>(INIT_KEY);
-  if (initialized === '1') return;
+  const initialized = await redis.get<unknown>(INIT_KEY);
+  if (isInitializedFlag(initialized)) return;
+
+  // Double-safety: if hash already has items, just mark initialized without overwriting!
+  const existingLen = await redis.hlen(HASH_KEY);
+  if (existingLen > 0) {
+    await redis.set(INIT_KEY, 'ready');
+    return;
+  }
 
   const entries: Record<string, StoreProduct> = {};
   const order: string[] = [];
@@ -77,17 +101,25 @@ async function ensureSeeded(redis: Redis): Promise<void> {
   }
   await redis.hset(HASH_KEY, entries);
   await redis.set(ORDER_KEY, order);
-  await redis.set(INIT_KEY, '1');
+  await redis.set(INIT_KEY, 'ready');
 }
 
 async function readAllProducts(redis: Redis): Promise<StoreProduct[]> {
   await ensureSeeded(redis);
-  const [map, order] = await Promise.all([
-    redis.hgetall<Record<string, StoreProduct>>(HASH_KEY),
+  const [rawMap, order] = await Promise.all([
+    redis.hgetall<Record<string, unknown>>(HASH_KEY),
     redis.get<string[]>(ORDER_KEY),
   ]);
 
-  if (!map) return [];
+  if (!rawMap) return [];
+
+  const map: Record<string, StoreProduct> = {};
+  for (const [k, v] of Object.entries(rawMap)) {
+    const parsed = parseRecord<StoreProduct>(v);
+    if (parsed && parsed.id) {
+      map[k] = parsed;
+    }
+  }
 
   const orderedIds = Array.isArray(order) ? order : Object.keys(map);
   const result: StoreProduct[] = [];
@@ -145,9 +177,9 @@ function sanitizeProduct(raw: Partial<StoreProduct>): StoreProduct | null {
     shortSpec: (raw.shortSpec || '').trim().slice(0, 260),
     specs: Array.isArray(raw.specs)
       ? raw.specs
-          .filter((s) => s && s.label && s.value)
-          .slice(0, 12)
-          .map((s) => ({ label: String(s.label).trim(), value: String(s.value).trim() }))
+        .filter((s) => s && s.label && s.value)
+        .slice(0, 12)
+        .map((s) => ({ label: String(s.label).trim(), value: String(s.value).trim() }))
       : [],
     telemetry: {
       temp: (raw.telemetry?.temp || 'TUGON-X Testli').trim(),
@@ -155,16 +187,16 @@ function sanitizeProduct(raw: Partial<StoreProduct>): StoreProduct | null {
       warranty: (raw.telemetry?.warranty || 'TUGON-X Garanti').trim(),
     },
     ...(raw.fps &&
-    Number(raw.fps.valorant) > 0 &&
-    Number(raw.fps.cs2) > 0 &&
-    Number(raw.fps.cyberpunk) > 0
+      Number(raw.fps.valorant) > 0 &&
+      Number(raw.fps.cs2) > 0 &&
+      Number(raw.fps.cyberpunk) > 0
       ? {
-          fps: {
-            valorant: Math.round(Number(raw.fps.valorant)),
-            cs2: Math.round(Number(raw.fps.cs2)),
-            cyberpunk: Math.round(Number(raw.fps.cyberpunk)),
-          },
-        }
+        fps: {
+          valorant: Math.round(Number(raw.fps.valorant)),
+          cs2: Math.round(Number(raw.fps.cs2)),
+          cyberpunk: Math.round(Number(raw.fps.cyberpunk)),
+        },
+      }
       : {}),
     tradeEligible: Boolean(raw.tradeEligible),
     featured: Boolean(raw.featured),
@@ -274,7 +306,8 @@ export async function PATCH(req: Request): Promise<Response> {
     if (!body.id) return json({ ok: false, error: 'Ürün kimliği eksik.' }, 400);
 
     await ensureSeeded(redis);
-    const current = await redis.hget<StoreProduct>(HASH_KEY, body.id);
+    const rawCurrent = await redis.hget<unknown>(HASH_KEY, body.id);
+    const current = parseRecord<StoreProduct>(rawCurrent);
     if (!current) return json({ ok: false, error: 'Ürün bulunamadı.' }, 404);
 
     const updated: StoreProduct = { ...current };

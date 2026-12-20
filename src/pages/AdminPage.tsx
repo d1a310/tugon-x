@@ -817,23 +817,31 @@ export const AdminPage: React.FC = () => {
           </div>
         )}
 
-        {/* Toast Status Bar */}
-        {statusNotice && (
-          <div
-            className={`mt-5 flex items-center gap-2.5 border px-4 py-3 font-[var(--font-mono)] text-xs ${
-              statusNotice.type === 'ok'
-                ? 'border-[#00E599]/50 bg-[#00E599]/12 text-[#00E599]'
-                : 'border-red-500/50 bg-red-500/12 text-red-300'
-            }`}
-          >
-            {statusNotice.type === 'ok' ? (
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
-            ) : (
-              <AlertCircle className="h-4 w-4 shrink-0" />
-            )}
-            <span>{statusNotice.text}</span>
-          </div>
-        )}
+        {/* Floating Portaled Toast Notification (Always visible even when scrolled down) */}
+        {statusNotice &&
+          typeof document !== 'undefined' &&
+          createPortal(
+            <div
+              style={{ bottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}
+              className="pointer-events-none fixed inset-x-4 z-[140] flex justify-center"
+            >
+              <div
+                className={`flex max-w-md items-center gap-2.5 border px-4 py-3 font-[var(--font-mono)] text-xs shadow-[0_20px_50px_rgba(0,0,0,0.85)] ${
+                  statusNotice.type === 'ok'
+                    ? 'border-[#00E599]/65 bg-[#07150F]/95 text-[#00E599]'
+                    : 'border-red-500/65 bg-[#1B090B]/95 text-red-200'
+                }`}
+              >
+                {statusNotice.type === 'ok' ? (
+                  <CheckCircle2 className="h-4 w-4 shrink-0" />
+                ) : (
+                  <AlertCircle className="h-4 w-4 shrink-0" />
+                )}
+                <span>{statusNotice.text}</span>
+              </div>
+            </div>,
+            document.body
+          )}
 
         {/* ================================================================= */}
         {/* TAB 1: MAĞAZA ÜRÜNLERİ                                            */}

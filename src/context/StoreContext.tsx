@@ -175,38 +175,38 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     void refreshProducts();
   }, [refreshProducts]);
 
-  const verifyAdminPassword = useCallback(
-    async (password: string): Promise<ActionResult> => {
-      const clean = password.trim();
-      if (!clean) return { ok: false, error: 'Lütfen yönetici şifresini girin.' };
+  const verifyAdminPassword = useCallback(async (password: string): Promise<ActionResult> => {
+    const clean = password.trim();
+    if (!clean) return { ok: false, error: 'Lütfen yönetici şifresini girin.' };
 
-      if (apiReachable) {
-        try {
-          const res = await fetch('/api/products', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-admin-password': clean,
-            },
-            body: JSON.stringify({ action: 'verify' }),
-          });
-          const data = (await res.json()) as { ok?: boolean; error?: string };
-          if (!res.ok || !data.ok) {
-            return { ok: false, error: data.error || 'Yönetici şifresi hatalı.' };
-          }
-          return { ok: true };
-        } catch {
-          // fall through to local verify if offline
+    try {
+      const res = await fetch('/api/products', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-password': clean,
+        },
+        body: JSON.stringify({ action: 'verify' }),
+      });
+      const ct = res.headers.get('content-type') || '';
+      if (ct.includes('application/json')) {
+        const data = (await res.json()) as { ok?: boolean; mode?: StorageMode; error?: string };
+        setApiReachable(true);
+        if (data.mode === 'cloud') setStorageMode('cloud');
+        if (!res.ok || !data.ok) {
+          return { ok: false, error: data.error || 'Yönetici şifresi hatalı.' };
         }
-      }
-
-      if (clean === LOCAL_FALLBACK_PASSWORD) {
         return { ok: true };
       }
-      return { ok: false, error: 'Yönetici şifresi hatalı.' };
-    },
-    [apiReachable]
-  );
+    } catch {
+      // fall through to local verify when running offline/local preview
+    }
+
+    if (clean === LOCAL_FALLBACK_PASSWORD) {
+      return { ok: true };
+    }
+    return { ok: false, error: 'Yönetici şifresi hatalı.' };
+  }, []);
 
   // ---------------- STORE PRODUCTS ACTIONS ----------------
   const saveProduct = useCallback(
@@ -255,6 +255,14 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       stockStatus: StockStatus,
       adminPassword: string
     ): Promise<ActionResult> => {
+      let snapshot: StoreProduct[] = [];
+      setProducts((prev) => {
+        snapshot = prev;
+        const next = prev.map((p) => (p.id === id ? { ...p, stockStatus } : p));
+        if (storageMode !== 'cloud') saveLocalProducts(next);
+        return next;
+      });
+
       if (storageMode === 'cloud') {
         try {
           const res = await fetch('/api/products', {
@@ -271,20 +279,17 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             error?: string;
           };
           if (!res.ok || !data.ok) {
+            setProducts(snapshot);
             return { ok: false, error: data.error || 'Stok durumu güncellenemedi.' };
           }
           if (Array.isArray(data.products)) setProducts(data.products);
           return { ok: true };
         } catch {
+          setProducts(snapshot);
           return { ok: false, error: 'Sunucuya bağlanılamadı.' };
         }
       }
 
-      setProducts((prev) => {
-        const next = prev.map((p) => (p.id === id ? { ...p, stockStatus } : p));
-        saveLocalProducts(next);
-        return next;
-      });
       return { ok: true };
     },
     [storageMode]
@@ -411,6 +416,19 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       inStock: boolean,
       adminPassword: string
     ): Promise<ActionResult> => {
+      let snapshot: BuilderCatalog | null = null;
+      setBuilderCatalog((prev) => {
+        snapshot = prev;
+        const next = {
+          ...prev,
+          [category]: (prev[category] ?? []).map((item) =>
+            item.id === id ? { ...item, inStock } : item
+          ),
+        };
+        if (storageMode !== 'cloud') saveLocalBuilder(next);
+        return next;
+      });
+
       if (storageMode === 'cloud') {
         try {
           const res = await fetch('/api/builder', {
@@ -427,25 +445,17 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             error?: string;
           };
           if (!res.ok || !data.ok) {
+            if (snapshot) setBuilderCatalog(snapshot);
             return { ok: false, error: data.error || 'Parça stoğu güncellenemedi.' };
           }
           if (data.catalog) setBuilderCatalog(data.catalog);
           return { ok: true };
         } catch {
+          if (snapshot) setBuilderCatalog(snapshot);
           return { ok: false, error: 'Sunucuya bağlanılamadı.' };
         }
       }
 
-      setBuilderCatalog((prev) => {
-        const next = {
-          ...prev,
-          [category]: (prev[category] ?? []).map((item) =>
-            item.id === id ? { ...item, inStock } : item
-          ),
-        };
-        saveLocalBuilder(next);
-        return next;
-      });
       return { ok: true };
     },
     [storageMode]

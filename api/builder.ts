@@ -82,21 +82,27 @@ function cloneDefaultCatalog(): BuilderCatalog {
   };
 }
 
+function isInitializedFlag(val: unknown): boolean {
+  return val === 'ready' || val === '1' || val === 1 || val === true;
+}
+
 async function readCatalog(redis: Redis): Promise<BuilderCatalog> {
-  const initialized = await redis.get<string>(INIT_KEY);
-  if (initialized !== '1') {
-    const seeded = cloneDefaultCatalog();
-    await redis.set(CATALOG_KEY, seeded);
-    await redis.set(INIT_KEY, '1');
-    return seeded;
+  const [initialized, stored] = await Promise.all([
+    redis.get<unknown>(INIT_KEY),
+    redis.get<BuilderCatalog>(CATALOG_KEY),
+  ]);
+
+  if (stored && typeof stored === 'object' && Array.isArray(stored.cpu)) {
+    if (!isInitializedFlag(initialized)) {
+      await redis.set(INIT_KEY, 'ready');
+    }
+    return stored;
   }
-  const stored = await redis.get<BuilderCatalog>(CATALOG_KEY);
-  if (!stored) {
-    const seeded = cloneDefaultCatalog();
-    await redis.set(CATALOG_KEY, seeded);
-    return seeded;
-  }
-  return stored;
+
+  const seeded = cloneDefaultCatalog();
+  await redis.set(CATALOG_KEY, seeded);
+  await redis.set(INIT_KEY, 'ready');
+  return seeded;
 }
 
 function sanitizePart(raw: Partial<BuilderOption>): BuilderOption | null {
@@ -168,7 +174,7 @@ export async function POST(req: Request): Promise<Response> {
     if (body.action === 'reset') {
       const defaults = cloneDefaultCatalog();
       await redis.set(CATALOG_KEY, defaults);
-      await redis.set(INIT_KEY, '1');
+      await redis.set(INIT_KEY, 'ready');
       metric('builder.catalog.write', 1, { outcome: 'success', op: 'reset' });
       return json({ ok: true, mode: 'cloud', catalog: defaults });
     }
