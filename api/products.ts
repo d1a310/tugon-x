@@ -1,4 +1,4 @@
-import { Redis } from '@upstash/redis';
+import type { Redis } from '@upstash/redis';
 import { metric } from '@vercel/functions';
 import {
   STORE_PRODUCTS,
@@ -7,6 +7,7 @@ import {
   type StoreCategory,
   type StoreProduct,
 } from '../src/data/siteData.js';
+import { authorizeRequest, getRedis, json, parseRecord } from './_auth.js';
 
 const HASH_KEY = 'tugonx:store:items';
 const ORDER_KEY = 'tugonx:store:order';
@@ -34,73 +35,8 @@ const VALID_STOCK_STATUSES: StockStatus[] = [
   'TÜKENDİ',
 ];
 
-function getEnv(): Record<string, string | undefined> {
-  const g = globalThis as unknown as {
-    process?: { env?: Record<string, string | undefined> };
-  };
-  return g.process?.env ?? {};
-}
-
-let cachedRedis: Redis | null | undefined;
-
-function getRedis(): Redis | null {
-  if (cachedRedis !== undefined) return cachedRedis;
-  const env = getEnv();
-  const url = env.UPSTASH_REDIS_REST_URL || env.KV_REST_API_URL;
-  const token = env.UPSTASH_REDIS_REST_TOKEN || env.KV_REST_API_TOKEN;
-  if (!url || !token) {
-    cachedRedis = null;
-    return null;
-  }
-  cachedRedis = new Redis({ url, token });
-  return cachedRedis;
-}
-
-function getAdminPassword(): string {
-  const env = getEnv();
-  return (env.ADMIN_PASSWORD || 'tugonx2026').trim();
-}
-
-function safeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) {
-    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  }
-  return diff === 0;
-}
-
-function isAuthorized(req: Request): boolean {
-  const provided = (req.headers.get('x-admin-password') || '').trim();
-  if (!provided) return false;
-  return safeEqual(provided, getAdminPassword());
-}
-
-function json(data: unknown, status = 200): Response {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'no-store, max-age=0',
-    },
-  });
-}
-
 function isInitializedFlag(val: unknown): boolean {
   return val === 'ready' || val === '1' || val === 1 || val === true;
-}
-
-function parseRecord<T>(val: unknown): T | null {
-  if (!val) return null;
-  if (typeof val === 'string') {
-    try {
-      return JSON.parse(val) as T;
-    } catch {
-      return null;
-    }
-  }
-  if (typeof val === 'object') return val as T;
-  return null;
 }
 
 async function ensureSeeded(redis: Redis): Promise<void> {
@@ -258,6 +194,7 @@ export async function GET(): Promise<Response> {
     metric('store.products.read', 1, { outcome: 'success', mode: 'cloud' });
     return json({ ok: true, mode: 'cloud', products });
   } catch (err) {
+    console.error('[api/products GET]', err);
     metric('store.products.read', 1, { outcome: 'error', mode: 'cloud' });
     return json(
       { ok: false, mode: 'cloud', error: err instanceof Error ? err.message : 'Okuma hatası' },
@@ -270,9 +207,11 @@ export async function GET(): Promise<Response> {
 
 export async function POST(req: Request): Promise<Response> {
   const startedAt = performance.now();
-  if (!isAuthorized(req)) {
+  const redis = getRedis();
+
+  if (!(await authorizeRequest(req, redis))) {
     metric('store.products.write', 1, { outcome: 'unauthorized', op: 'post' });
-    return json({ ok: false, error: 'Yönetici şifresi hatalı.' }, 401);
+    return json({ ok: false, error: 'Oturum geçersiz veya yönetici yetkisi doğrulanamadı.' }, 401);
   }
 
   let body: { action?: string; product?: Partial<StoreProduct> } = {};
@@ -282,9 +221,6 @@ export async function POST(req: Request): Promise<Response> {
     return json({ ok: false, error: 'Geçersiz istek gövdesi.' }, 400);
   }
 
-  const redis = getRedis();
-
-  // Password check endpoint works even before Redis is linked
   if (body.action === 'verify') {
     return json({ ok: true, mode: redis ? 'cloud' : 'local' });
   }
@@ -321,6 +257,7 @@ export async function POST(req: Request): Promise<Response> {
     metric('store.products.write', 1, { outcome: 'success', op: 'save' });
     return json({ ok: true, mode: 'cloud', product: sanitized, products });
   } catch (err) {
+    console.error('[api/products POST]', err);
     metric('store.products.write', 1, { outcome: 'error', op: 'save' });
     return json(
       { ok: false, error: err instanceof Error ? err.message : 'Kayıt hatası' },
@@ -333,12 +270,13 @@ export async function POST(req: Request): Promise<Response> {
 
 export async function PATCH(req: Request): Promise<Response> {
   const startedAt = performance.now();
-  if (!isAuthorized(req)) {
+  const redis = getRedis();
+
+  if (!(await authorizeRequest(req, redis))) {
     metric('store.products.write', 1, { outcome: 'unauthorized', op: 'patch' });
-    return json({ ok: false, error: 'Yönetici şifresi hatalı.' }, 401);
+    return json({ ok: false, error: 'Oturum geçersiz veya yönetici yetkisi doğrulanamadı.' }, 401);
   }
 
-  const redis = getRedis();
   if (!redis) {
     return json({ ok: false, mode: 'local', error: 'Bulut veritabanı bağlı değil.' }, 503);
   }
@@ -371,6 +309,7 @@ export async function PATCH(req: Request): Promise<Response> {
     metric('store.products.write', 1, { outcome: 'success', op: 'patch' });
     return json({ ok: true, mode: 'cloud', product: updated, products });
   } catch (err) {
+    console.error('[api/products PATCH]', err);
     metric('store.products.write', 1, { outcome: 'error', op: 'patch' });
     return json(
       { ok: false, error: err instanceof Error ? err.message : 'Güncelleme hatası' },
@@ -383,12 +322,13 @@ export async function PATCH(req: Request): Promise<Response> {
 
 export async function DELETE(req: Request): Promise<Response> {
   const startedAt = performance.now();
-  if (!isAuthorized(req)) {
+  const redis = getRedis();
+
+  if (!(await authorizeRequest(req, redis))) {
     metric('store.products.write', 1, { outcome: 'unauthorized', op: 'delete' });
-    return json({ ok: false, error: 'Yönetici şifresi hatalı.' }, 401);
+    return json({ ok: false, error: 'Oturum geçersiz veya yönetici yetkisi doğrulanamadı.' }, 401);
   }
 
-  const redis = getRedis();
   if (!redis) {
     return json({ ok: false, mode: 'local', error: 'Bulut veritabanı bağlı değil.' }, 503);
   }

@@ -11,6 +11,8 @@ import {
 
 const LOCAL_STORE_KEY = 'tugonx_store_products_v1';
 const LOCAL_BUILDER_KEY = 'tugonx_builder_catalog_v1';
+const LOCAL_AUTH_KEY = 'tugonx_local_admin_auth_v1';
+const LOCAL_DEFAULT_ID = 'yonetim@tugonx.com';
 const LOCAL_FALLBACK_PASSWORD = 'tugonx2026';
 
 export type StorageMode = 'cloud' | 'local';
@@ -19,6 +21,69 @@ interface ActionResult {
   ok: boolean;
   error?: string;
   unauthorized?: boolean;
+}
+
+export interface AdminAccountInfo {
+  identifier: string;
+  updatedAt: string | null;
+  customized: boolean;
+}
+
+export interface AuthLoginResult extends ActionResult {
+  token?: string;
+  account?: AdminAccountInfo;
+}
+
+export interface AuthSessionResult {
+  ok: boolean;
+  authenticated: boolean;
+  account?: AdminAccountInfo;
+}
+
+interface LocalAuthRecord {
+  identifier: string;
+  password: string;
+  updatedAt: string | null;
+  customized: boolean;
+}
+
+function loadLocalAuth(): LocalAuthRecord {
+  try {
+    const raw = localStorage.getItem(LOCAL_AUTH_KEY);
+    if (!raw) {
+      return {
+        identifier: LOCAL_DEFAULT_ID,
+        password: LOCAL_FALLBACK_PASSWORD,
+        updatedAt: null,
+        customized: false,
+      };
+    }
+    const parsed = JSON.parse(raw) as Partial<LocalAuthRecord>;
+    if (typeof parsed.identifier === 'string' && typeof parsed.password === 'string') {
+      return {
+        identifier: parsed.identifier,
+        password: parsed.password,
+        updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : null,
+        customized: Boolean(parsed.customized),
+      };
+    }
+  } catch {
+    // ignore
+  }
+  return {
+    identifier: LOCAL_DEFAULT_ID,
+    password: LOCAL_FALLBACK_PASSWORD,
+    updatedAt: null,
+    customized: false,
+  };
+}
+
+function saveLocalAuth(rec: LocalAuthRecord) {
+  try {
+    localStorage.setItem(LOCAL_AUTH_KEY, JSON.stringify(rec));
+  } catch {
+    // ignore
+  }
 }
 
 async function parseJsonSafe<T>(res: Response): Promise<T | null> {
@@ -51,32 +116,38 @@ interface StoreContextValue {
   storageMode: StorageMode;
   apiReachable: boolean;
   refreshProducts: () => Promise<void>;
-  verifyAdminPassword: (password: string) => Promise<ActionResult>;
-  saveProduct: (product: StoreProduct, adminPassword: string) => Promise<ActionResult>;
+  loginAdmin: (identifier: string, password: string) => Promise<AuthLoginResult>;
+  checkAdminSession: (token: string) => Promise<AuthSessionResult>;
+  updateAdminCredentials: (
+    opts: { currentPassword: string; newIdentifier: string; newPassword?: string },
+    adminToken: string
+  ) => Promise<AuthLoginResult>;
+  logoutAdmin: (adminToken: string) => Promise<void>;
+  saveProduct: (product: StoreProduct, adminToken: string) => Promise<ActionResult>;
   setStockStatus: (
     id: string,
     stockStatus: StockStatus,
-    adminPassword: string
+    adminToken: string
   ) => Promise<ActionResult>;
-  deleteProduct: (id: string, adminPassword: string) => Promise<ActionResult>;
-  resetToDefaults: (adminPassword: string) => Promise<ActionResult>;
+  deleteProduct: (id: string, adminToken: string) => Promise<ActionResult>;
+  resetToDefaults: (adminToken: string) => Promise<ActionResult>;
   saveBuilderPart: (
     category: BuilderCategoryKey,
     part: BuilderOption,
-    adminPassword: string
+    adminToken: string
   ) => Promise<ActionResult>;
   toggleBuilderPartStock: (
     category: BuilderCategoryKey,
     id: string,
     inStock: boolean,
-    adminPassword: string
+    adminToken: string
   ) => Promise<ActionResult>;
   deleteBuilderPart: (
     category: BuilderCategoryKey,
     id: string,
-    adminPassword: string
+    adminToken: string
   ) => Promise<ActionResult>;
-  resetBuilderDefaults: (adminPassword: string) => Promise<ActionResult>;
+  resetBuilderDefaults: (adminToken: string) => Promise<ActionResult>;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -206,51 +277,245 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     void refreshProducts();
   }, [refreshProducts]);
 
-  const verifyAdminPassword = useCallback(async (password: string): Promise<ActionResult> => {
-    const clean = password.trim();
-    if (!clean) return { ok: false, error: 'Lütfen yönetici şifresini girin.' };
+  const loginAdmin = useCallback(
+    async (identifier: string, password: string): Promise<AuthLoginResult> => {
+      const cleanId = identifier.trim();
+      const cleanPwd = password.trim();
+      if (!cleanId || !cleanPwd) {
+        return { ok: false, error: 'Lütfen yönetici Gmail / ID ve şifrenizi girin.' };
+      }
+
+      try {
+        const res = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'login', identifier: cleanId, password: cleanPwd }),
+        });
+        const data = await parseJsonSafe<{
+          ok?: boolean;
+          mode?: StorageMode;
+          token?: string;
+          identifier?: string;
+          updatedAt?: string | null;
+          customized?: boolean;
+          error?: string;
+        }>(res);
+
+        if (data) {
+          setApiReachable(true);
+          if (data.mode === 'cloud') setStorageMode('cloud');
+          if (!res.ok || !data.ok) {
+            return getHttpError(res, 'E-posta / ID veya şifre hatalı.', data.error);
+          }
+          return {
+            ok: true,
+            token: data.token || 'local-session',
+            account: {
+              identifier: data.identifier || cleanId,
+              updatedAt: data.updatedAt ?? null,
+              customized: Boolean(data.customized),
+            },
+          };
+        }
+      } catch {
+        // fall through to local preview auth
+      }
+
+      const local = loadLocalAuth();
+      if (
+        cleanId.toLowerCase() === local.identifier.trim().toLowerCase() &&
+        cleanPwd === local.password
+      ) {
+        return {
+          ok: true,
+          token: 'local-session',
+          account: {
+            identifier: local.identifier,
+            updatedAt: local.updatedAt,
+            customized: local.customized,
+          },
+        };
+      }
+      return { ok: false, unauthorized: true, error: 'E-posta / ID veya şifre hatalı.' };
+    },
+    []
+  );
+
+  const checkAdminSession = useCallback(async (token: string): Promise<AuthSessionResult> => {
+    const clean = token.trim();
+    if (!clean) return { ok: true, authenticated: false };
 
     try {
-      const res = await fetch('/api/products', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-admin-password': clean,
-        },
-        body: JSON.stringify({ action: 'verify' }),
+      const res = await fetch('/api/auth', {
+        method: 'GET',
+        cache: 'no-store',
+        headers: { 'x-admin-token': clean },
       });
-      const data = await parseJsonSafe<{ ok?: boolean; mode?: StorageMode; error?: string }>(res);
+      const data = await parseJsonSafe<{
+        ok?: boolean;
+        mode?: StorageMode;
+        authenticated?: boolean;
+        identifier?: string;
+        updatedAt?: string | null;
+        customized?: boolean;
+      }>(res);
+
       if (data) {
         setApiReachable(true);
-        if (data.mode === 'cloud') setStorageMode('cloud');
-        if (!res.ok || !data.ok) {
-          return getHttpError(res, 'Yönetici şifresi hatalı.', data.error);
+        if (data.mode === 'cloud') {
+          setStorageMode('cloud');
+          if (data.authenticated && data.identifier) {
+            return {
+              ok: true,
+              authenticated: true,
+              account: {
+                identifier: data.identifier,
+                updatedAt: data.updatedAt ?? null,
+                customized: Boolean(data.customized),
+              },
+            };
+          }
+          return { ok: true, authenticated: false };
         }
-        return { ok: true };
-      }
-      if (res.status === 401) {
-        return { ok: false, unauthorized: true, error: 'Yönetici şifresi hatalı.' };
       }
     } catch {
-      // fall through to local verify when running offline/local preview
+      // fall through to local preview check
     }
 
-    if (clean === LOCAL_FALLBACK_PASSWORD) {
-      return { ok: true };
+    if (clean === 'local-session') {
+      const local = loadLocalAuth();
+      return {
+        ok: true,
+        authenticated: true,
+        account: {
+          identifier: local.identifier,
+          updatedAt: local.updatedAt,
+          customized: local.customized,
+        },
+      };
     }
-    return { ok: false, unauthorized: true, error: 'Yönetici şifresi hatalı.' };
+
+    return { ok: true, authenticated: false };
   }, []);
+
+  const updateAdminCredentials = useCallback(
+    async (
+      opts: { currentPassword: string; newIdentifier: string; newPassword?: string },
+      adminToken: string
+    ): Promise<AuthLoginResult> => {
+      const cleanId = opts.newIdentifier.trim();
+      const cleanCur = opts.currentPassword.trim();
+      const cleanNew = (opts.newPassword || '').trim();
+
+      if (!cleanCur) {
+        return { ok: false, error: 'Güvenlik için mevcut şifrenizi girin.' };
+      }
+      if (cleanId.length < 3 || /\s/.test(cleanId)) {
+        return {
+          ok: false,
+          error: 'Yeni Gmail veya ID boşluk içermemeli ve en az 3 karakter olmalıdır.',
+        };
+      }
+      if (cleanNew && cleanNew.length < 6) {
+        return { ok: false, error: 'Yeni şifre en az 6 karakter olmalıdır.' };
+      }
+
+      if (storageMode === 'cloud') {
+        try {
+          const res = await fetch('/api/auth', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-admin-token': adminToken,
+            },
+            body: JSON.stringify({
+              action: 'update',
+              currentPassword: cleanCur,
+              newIdentifier: cleanId,
+              ...(cleanNew ? { newPassword: cleanNew } : {}),
+            }),
+          });
+          const data = await parseJsonSafe<{
+            ok?: boolean;
+            token?: string;
+            identifier?: string;
+            updatedAt?: string | null;
+            customized?: boolean;
+            error?: string;
+          }>(res);
+
+          if (!res.ok || !data?.ok) {
+            return getHttpError(res, 'Giriş bilgileri güncellenemedi.', data?.error);
+          }
+
+          return {
+            ok: true,
+            token: data.token || adminToken,
+            account: {
+              identifier: data.identifier || cleanId,
+              updatedAt: data.updatedAt ?? new Date().toISOString(),
+              customized: true,
+            },
+          };
+        } catch {
+          return { ok: false, error: 'Sunucuya bağlanılamadı.' };
+        }
+      }
+
+      // Local preview fallback
+      const local = loadLocalAuth();
+      if (cleanCur !== local.password) {
+        return { ok: false, error: 'Mevcut şifreniz hatalı.' };
+      }
+      const next: LocalAuthRecord = {
+        identifier: cleanId,
+        password: cleanNew || local.password,
+        updatedAt: new Date().toISOString(),
+        customized: true,
+      };
+      saveLocalAuth(next);
+      return {
+        ok: true,
+        token: 'local-session',
+        account: {
+          identifier: next.identifier,
+          updatedAt: next.updatedAt,
+          customized: true,
+        },
+      };
+    },
+    [storageMode]
+  );
+
+  const logoutAdmin = useCallback(
+    async (adminToken: string): Promise<void> => {
+      if (storageMode !== 'cloud' || !adminToken) return;
+      try {
+        await fetch('/api/auth', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-admin-token': adminToken,
+          },
+          body: JSON.stringify({ action: 'logout' }),
+        });
+      } catch {
+        // ignore network errors on logout
+      }
+    },
+    [storageMode]
+  );
 
   // ---------------- STORE PRODUCTS ACTIONS ----------------
   const saveProduct = useCallback(
-    async (product: StoreProduct, adminPassword: string): Promise<ActionResult> => {
+    async (product: StoreProduct, adminToken: string): Promise<ActionResult> => {
       if (storageMode === 'cloud') {
         try {
           const res = await fetch('/api/products', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'x-admin-password': adminPassword,
+              'x-admin-token': adminToken,
             },
             body: JSON.stringify({ product }),
           });
@@ -286,7 +551,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     async (
       id: string,
       stockStatus: StockStatus,
-      adminPassword: string
+      adminToken: string
     ): Promise<ActionResult> => {
       const prevStatus = productsRef.current.find((p) => p.id === id)?.stockStatus;
 
@@ -303,7 +568,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             method: 'PATCH',
             headers: {
               'Content-Type': 'application/json',
-              'x-admin-password': adminPassword,
+              'x-admin-token': adminToken,
             },
             body: JSON.stringify({ id, stockStatus }),
           });
@@ -342,12 +607,12 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   );
 
   const deleteProduct = useCallback(
-    async (id: string, adminPassword: string): Promise<ActionResult> => {
+    async (id: string, adminToken: string): Promise<ActionResult> => {
       if (storageMode === 'cloud') {
         try {
           const res = await fetch(`/api/products?id=${encodeURIComponent(id)}`, {
             method: 'DELETE',
-            headers: { 'x-admin-password': adminPassword },
+            headers: { 'x-admin-token': adminToken },
           });
           const data = await parseJsonSafe<{
             ok?: boolean;
@@ -375,14 +640,14 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   );
 
   const resetToDefaults = useCallback(
-    async (adminPassword: string): Promise<ActionResult> => {
+    async (adminToken: string): Promise<ActionResult> => {
       if (storageMode === 'cloud') {
         try {
           const res = await fetch('/api/products', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'x-admin-password': adminPassword,
+              'x-admin-token': adminToken,
             },
             body: JSON.stringify({ action: 'reset' }),
           });
@@ -413,7 +678,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     async (
       category: BuilderCategoryKey,
       part: BuilderOption,
-      adminPassword: string
+      adminToken: string
     ): Promise<ActionResult> => {
       if (storageMode === 'cloud') {
         try {
@@ -421,7 +686,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'x-admin-password': adminPassword,
+              'x-admin-token': adminToken,
             },
             body: JSON.stringify({ category, part }),
           });
@@ -460,7 +725,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       category: BuilderCategoryKey,
       id: string,
       inStock: boolean,
-      adminPassword: string
+      adminToken: string
     ): Promise<ActionResult> => {
       const prevInStock = builderRef.current[category]?.find((x) => x.id === id)?.inStock;
 
@@ -482,7 +747,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             method: 'PATCH',
             headers: {
               'Content-Type': 'application/json',
-              'x-admin-password': adminPassword,
+              'x-admin-token': adminToken,
             },
             body: JSON.stringify({ category, id, inStock }),
           });
@@ -526,7 +791,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     async (
       category: BuilderCategoryKey,
       id: string,
-      adminPassword: string
+      adminToken: string
     ): Promise<ActionResult> => {
       if (storageMode === 'cloud') {
         try {
@@ -534,7 +799,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             `/api/builder?category=${encodeURIComponent(category)}&id=${encodeURIComponent(id)}`,
             {
               method: 'DELETE',
-              headers: { 'x-admin-password': adminPassword },
+              headers: { 'x-admin-token': adminToken },
             }
           );
           const data = await parseJsonSafe<{
@@ -566,14 +831,14 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   );
 
   const resetBuilderDefaults = useCallback(
-    async (adminPassword: string): Promise<ActionResult> => {
+    async (adminToken: string): Promise<ActionResult> => {
       if (storageMode === 'cloud') {
         try {
           const res = await fetch('/api/builder', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'x-admin-password': adminPassword,
+              'x-admin-token': adminToken,
             },
             body: JSON.stringify({ action: 'reset' }),
           });
@@ -609,7 +874,10 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         storageMode,
         apiReachable,
         refreshProducts,
-        verifyAdminPassword,
+        loginAdmin,
+        checkAdminSession,
+        updateAdminCredentials,
+        logoutAdmin,
         saveProduct,
         setStockStatus,
         deleteProduct,

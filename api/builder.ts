@@ -1,4 +1,4 @@
-import { Redis } from '@upstash/redis';
+import type { Redis } from '@upstash/redis';
 import { metric } from '@vercel/functions';
 import {
   BUILDER_CATALOG,
@@ -6,6 +6,7 @@ import {
   type BuilderCategoryKey,
   type BuilderOption,
 } from '../src/data/siteData.js';
+import { authorizeRequest, getRedis, json, parseRecord } from './_auth.js';
 
 const CATALOG_KEY = 'tugonx:builder:catalog';
 const INIT_KEY = 'tugonx:builder:initialized';
@@ -18,58 +19,6 @@ const VALID_CATEGORIES: BuilderCategoryKey[] = [
   'storage',
   'cooling',
 ];
-
-function getEnv(): Record<string, string | undefined> {
-  const g = globalThis as unknown as {
-    process?: { env?: Record<string, string | undefined> };
-  };
-  return g.process?.env ?? {};
-}
-
-let cachedRedis: Redis | null | undefined;
-
-function getRedis(): Redis | null {
-  if (cachedRedis !== undefined) return cachedRedis;
-  const env = getEnv();
-  const url = env.UPSTASH_REDIS_REST_URL || env.KV_REST_API_URL;
-  const token = env.UPSTASH_REDIS_REST_TOKEN || env.KV_REST_API_TOKEN;
-  if (!url || !token) {
-    cachedRedis = null;
-    return null;
-  }
-  cachedRedis = new Redis({ url, token });
-  return cachedRedis;
-}
-
-function getAdminPassword(): string {
-  const env = getEnv();
-  return (env.ADMIN_PASSWORD || 'tugonx2026').trim();
-}
-
-function safeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) {
-    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  }
-  return diff === 0;
-}
-
-function isAuthorized(req: Request): boolean {
-  const provided = (req.headers.get('x-admin-password') || '').trim();
-  if (!provided) return false;
-  return safeEqual(provided, getAdminPassword());
-}
-
-function json(data: unknown, status = 200): Response {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'no-store, max-age=0',
-    },
-  });
-}
 
 function cloneDefaultCatalog(): BuilderCatalog {
   return {
@@ -84,19 +33,6 @@ function cloneDefaultCatalog(): BuilderCatalog {
 
 function isInitializedFlag(val: unknown): boolean {
   return val === 'ready' || val === '1' || val === 1 || val === true;
-}
-
-function parseRecord<T>(val: unknown): T | null {
-  if (!val) return null;
-  if (typeof val === 'string') {
-    try {
-      return JSON.parse(val) as T;
-    } catch {
-      return null;
-    }
-  }
-  if (typeof val === 'object') return val as T;
-  return null;
 }
 
 function normalizeCatalog(raw: Partial<BuilderCatalog>): BuilderCatalog {
@@ -168,6 +104,7 @@ export async function GET(): Promise<Response> {
     metric('builder.catalog.read', 1, { outcome: 'success', mode: 'cloud' });
     return json({ ok: true, mode: 'cloud', catalog });
   } catch (err) {
+    console.error('[api/builder GET]', err);
     metric('builder.catalog.read', 1, { outcome: 'error', mode: 'cloud' });
     return json(
       { ok: false, error: err instanceof Error ? err.message : 'Katalog okunamadı.' },
@@ -180,12 +117,13 @@ export async function GET(): Promise<Response> {
 
 export async function POST(req: Request): Promise<Response> {
   const startedAt = performance.now();
-  if (!isAuthorized(req)) {
+  const redis = getRedis();
+
+  if (!(await authorizeRequest(req, redis))) {
     metric('builder.catalog.write', 1, { outcome: 'unauthorized', op: 'post' });
-    return json({ ok: false, error: 'Yönetici şifresi hatalı.' }, 401);
+    return json({ ok: false, error: 'Oturum geçersiz veya yönetici yetkisi doğrulanamadı.' }, 401);
   }
 
-  const redis = getRedis();
   if (!redis) {
     return json({ ok: false, mode: 'local', error: 'Bulut veritabanı bağlı değil.' }, 503);
   }
@@ -239,6 +177,7 @@ export async function POST(req: Request): Promise<Response> {
     metric('builder.catalog.write', 1, { outcome: 'success', op: 'save' });
     return json({ ok: true, mode: 'cloud', catalog: updated });
   } catch (err) {
+    console.error('[api/builder POST]', err);
     metric('builder.catalog.write', 1, { outcome: 'error', op: 'save' });
     return json(
       { ok: false, error: err instanceof Error ? err.message : 'Parça kaydedilemedi.' },
@@ -251,12 +190,13 @@ export async function POST(req: Request): Promise<Response> {
 
 export async function PATCH(req: Request): Promise<Response> {
   const startedAt = performance.now();
-  if (!isAuthorized(req)) {
+  const redis = getRedis();
+
+  if (!(await authorizeRequest(req, redis))) {
     metric('builder.catalog.write', 1, { outcome: 'unauthorized', op: 'patch' });
-    return json({ ok: false, error: 'Yönetici şifresi hatalı.' }, 401);
+    return json({ ok: false, error: 'Oturum geçersiz veya yönetici yetkisi doğrulanamadı.' }, 401);
   }
 
-  const redis = getRedis();
   if (!redis) {
     return json({ ok: false, mode: 'local', error: 'Bulut veritabanı bağlı değil.' }, 503);
   }
@@ -300,6 +240,7 @@ export async function PATCH(req: Request): Promise<Response> {
     metric('builder.catalog.write', 1, { outcome: 'success', op: 'patch' });
     return json({ ok: true, mode: 'cloud', catalog: updated });
   } catch (err) {
+    console.error('[api/builder PATCH]', err);
     metric('builder.catalog.write', 1, { outcome: 'error', op: 'patch' });
     return json(
       { ok: false, error: err instanceof Error ? err.message : 'Stok güncellenemedi.' },
@@ -312,12 +253,13 @@ export async function PATCH(req: Request): Promise<Response> {
 
 export async function DELETE(req: Request): Promise<Response> {
   const startedAt = performance.now();
-  if (!isAuthorized(req)) {
+  const redis = getRedis();
+
+  if (!(await authorizeRequest(req, redis))) {
     metric('builder.catalog.write', 1, { outcome: 'unauthorized', op: 'delete' });
-    return json({ ok: false, error: 'Yönetici şifresi hatalı.' }, 401);
+    return json({ ok: false, error: 'Oturum geçersiz veya yönetici yetkisi doğrulanamadı.' }, 401);
   }
 
-  const redis = getRedis();
   if (!redis) {
     return json({ ok: false, mode: 'local', error: 'Bulut veritabanı bağlı değil.' }, 503);
   }

@@ -10,15 +10,20 @@ import {
   Database,
   Edit3,
   ExternalLink,
+  Eye,
+  EyeOff,
   HardDrive,
   ImagePlus,
+  KeyRound,
   Lock,
   LogOut,
+  Mail,
   Package,
   Plus,
   RefreshCw,
   RotateCcw,
   Search,
+  ShieldCheck,
   ShoppingBag,
   Trash2,
   X,
@@ -32,9 +37,24 @@ import {
   StoreCategory,
   StoreProduct,
 } from '../data/siteData';
-import { useStore } from '../context/StoreContext';
+import { type AdminAccountInfo, useStore } from '../context/StoreContext';
 
-const SESSION_AUTH_KEY = 'tugonx_admin_session_pwd_v1';
+const SESSION_TOKEN_KEY = 'tugonx_admin_session_token_v2';
+const LEGACY_SESSION_KEY = 'tugonx_admin_session_pwd_v1';
+
+function getPasswordStrength(pwd: string): { label: string; pct: number; color: string } {
+  if (!pwd) return { label: '', pct: 0, color: '' };
+  let score = 0;
+  if (pwd.length >= 6) score += 1;
+  if (pwd.length >= 10) score += 1;
+  if (/[A-Z]/.test(pwd) && /[a-z]/.test(pwd)) score += 1;
+  if (/\d/.test(pwd)) score += 1;
+  if (/[^A-Za-z0-9]/.test(pwd)) score += 1;
+
+  if (score <= 2) return { label: 'ZAYIF', pct: 33, color: '#EF4444' };
+  if (score <= 3) return { label: 'ORTA', pct: 66, color: '#F59E0B' };
+  return { label: 'GÜÇLÜ', pct: 100, color: '#00E599' };
+}
 
 const CATEGORIES: StoreCategory[] = [
   'Hazır Sistemler',
@@ -236,7 +256,10 @@ export const AdminPage: React.FC = () => {
     loading,
     storageMode,
     refreshProducts,
-    verifyAdminPassword,
+    loginAdmin,
+    checkAdminSession,
+    updateAdminCredentials,
+    logoutAdmin,
     saveProduct,
     setStockStatus,
     deleteProduct,
@@ -247,20 +270,42 @@ export const AdminPage: React.FC = () => {
     resetBuilderDefaults,
   } = useStore();
 
-  const [adminPassword, setAdminPassword] = useState<string>(() => {
+  const [adminToken, setAdminToken] = useState<string>(() => {
     try {
-      return sessionStorage.getItem(SESSION_AUTH_KEY) || '';
+      sessionStorage.removeItem(LEGACY_SESSION_KEY);
+      return sessionStorage.getItem(SESSION_TOKEN_KEY) || '';
     } catch {
       return '';
     }
   });
-  const [authenticated, setAuthenticated] = useState<boolean>(() => Boolean(adminPassword));
-  const [loginInput, setLoginInput] = useState('');
+  const [checkingSession, setCheckingSession] = useState<boolean>(() => Boolean(adminToken));
+  const [authenticated, setAuthenticated] = useState<boolean>(false);
+  const [accountInfo, setAccountInfo] = useState<AdminAccountInfo>({
+    identifier: 'yonetim@tugonx.com',
+    updatedAt: null,
+    customized: false,
+  });
+
+  // Login screen fields
+  const [loginIdInput, setLoginIdInput] = useState('');
+  const [loginPasswordInput, setLoginPasswordInput] = useState('');
+  const [showLoginPwd, setShowLoginPwd] = useState(false);
   const [loginError, setLoginError] = useState('');
   const [loginBusy, setLoginBusy] = useState(false);
 
-  // Active top tab: Store Products vs PC Builder Parts
-  const [activeTab, setActiveTab] = useState<'store' | 'builder'>('store');
+  // Active top tab: Store Products vs PC Builder Parts vs Account & Security
+  const [activeTab, setActiveTab] = useState<'store' | 'builder' | 'security'>('store');
+
+  // Security / Credentials Self-Service Form state
+  const [secCurrentPwd, setSecCurrentPwd] = useState('');
+  const [secNewIdentifier, setSecNewIdentifier] = useState('');
+  const [secNewPwd, setSecNewPwd] = useState('');
+  const [secConfirmPwd, setSecConfirmPwd] = useState('');
+  const [showSecCurrentPwd, setShowSecCurrentPwd] = useState(false);
+  const [showSecNewPwd, setShowSecNewPwd] = useState(false);
+  const [savingSecurity, setSavingSecurity] = useState(false);
+  const [securityError, setSecurityError] = useState('');
+  const [securitySavedOnce, setSecuritySavedOnce] = useState(false);
 
   // Store tab state
   const [search, setSearch] = useState('');
@@ -300,7 +345,7 @@ export const AdminPage: React.FC = () => {
     noticeTimerRef.current = window.setTimeout(() => {
       setStatusNotice(null);
       noticeTimerRef.current = null;
-    }, 3400);
+    }, 3600);
   }, []);
 
   useEffect(() => {
@@ -311,28 +356,53 @@ export const AdminPage: React.FC = () => {
     };
   }, []);
 
-  const handleLogout = useCallback((reason?: string) => {
-    setAuthenticated(false);
-    setAdminPassword('');
-    setLoginInput('');
-    setEditorOpen(false);
-    setPartModalOpen(false);
-    if (reason) setLoginError(reason);
-    try {
-      sessionStorage.removeItem(SESSION_AUTH_KEY);
-    } catch {
-      // ignore
-    }
-  }, []);
-
-  // Re-verify cached sessionStorage password silently on mount so stale passwords don't fail mid-edit
-  useEffect(() => {
-    if (!authenticated || !adminPassword) return;
-    let active = true;
-    void verifyAdminPassword(adminPassword).then((res) => {
-      if (active && !res.ok && res.unauthorized) {
-        handleLogout('Yönetici oturumu sona erdi veya şifre değişti. Lütfen tekrar giriş yapın.');
+  const handleLogout = useCallback(
+    (reason?: string, revokeRemote = false) => {
+      const tokenToRevoke = adminToken;
+      setAuthenticated(false);
+      setAdminToken('');
+      setLoginPasswordInput('');
+      setSecCurrentPwd('');
+      setSecNewPwd('');
+      setSecConfirmPwd('');
+      setEditorOpen(false);
+      setPartModalOpen(false);
+      if (reason) setLoginError(reason);
+      try {
+        sessionStorage.removeItem(SESSION_TOKEN_KEY);
+      } catch {
+        // ignore
       }
+      if (revokeRemote && tokenToRevoke) {
+        void logoutAdmin(tokenToRevoke);
+      }
+    },
+    [adminToken, logoutAdmin]
+  );
+
+  // Verify existing session token on mount (never stores plaintext password in browser!)
+  useEffect(() => {
+    if (!adminToken) {
+      setCheckingSession(false);
+      return;
+    }
+    let active = true;
+    void checkAdminSession(adminToken).then((res) => {
+      if (!active) return;
+      if (res.authenticated && res.account) {
+        setAccountInfo(res.account);
+        setSecNewIdentifier(res.account.identifier);
+        setAuthenticated(true);
+      } else {
+        try {
+          sessionStorage.removeItem(SESSION_TOKEN_KEY);
+        } catch {
+          // ignore
+        }
+        setAdminToken('');
+        setAuthenticated(false);
+      }
+      setCheckingSession(false);
     });
     return () => {
       active = false;
@@ -368,20 +438,97 @@ export const AdminPage: React.FC = () => {
     e.preventDefault();
     setLoginBusy(true);
     setLoginError('');
-    const res = await verifyAdminPassword(loginInput);
+    const res = await loginAdmin(loginIdInput, loginPasswordInput);
     setLoginBusy(false);
-    if (!res.ok) {
-      setLoginError(res.error || 'Şifre doğrulanamadı.');
+    if (!res.ok || !res.token) {
+      setLoginError(res.error || 'Giriş bilgileri doğrulanamadı.');
       return;
     }
-    const clean = loginInput.trim();
-    setAdminPassword(clean);
+    setAdminToken(res.token);
+    if (res.account) {
+      setAccountInfo(res.account);
+      setSecNewIdentifier(res.account.identifier);
+    }
+    setLoginPasswordInput('');
     setAuthenticated(true);
     try {
-      sessionStorage.setItem(SESSION_AUTH_KEY, clean);
+      sessionStorage.setItem(SESSION_TOKEN_KEY, res.token);
     } catch {
       // ignore
     }
+  };
+
+  const handleUpdateCredentials = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSecurityError('');
+    setSecuritySavedOnce(false);
+
+    const cleanId = secNewIdentifier.trim();
+    const cleanCur = secCurrentPwd.trim();
+    const cleanNew = secNewPwd.trim();
+    const cleanConfirm = secConfirmPwd.trim();
+
+    if (!cleanCur) {
+      setSecurityError('Değişiklik yapabilmek için mevcut şifrenizi girin.');
+      return;
+    }
+    if (cleanId.length < 3 || /\s/.test(cleanId)) {
+      setSecurityError('Yeni Gmail veya ID boşluk içermemeli ve en az 3 karakter olmalıdır.');
+      return;
+    }
+    if (cleanNew) {
+      if (cleanNew.length < 6) {
+        setSecurityError('Yeni şifreniz en az 6 karakter olmalıdır.');
+        return;
+      }
+      if (cleanNew !== cleanConfirm) {
+        setSecurityError('Yeni şifre ile şifre tekrarı birbiriyle eşleşmiyor.');
+        return;
+      }
+    }
+
+    setSavingSecurity(true);
+    const res = await updateAdminCredentials(
+      {
+        currentPassword: cleanCur,
+        newIdentifier: cleanId,
+        ...(cleanNew ? { newPassword: cleanNew } : {}),
+      },
+      adminToken
+    );
+    setSavingSecurity(false);
+
+    if (!res.ok) {
+      if (res.unauthorized) {
+        handleLogout('Oturumunuz sona erdi. Lütfen tekrar giriş yapın.');
+        return;
+      }
+      setSecurityError(res.error || 'Giriş bilgileri güncellenemedi.');
+      return;
+    }
+
+    if (res.token) {
+      setAdminToken(res.token);
+      try {
+        sessionStorage.setItem(SESSION_TOKEN_KEY, res.token);
+      } catch {
+        // ignore
+      }
+    }
+    if (res.account) {
+      setAccountInfo(res.account);
+      setSecNewIdentifier(res.account.identifier);
+    }
+    setSecCurrentPwd('');
+    setSecNewPwd('');
+    setSecConfirmPwd('');
+    setSecuritySavedOnce(true);
+    flashNotice(
+      'ok',
+      cleanNew
+        ? 'Yeni Gmail/ID ve şifreniz güvenle kaydedildi! Diğer tüm oturumlar kapatıldı.'
+        : 'Yönetici Gmail / ID bilginiz güncellendi! Diğer tüm oturumlar kapatıldı.'
+    );
   };
 
   const handleManualRefresh = async () => {
@@ -428,11 +575,11 @@ export const AdminPage: React.FC = () => {
   // ---------------- STORE HANDLERS ----------------
   const handleQuickStock = async (id: string, nextStatus: StockStatus) => {
     setBusyId(id);
-    const res = await setStockStatus(id, nextStatus, adminPassword);
+    const res = await setStockStatus(id, nextStatus, adminToken);
     setBusyId(null);
     if (!res.ok) {
       flashNotice('err', res.error || 'Güncelleme başarısız.');
-      if (res.unauthorized) handleLogout('Yönetici şifresi geçersiz. Lütfen tekrar giriş yapın.');
+      if (res.unauthorized) handleLogout('Oturumunuz geçersiz. Lütfen tekrar giriş yapın.');
       return;
     }
     flashNotice(
@@ -445,12 +592,12 @@ export const AdminPage: React.FC = () => {
 
   const handleDeleteProduct = async (id: string) => {
     setBusyId(id);
-    const res = await deleteProduct(id, adminPassword);
+    const res = await deleteProduct(id, adminToken);
     setBusyId(null);
     setConfirmDeleteId(null);
     if (!res.ok) {
       flashNotice('err', res.error || 'Ürün silinemedi.');
-      if (res.unauthorized) handleLogout('Yönetici şifresi geçersiz. Lütfen tekrar giriş yapın.');
+      if (res.unauthorized) handleLogout('Oturumunuz geçersiz. Lütfen tekrar giriş yapın.');
       return;
     }
     flashNotice('ok', 'Ürün mağazadan kaldırıldı.');
@@ -538,12 +685,12 @@ export const AdminPage: React.FC = () => {
     };
 
     setSavingForm(true);
-    const res = await saveProduct(payload, adminPassword);
+    const res = await saveProduct(payload, adminToken);
     setSavingForm(false);
 
     if (!res.ok) {
       flashNotice('err', res.error || 'Ürün kaydedilemedi.');
-      if (res.unauthorized) handleLogout('Yönetici şifresi geçersiz. Lütfen tekrar giriş yapın.');
+      if (res.unauthorized) handleLogout('Oturumunuz geçersiz. Lütfen tekrar giriş yapın.');
       return;
     }
 
@@ -555,12 +702,12 @@ export const AdminPage: React.FC = () => {
     if (!window.confirm('Mağazayı varsayılan 13 ürüne döndürmek istediğinize emin misiniz?')) {
       return;
     }
-    const res = await resetToDefaults(adminPassword);
+    const res = await resetToDefaults(adminToken);
     if (res.ok) {
       flashNotice('ok', 'Varsayılan mağaza kataloğu geri yüklendi.');
     } else {
       flashNotice('err', res.error || 'Sıfırlama başarısız.');
-      if (res.unauthorized) handleLogout('Yönetici şifresi geçersiz. Lütfen tekrar giriş yapın.');
+      if (res.unauthorized) handleLogout('Oturumunuz geçersiz. Lütfen tekrar giriş yapın.');
     }
   };
 
@@ -577,11 +724,11 @@ export const AdminPage: React.FC = () => {
 
   const handleTogglePartStock = async (id: string, inStock: boolean) => {
     setBusyId(id);
-    const res = await toggleBuilderPartStock(builderCategory, id, inStock, adminPassword);
+    const res = await toggleBuilderPartStock(builderCategory, id, inStock, adminToken);
     setBusyId(null);
     if (!res.ok) {
       flashNotice('err', res.error || 'Parça stoğu güncellenemedi.');
-      if (res.unauthorized) handleLogout('Yönetici şifresi geçersiz. Lütfen tekrar giriş yapın.');
+      if (res.unauthorized) handleLogout('Oturumunuz geçersiz. Lütfen tekrar giriş yapın.');
       return;
     }
     flashNotice(
@@ -592,12 +739,12 @@ export const AdminPage: React.FC = () => {
 
   const handleDeletePart = async (id: string) => {
     setBusyId(id);
-    const res = await deleteBuilderPart(builderCategory, id, adminPassword);
+    const res = await deleteBuilderPart(builderCategory, id, adminToken);
     setBusyId(null);
     setConfirmDeletePartId(null);
     if (!res.ok) {
       flashNotice('err', res.error || 'Parça silinemedi.');
-      if (res.unauthorized) handleLogout('Yönetici şifresi geçersiz. Lütfen tekrar giriş yapın.');
+      if (res.unauthorized) handleLogout('Oturumunuz geçersiz. Lütfen tekrar giriş yapın.');
       return;
     }
     flashNotice('ok', 'Parça PC Topla listesinden silindi.');
@@ -634,12 +781,12 @@ export const AdminPage: React.FC = () => {
     };
 
     setSavingPart(true);
-    const res = await saveBuilderPart(partForm.category, payload, adminPassword);
+    const res = await saveBuilderPart(partForm.category, payload, adminToken);
     setSavingPart(false);
 
     if (!res.ok) {
       flashNotice('err', res.error || 'Parça kaydedilemedi.');
-      if (res.unauthorized) handleLogout('Yönetici şifresi geçersiz. Lütfen tekrar giriş yapın.');
+      if (res.unauthorized) handleLogout('Oturumunuz geçersiz. Lütfen tekrar giriş yapın.');
       return;
     }
 
@@ -659,24 +806,38 @@ export const AdminPage: React.FC = () => {
     ) {
       return;
     }
-    const res = await resetBuilderDefaults(adminPassword);
+    const res = await resetBuilderDefaults(adminToken);
     if (res.ok) {
       flashNotice('ok', 'PC Topla parçaları varsayılana döndürüldü.');
     } else {
       flashNotice('err', res.error || 'Sıfırlama başarısız.');
-      if (res.unauthorized) handleLogout('Yönetici şifresi geçersiz. Lütfen tekrar giriş yapın.');
+      if (res.unauthorized) handleLogout('Oturumunuz geçersiz. Lütfen tekrar giriş yapın.');
     }
   };
 
   // =========================================================================
-  // LOCK SCREEN (PASSWORD GATE)
+  // SESSION CHECK LOADER
+  // =========================================================================
+  if (checkingSession) {
+    return (
+      <div className="flex min-h-screen items-center justify-center px-4 pt-32 pb-20">
+        <div className="monolith-surface flex items-center gap-3.5 px-6 py-5 font-[var(--font-mono)] text-xs text-[#F4F2EC]/75">
+          <RefreshCw className="h-4 w-4 animate-spin text-[var(--accent)]" />
+          <span>YÖNETİCİ OTURUMU DOĞRULANIYOR...</span>
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // LOCK SCREEN (GMAIL / ID + PASSWORD GATE)
   // =========================================================================
   if (!authenticated) {
     return (
       <div className="flex min-h-screen items-center justify-center px-4 pt-32 pb-20">
         <div className="monolith-surface w-full max-w-md p-7 sm:p-9">
           <div className="flex items-center gap-3 border-b border-white/10 pb-5">
-            <div className="flex h-11 w-11 items-center justify-center border border-[var(--accent)]/60 bg-[rgba(var(--accent-rgb),0.14)] text-[var(--accent)]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-[var(--accent)]/60 bg-[rgba(var(--accent-rgb),0.14)] text-[var(--accent)]">
               <Lock className="h-5 w-5" />
             </div>
             <div>
@@ -690,25 +851,55 @@ export const AdminPage: React.FC = () => {
           </div>
 
           <p className="mt-4 text-xs leading-relaxed text-[#F4F2EC]/60">
-            Mağaza ürünlerini ve PC Topla parçalarını eklemek, fiyat güncellemek veya tek tuşla{' '}
-            <strong className="text-white">Stokta Var / Tükendi</strong> yapmak için yönetici
-            şifrenizi girin.
+            Mağaza ürünlerini, PC Topla parçalarını ve hesap güvenliğini yönetmek için{' '}
+            <strong className="text-white">Yönetici Gmail / ID</strong> ve{' '}
+            <strong className="text-white">Şifreniz</strong> ile giriş yapın.
           </p>
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
             <div>
               <label className="mb-1.5 block font-[var(--font-mono)] text-[10px] tracking-[0.2em] text-[#F4F2EC]/55">
+                YÖNETİCİ GMAIL VEYA ID
+              </label>
+              <div className="relative">
+                <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#F4F2EC]/40" />
+                <input
+                  type="text"
+                  required
+                  autoFocus
+                  autoComplete="username"
+                  value={loginIdInput}
+                  onChange={(e) => setLoginIdInput(e.target.value)}
+                  placeholder="ornek@gmail.com veya yönetici ID"
+                  className="w-full border border-white/15 bg-black/70 py-3.5 pr-4 pl-10 font-[var(--font-mono)] text-sm text-white placeholder:text-[#F4F2EC]/30 focus:border-[var(--accent)] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-1.5 block font-[var(--font-mono)] text-[10px] tracking-[0.2em] text-[#F4F2EC]/55">
                 YÖNETİCİ ŞİFRESİ
               </label>
-              <input
-                type="password"
-                required
-                autoFocus
-                value={loginInput}
-                onChange={(e) => setLoginInput(e.target.value)}
-                placeholder="••••••••"
-                className="w-full border border-white/15 bg-black/70 px-4 py-3.5 font-[var(--font-mono)] text-sm text-white placeholder:text-[#F4F2EC]/30 focus:border-[var(--accent)] focus:outline-none"
-              />
+              <div className="relative">
+                <KeyRound className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#F4F2EC]/40" />
+                <input
+                  type={showLoginPwd ? 'text' : 'password'}
+                  required
+                  autoComplete="current-password"
+                  value={loginPasswordInput}
+                  onChange={(e) => setLoginPasswordInput(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full border border-white/15 bg-black/70 py-3.5 pr-11 pl-10 font-[var(--font-mono)] text-sm text-white placeholder:text-[#F4F2EC]/30 focus:border-[var(--accent)] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowLoginPwd((v) => !v)}
+                  aria-label={showLoginPwd ? 'Şifreyi gizle' : 'Şifreyi göster'}
+                  className="absolute top-1/2 right-3 -translate-y-1/2 p-1 text-[#F4F2EC]/45 transition hover:text-white"
+                >
+                  {showLoginPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
 
             {loginError && (
@@ -727,12 +918,10 @@ export const AdminPage: React.FC = () => {
             </button>
           </form>
 
-          <div className="mt-6 border-t border-white/10 pt-4 text-center">
-            <Link
-              to="/magaza"
-              className="font-[var(--font-mono)] text-[11px] text-[#F4F2EC]/50 transition hover:text-white"
-            >
-              ← Mağazaya Geri Dön
+          <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4 font-[var(--font-mono)] text-[10px] text-[#F4F2EC]/45">
+            <span>PBKDF2 ŞİFRELİ KORUMA</span>
+            <Link to="/magaza" className="transition hover:text-white">
+              ← Mağazaya Dön
             </Link>
           </div>
         </div>
@@ -740,8 +929,10 @@ export const AdminPage: React.FC = () => {
     );
   }
 
+  const pwdStrength = getPasswordStrength(secNewPwd);
+
   // =========================================================================
-  // AUTHENTICATED STORE + PC BUILDER MANAGEMENT CONSOLE
+  // AUTHENTICATED STORE + PC BUILDER + SECURITY CONSOLE
   // =========================================================================
   return (
     <div className="min-h-screen pt-24 pb-20 sm:pt-28 lg:pt-36">
@@ -764,6 +955,10 @@ export const AdminPage: React.FC = () => {
                   <span>YEREL ÖNİZLEME MODU</span>
                 </span>
               )}
+              <span className="inline-flex items-center gap-1.5 border border-white/12 bg-white/[0.03] px-2.5 py-0.5 font-[var(--font-mono)] text-[10px] text-[#F4F2EC]/70">
+                <Mail className="h-3 w-3 text-[var(--accent-soft)]" />
+                <span>{accountInfo.identifier}</span>
+              </span>
             </div>
             <h1 className="mt-2 font-[var(--font-display)] text-[26px] leading-[1.08] font-extrabold text-[#F4F2EC] sm:text-4xl lg:text-5xl">
               Mağaza &amp; PC Topla <span className="text-molten">Yönetimi.</span>
@@ -771,7 +966,7 @@ export const AdminPage: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {activeTab === 'store' ? (
+            {activeTab === 'store' && (
               <button
                 type="button"
                 onClick={openNewProductEditor}
@@ -780,7 +975,9 @@ export const AdminPage: React.FC = () => {
                 <Plus className="h-4.5 w-4.5" />
                 <span>MAĞAZAYA YENİ ÜRÜN EKLE</span>
               </button>
-            ) : (
+            )}
+
+            {activeTab === 'builder' && (
               <button
                 type="button"
                 onClick={openNewPartEditor}
@@ -792,10 +989,10 @@ export const AdminPage: React.FC = () => {
             )}
 
             <Link
-              to={activeTab === 'store' ? '/magaza' : '/toplama-pc'}
+              to={activeTab === 'builder' ? '/toplama-pc' : '/magaza'}
               className="inline-flex items-center gap-1.5 border border-white/15 bg-black/60 px-4 py-3 font-[var(--font-mono)] text-xs text-[#F4F2EC] transition hover:border-[var(--accent)]"
             >
-              <span>{activeTab === 'store' ? 'MAĞAZAYI GÖR' : 'PC TOPLA’YI GÖR'}</span>
+              <span>{activeTab === 'builder' ? 'PC TOPLA’YI GÖR' : 'MAĞAZAYI GÖR'}</span>
               <ExternalLink className="h-3.5 w-3.5" />
             </Link>
 
@@ -812,7 +1009,7 @@ export const AdminPage: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => handleLogout()}
+              onClick={() => handleLogout(undefined, true)}
               className="inline-flex items-center gap-1.5 border border-white/15 bg-white/[0.03] px-3.5 py-3 font-[var(--font-mono)] text-xs text-[#F4F2EC]/70 transition hover:border-red-500/60 hover:text-red-300"
             >
               <LogOut className="h-3.5 w-3.5" />
@@ -821,12 +1018,12 @@ export const AdminPage: React.FC = () => {
           </div>
         </div>
 
-        {/* 2-TAB MAIN SECTION SWITCHER */}
-        <div className="mt-6 grid grid-cols-1 gap-px border border-white/15 bg-white/15 sm:grid-cols-2">
+        {/* 3-TAB MAIN SECTION SWITCHER */}
+        <div className="mt-6 grid grid-cols-1 gap-px border border-white/15 bg-white/15 lg:grid-cols-3">
           <button
             type="button"
             onClick={() => setActiveTab('store')}
-            className={`flex items-center justify-between p-5 text-left transition ${
+            className={`flex items-center justify-between p-4 text-left transition sm:p-5 ${
               activeTab === 'store'
                 ? 'bg-[rgba(var(--accent-rgb),0.16)]'
                 : 'bg-[#08080B] hover:bg-[#101116]'
@@ -851,7 +1048,7 @@ export const AdminPage: React.FC = () => {
                 </div>
               </div>
             </div>
-            <span className="hidden font-[var(--font-mono)] text-xs text-[#F4F2EC]/55 md:inline">
+            <span className="hidden font-[var(--font-mono)] text-xs text-[#F4F2EC]/55 xl:inline">
               {storeStats.inStock} stokta • {storeStats.soldOut} tükendi
             </span>
           </button>
@@ -859,7 +1056,7 @@ export const AdminPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('builder')}
-            className={`flex items-center justify-between p-5 text-left transition ${
+            className={`flex items-center justify-between p-4 text-left transition sm:p-5 ${
               activeTab === 'builder'
                 ? 'bg-[rgba(var(--accent-rgb),0.16)]'
                 : 'bg-[#08080B] hover:bg-[#101116]'
@@ -884,8 +1081,51 @@ export const AdminPage: React.FC = () => {
                 </div>
               </div>
             </div>
-            <span className="hidden font-[var(--font-mono)] text-xs text-[#F4F2EC]/55 md:inline">
+            <span className="hidden font-[var(--font-mono)] text-xs text-[#F4F2EC]/55 xl:inline">
               {builderStats.inStock} stokta • {builderStats.soldOut} tükendi
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('security');
+              setSecurityError('');
+              setSecuritySavedOnce(false);
+            }}
+            className={`flex items-center justify-between p-4 text-left transition sm:p-5 ${
+              activeTab === 'security'
+                ? 'bg-[rgba(var(--accent-rgb),0.16)]'
+                : 'bg-[#08080B] hover:bg-[#101116]'
+            }`}
+          >
+            <div className="flex items-center gap-3.5">
+              <div
+                className={`relative flex h-10 w-10 shrink-0 items-center justify-center border ${
+                  activeTab === 'security'
+                    ? 'border-[var(--accent)] bg-[var(--accent)] text-[#050506]'
+                    : 'border-white/15 text-[#F4F2EC]/60'
+                }`}
+              >
+                <ShieldCheck className="h-5 w-5" />
+                {!accountInfo.customized && (
+                  <span
+                    title="İlk kurulum şifresini kişiselleştirin"
+                    className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#F59E0B]"
+                  />
+                )}
+              </div>
+              <div className="min-w-0">
+                <div className="font-[var(--font-mono)] text-[9px] tracking-[0.18em] text-[var(--accent-soft)] sm:text-[10px]">
+                  03 // YETKİLİ HESAP
+                </div>
+                <div className="font-[var(--font-display)] text-base font-bold text-white sm:text-lg">
+                  Gmail / ID &amp; Şifre
+                </div>
+              </div>
+            </div>
+            <span className="hidden font-[var(--font-mono)] text-[10px] text-[#F4F2EC]/55 xl:inline">
+              {accountInfo.customized ? 'KİŞİSEL' : 'İLK KURULUM'}
             </span>
           </button>
         </div>
@@ -1291,6 +1531,268 @@ export const AdminPage: React.FC = () => {
               )}
             </div>
           </>
+        )}
+
+        {/* ================================================================= */}
+        {/* TAB 3: GİRİŞ BİLGİLERİ & GÜVENLİK (SELF-SERVICE OWNER ONLY)       */}
+        {/* ================================================================= */}
+        {activeTab === 'security' && (
+          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+            {/* Left: Current Account Status & Zero-Knowledge Privacy Card */}
+            <div className="space-y-5 lg:col-span-5">
+              <div className="monolith-plate p-6">
+                <div className="flex items-center gap-3 border-b border-white/10 pb-4">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-[var(--accent)]/60 bg-[rgba(var(--accent-rgb),0.14)] text-[var(--accent)]">
+                    <ShieldCheck className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <span className="font-[var(--font-mono)] text-[10px] tracking-[0.2em] text-[var(--accent-soft)]">
+                      AKTİF YETKİLİ HESAP
+                    </span>
+                    <h2 className="font-[var(--font-display)] text-lg font-bold text-white">
+                      Giriş Kimliği &amp; Güvenlik
+                    </h2>
+                  </div>
+                </div>
+
+                <div className="mt-5 space-y-3.5 text-xs">
+                  <div className="border border-white/10 bg-black/55 p-3.5">
+                    <div className="font-[var(--font-mono)] text-[9px] tracking-[0.2em] text-[#F4F2EC]/45">
+                      AKTİF GİRİŞ KİMLİĞİ (GMAIL / ID)
+                    </div>
+                    <div className="mt-1 break-all font-[var(--font-mono)] text-sm font-semibold text-white">
+                      {accountInfo.identifier}
+                    </div>
+                  </div>
+
+                  <div className="border border-white/10 bg-black/55 p-3.5">
+                    <div className="font-[var(--font-mono)] text-[9px] tracking-[0.2em] text-[#F4F2EC]/45">
+                      GÜVENLİK DURUMU
+                    </div>
+                    {accountInfo.customized ? (
+                      <div className="mt-1.5 flex items-center gap-2 font-[var(--font-mono)] text-xs font-semibold text-[#00E599]">
+                        <CheckCircle2 className="h-4 w-4 shrink-0" />
+                        <span>KİŞİSELLEŞTİRİLDİ • PBKDF2-SHA256 ŞİFRELİ</span>
+                      </div>
+                    ) : (
+                      <div className="mt-1.5 flex items-center gap-2 font-[var(--font-mono)] text-xs font-semibold text-amber-300">
+                        <AlertCircle className="h-4 w-4 shrink-0" />
+                        <span>İLK KURULUM BİLGİSİ — KENDİ BİLGİNİZİ BELİRLEYİN</span>
+                      </div>
+                    )}
+                    {accountInfo.updatedAt && (
+                      <div className="mt-1.5 font-[var(--font-mono)] text-[10px] text-[#F4F2EC]/45">
+                        Son güncelleme:{' '}
+                        {new Date(accountInfo.updatedAt).toLocaleString('tr-TR', {
+                          dateStyle: 'medium',
+                          timeStyle: 'short',
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="border border-[#00E599]/30 bg-[#00E599]/[0.06] p-5 text-xs leading-relaxed text-[#F4F2EC]/80">
+                <div className="flex items-start gap-3">
+                  <Lock className="mt-0.5 h-4.5 w-4.5 shrink-0 text-[#00E599]" />
+                  <div>
+                    <strong className="font-semibold text-[#00E599]">
+                      Sadece Siz Bilir ve Değiştirirsiniz:
+                    </strong>
+                    <p className="mt-1.5 text-[#F4F2EC]/70">
+                      Belirlediğiniz şifre veritabanında düz metin olarak <strong>asla</strong>{' '}
+                      tutulmaz; 210.000 tur tek yönlü <strong>PBKDF2-SHA256</strong> kriptografik
+                      özetle şifrelenir. Siteyi yapan geliştirici dahil hiç kimse yeni şifrenizi
+                      göremez. Bilgilerinizi güncellediğiniz saniye diğer tüm cihazlardaki eski
+                      oturumlar otomatik kapatılır.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right: Self-Service Update Form */}
+            <form
+              onSubmit={handleUpdateCredentials}
+              className="monolith-surface p-6 sm:p-8 lg:col-span-7"
+            >
+              <div className="border-b border-white/10 pb-5">
+                <span className="font-[var(--font-mono)] text-[10px] tracking-[0.22em] text-[var(--accent-soft)]">
+                  YÖNETİCİ KİMLİK &amp; ŞİFRE DEĞİŞTİRME
+                </span>
+                <h2 className="mt-1 font-[var(--font-display)] text-xl font-bold text-white sm:text-2xl">
+                  Gmail / ID ve Şifreni Güncelle
+                </h2>
+                <p className="mt-1.5 text-xs text-[#F4F2EC]/55">
+                  İsterseniz sadece Gmail/ID bilginizi, isterseniz hem Gmail/ID hem de şifrenizi
+                  tek seferde değiştirebilirsiniz.
+                </p>
+              </div>
+
+              {securitySavedOnce && (
+                <div className="mt-5 flex items-center gap-2.5 border border-[#00E599]/50 bg-[#00E599]/10 px-4 py-3 text-xs text-[#00E599]">
+                  <CheckCircle2 className="h-4.5 w-4.5 shrink-0" />
+                  <span>
+                    Giriş bilgileriniz başarıyla güncellendi! Bir sonraki girişinizde yeni{' '}
+                    <strong className="text-white">{accountInfo.identifier}</strong> kimliğinizi ve
+                    şifrenizi kullanabilirsiniz.
+                  </span>
+                </div>
+              )}
+
+              {securityError && (
+                <div className="mt-5 flex items-center gap-2.5 border border-red-500/50 bg-red-500/10 px-4 py-3 text-xs text-red-300">
+                  <AlertCircle className="h-4.5 w-4.5 shrink-0" />
+                  <span>{securityError}</span>
+                </div>
+              )}
+
+              <div className="mt-6 space-y-5">
+                {/* Step 1: Current Password Confirmation */}
+                <div>
+                  <label className="mb-1.5 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/60">
+                    1. MEVCUT ŞİFRENİZ (GÜVENLİK ONAYI) *
+                  </label>
+                  <div className="relative">
+                    <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#F4F2EC]/40" />
+                    <input
+                      type={showSecCurrentPwd ? 'text' : 'password'}
+                      required
+                      autoComplete="current-password"
+                      value={secCurrentPwd}
+                      onChange={(e) => setSecCurrentPwd(e.target.value)}
+                      placeholder="Şu an giriş yaptığınız şifreyi yazın"
+                      className="w-full border border-white/15 bg-black/70 py-3 pr-11 pl-10 font-[var(--font-mono)] text-sm text-white placeholder:text-[#F4F2EC]/30 focus:border-[var(--accent)] focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowSecCurrentPwd((v) => !v)}
+                      aria-label={showSecCurrentPwd ? 'Şifreyi gizle' : 'Şifreyi göster'}
+                      className="absolute top-1/2 right-3 -translate-y-1/2 p-1 text-[#F4F2EC]/45 transition hover:text-white"
+                    >
+                      {showSecCurrentPwd ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Step 2: New Gmail or Custom ID */}
+                <div>
+                  <label className="mb-1.5 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/60">
+                    2. YENİ YÖNETİCİ GMAIL VEYA ID *
+                  </label>
+                  <div className="relative">
+                    <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#F4F2EC]/40" />
+                    <input
+                      type="text"
+                      required
+                      autoComplete="username"
+                      value={secNewIdentifier}
+                      onChange={(e) => setSecNewIdentifier(e.target.value)}
+                      placeholder="Örn: tugonxkayseri@gmail.com veya tugonx_patron"
+                      className="w-full border border-white/15 bg-black/70 py-3 pr-4 pl-10 font-[var(--font-mono)] text-sm text-white placeholder:text-[#F4F2EC]/30 focus:border-[var(--accent)] focus:outline-none"
+                    />
+                  </div>
+                  <p className="mt-1.5 text-[11px] text-[#F4F2EC]/45">
+                    Gmail adresinizi veya sadece sizin bileceğiniz bir kullanıcı ID yazabilirsiniz
+                    (boşluksuz, en az 3 karakter).
+                  </p>
+                </div>
+
+                {/* Step 3: New Password + Confirm */}
+                <div className="grid grid-cols-1 gap-4 border-t border-white/10 pt-5 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1.5 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/60">
+                      3. YENİ ŞİFRE (DEĞİŞTİRMEK İÇİN)
+                    </label>
+                    <div className="relative">
+                      <KeyRound className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#F4F2EC]/40" />
+                      <input
+                        type={showSecNewPwd ? 'text' : 'password'}
+                        autoComplete="new-password"
+                        value={secNewPwd}
+                        onChange={(e) => setSecNewPwd(e.target.value)}
+                        placeholder="En az 6 karakter (opsiyonel)"
+                        className="w-full border border-white/15 bg-black/70 py-3 pr-11 pl-10 font-[var(--font-mono)] text-sm text-white placeholder:text-[#F4F2EC]/30 focus:border-[var(--accent)] focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowSecNewPwd((v) => !v)}
+                        aria-label={showSecNewPwd ? 'Şifreyi gizle' : 'Şifreyi göster'}
+                        className="absolute top-1/2 right-3 -translate-y-1/2 p-1 text-[#F4F2EC]/45 transition hover:text-white"
+                      >
+                        {showSecNewPwd ? (
+                          <EyeOff className="h-4 w-4" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
+                      </button>
+                    </div>
+
+                    {secNewPwd && (
+                      <div className="mt-2">
+                        <div className="mb-1 flex items-center justify-between font-[var(--font-mono)] text-[9px]">
+                          <span className="text-[#F4F2EC]/45">ŞİFRE GÜCÜ</span>
+                          <span style={{ color: pwdStrength.color }} className="font-semibold">
+                            {pwdStrength.label}
+                          </span>
+                        </div>
+                        <div className="h-1 w-full overflow-hidden bg-white/10">
+                          <div
+                            style={{
+                              width: `${pwdStrength.pct}%`,
+                              backgroundColor: pwdStrength.color,
+                            }}
+                            className="h-full transition-all duration-300"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/60">
+                      4. YENİ ŞİFRE (TEKRAR)
+                    </label>
+                    <input
+                      type={showSecNewPwd ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      required={Boolean(secNewPwd.trim())}
+                      value={secConfirmPwd}
+                      onChange={(e) => setSecConfirmPwd(e.target.value)}
+                      placeholder="Yeni şifreyi tekrar girin"
+                      className="w-full border border-white/15 bg-black/70 px-4 py-3 font-[var(--font-mono)] text-sm text-white placeholder:text-[#F4F2EC]/30 focus:border-[var(--accent)] focus:outline-none"
+                    />
+                    {secConfirmPwd && secNewPwd !== secConfirmPwd && (
+                      <p className="mt-1.5 font-[var(--font-mono)] text-[10px] text-red-400">
+                        Şifreler eşleşmiyor
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex flex-col justify-between gap-3 border-t border-white/10 pt-5 sm:flex-row sm:items-center">
+                  <span className="font-[var(--font-mono)] text-[10px] text-[#F4F2EC]/45">
+                    Şifre alanı boş bırakılırsa mevcut şifreniz korunur.
+                  </span>
+                  <button
+                    type="submit"
+                    disabled={savingSecurity}
+                    className="clip-notch-tr inline-flex items-center justify-center gap-2 bg-[var(--accent)] px-6 py-3.5 font-[var(--font-poster)] text-base font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC] disabled:opacity-60"
+                  >
+                    <ShieldCheck className="h-4.5 w-4.5" />
+                    <span>
+                      {savingSecurity ? 'ŞİFRELENİP KAYDEDİLİYOR...' : 'GİRİŞ BİLGİLERİNİ GÜNCELLE'}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
         )}
       </div>
 
