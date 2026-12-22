@@ -231,7 +231,7 @@ export const HomePage: React.FC = () => {
                 </div>
               </div>
 
-              <h1 className="mt-5 font-display text-[30px] leading-[1.02] font-extrabold tracking-[-0.025em] sm:text-5xl lg:text-[54px] xl:text-[60px]">
+              <h1 className="mt-5 font-display text-[clamp(1.8rem,8vw,3.75rem)] leading-[1.03] font-bold tracking-[-0.025em]">
                 <span className="text-titanium block">DONANIMDA</span>
                 <span className="text-molten block">MÜHENDİSLİK</span>
                 <span className="text-titanium block">ANITI.</span>
@@ -249,9 +249,9 @@ export const HomePage: React.FC = () => {
                 <Link
                   to="/magaza"
                   data-cursor="KEŞFET"
-                  className="clip-blade accent-glow group inline-flex items-center gap-2.5 bg-[var(--accent)] px-5 py-3.5 font-poster text-sm font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC] sm:px-7 sm:py-4 sm:text-base"
+                  className="clip-blade accent-glow group inline-flex items-center gap-2 bg-[var(--accent)] px-4 py-3 font-poster text-xs font-bold tracking-[0.08em] text-[#050506] transition hover:bg-[#F4F2EC] sm:gap-2.5 sm:px-6 sm:py-3.5 sm:text-sm sm:tracking-[0.12em]"
                 >
-                  <ShoppingBag className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
+                  <ShoppingBag className="h-4 w-4" />
                   <span>MAĞAZAYA GİR</span>
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Link>
@@ -259,9 +259,9 @@ export const HomePage: React.FC = () => {
                 <Link
                   to="/toplama-pc"
                   data-cursor="TOPLA"
-                  className="clip-notch-tr inline-flex items-center gap-2 border border-white/20 bg-black/55 px-4 py-3.5 font-poster text-sm font-bold tracking-[0.15em] text-[#F4F2EC] transition hover:border-[var(--accent)] hover:bg-[rgba(var(--accent-rgb),0.14)] sm:px-6 sm:py-4 sm:text-base"
+                  className="clip-notch-tr inline-flex items-center gap-2 border border-white/20 bg-black/55 px-4 py-3 font-poster text-xs font-bold tracking-[0.08em] text-[#F4F2EC] transition hover:border-[var(--accent)] hover:bg-[rgba(var(--accent-rgb),0.14)] sm:px-5 sm:py-3.5 sm:text-sm sm:tracking-[0.12em]"
                 >
-                  <Cpu className="h-4 w-4 text-[var(--accent)] sm:h-4.5 sm:w-4.5" />
+                  <Cpu className="h-4 w-4 text-[var(--accent)]" />
                   <span>PC SİHİRBAZI</span>
                 </Link>
 
@@ -271,9 +271,9 @@ export const HomePage: React.FC = () => {
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 border border-[#25D366]/40 bg-[#25D366]/10 px-4 py-3.5 font-poster text-sm font-bold tracking-[0.14em] text-[#4ADE80] transition hover:bg-[#25D366] hover:text-[#04180C] sm:px-5 sm:py-4 sm:text-base"
+                  className="inline-flex items-center gap-2 border border-[#25D366]/40 bg-[#25D366]/10 px-4 py-3 font-poster text-xs font-bold tracking-[0.08em] text-[#4ADE80] transition hover:bg-[#25D366] hover:text-[#04180C] sm:px-5 sm:py-3.5 sm:text-sm sm:tracking-[0.12em]"
                 >
-                  <MessageCircle className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
+                  <MessageCircle className="h-4 w-4" />
                   <span>WHATSAPP</span>
                 </a>
               </div>
@@ -447,7 +447,7 @@ export const HomePage: React.FC = () => {
                 transition={{ duration: 0.45, delay: i * 0.06 }}
                 className="px-4 py-6 sm:px-7 sm:py-8"
               >
-                <div className="font-poster text-4xl leading-none font-extrabold tracking-tight text-[#0A0A0D] sm:text-5xl">
+                <div className="font-poster text-2xl leading-none font-bold tracking-tight text-[#0A0A0D] sm:text-4xl lg:text-5xl">
                   {m.value}
                 </div>
                 <div className="mt-2 font-mono text-[9px] font-semibold tracking-[0.14em] text-[#0A0A0D]/60 sm:text-[10px]">

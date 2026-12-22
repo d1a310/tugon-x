@@ -193,7 +193,7 @@ export const TestCarePage: React.FC = () => {
                     className={`h-4 w-4 ${good ? 'text-[var(--diag)]' : 'text-[var(--accent)]'}`}
                   />
                   <div
-                    className={`mt-2 font-poster text-3xl font-bold ${
+                    className={`mt-2 font-poster text-xl font-bold sm:text-2xl lg:text-3xl ${
                       good ? 'text-[var(--diag)]' : 'text-[#FF3B00]'
                     }`}
                   >

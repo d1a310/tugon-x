@@ -143,8 +143,8 @@ export const Navbar: React.FC = () => {
         </div>
 
         {/* Main Architectural Masthead */}
-        <div className="mx-auto flex h-[66px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:h-[70px] sm:px-6">
-          <Link to="/" aria-label="TUGON-X BİLGİSAYAR Ana Sayfa">
+        <div className="mx-auto flex h-[66px] max-w-[1440px] items-center justify-between gap-2 px-3 sm:h-[70px] sm:gap-3 sm:px-6">
+          <Link to="/" className="min-w-0 shrink" aria-label="TUGON-X BİLGİSAYAR Ana Sayfa">
             <TugonLogo />
           </Link>
 

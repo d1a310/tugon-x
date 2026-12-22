@@ -29,17 +29,17 @@ export const TugonLogo: React.FC<TugonLogoProps> = ({
       </div>
 
       {!compact && (
-        <div className="flex flex-col leading-none">
+        <div className="flex min-w-0 flex-col leading-none">
           <div
-            className={`flex items-baseline gap-0.5 font-display text-base font-extrabold tracking-[0.12em] sm:text-lg sm:tracking-[0.14em] ${
+            className={`flex items-baseline gap-0.5 whitespace-nowrap font-display text-[15px] font-bold tracking-[0.06em] sm:text-lg sm:tracking-[0.1em] ${
               inverted ? 'text-[#0A0A0D]' : 'text-[#F4F2EC]'
             }`}
           >
             <span>TUGON</span>
-            <span className="text-[var(--accent)]">—X</span>
+            <span className="text-[var(--accent)]">-X</span>
           </div>
           <span
-            className={`mt-1 font-mono text-[8px] font-medium tracking-[0.2em] sm:text-[9px] sm:tracking-[0.26em] ${
+            className={`mt-1 whitespace-nowrap font-mono text-[8px] font-medium tracking-[0.08em] sm:text-[9px] sm:tracking-[0.16em] ${
               inverted ? 'text-[#0A0A0D]/60' : 'text-[#F4F2EC]/50'
             }`}
           >

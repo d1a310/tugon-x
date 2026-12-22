@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Syne", system-ui, sans-serif;
-  --font-poster: "Barlow Condensed", system-ui, sans-serif;
-  --font-tech: "Barlow Condensed", system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-display: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-poster: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-tech: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   --color-void: #050507;
   --color-obsidian: #0A0B0E;
@@ -95,6 +95,46 @@
     background-color: var(--surface-0);
     overflow-x: clip;
     transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  .font-poster,
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Mobile-first typographic ergonomics: prevent wide uppercase tracking & monospace
+     labels from stretching or overflowing small 320px-639px phone viewports */
+  @media (max-width: 639px) {
+    .font-mono {
+      letter-spacing: 0.04em !important;
+    }
+
+    .font-poster {
+      letter-spacing: 0.04em !important;
+    }
+
+    .font-display {
+      letter-spacing: -0.02em;
+    }
+  }
+
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .font-mono {
+      letter-spacing: 0.09em !important;
+    }
+
+    .font-poster {
+      letter-spacing: 0.07em !important;
+    }
   }
 
   select option {

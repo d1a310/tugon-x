@@ -222,7 +222,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               </span>
             )}
             <span
-              className={`font-poster text-2xl leading-none font-bold tracking-wide sm:text-3xl ${
+              className={`font-poster text-xl leading-none font-bold tracking-tight sm:text-2xl ${
                 isSoldOut ? 'text-[#F4F2EC]/40 line-through' : 'text-[#F4F2EC]'
               }`}
             >
@@ -249,7 +249,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               type="button"
               onClick={handleAdd}
               data-cursor="EKLE"
-              className={`clip-notch-tr inline-flex items-center gap-2 px-4 py-2.5 font-poster text-sm font-bold tracking-[0.14em] transition active:scale-95 ${
+              className={`clip-notch-tr inline-flex items-center gap-1.5 px-3.5 py-2.5 font-poster text-xs font-bold tracking-[0.08em] transition active:scale-95 sm:gap-2 sm:px-4 sm:text-sm sm:tracking-[0.12em] ${
                 justAdded
                   ? 'bg-[#00E599] text-[#050506]'
                   : 'bg-[var(--accent)] text-[#050506] hover:bg-[#F4F2EC]'
