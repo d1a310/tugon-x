@@ -47,7 +47,7 @@ export const StorePage: React.FC = () => {
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc'>('featured');
   const [selectedProduct, setSelectedProduct] = useState<StoreProduct | null>(null);
   const { totalCount, openDrawer } = useCart();
-  const { products } = useStore();
+  const { products, loading } = useStore();
 
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -215,7 +215,23 @@ export const StorePage: React.FC = () => {
           </span>
         </div>
 
-        {filteredProducts.length === 0 ? (
+        {loading && products.length === 0 ? (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {[0, 1, 2].map((n) => (
+              <div
+                key={n}
+                className="monolith-plate h-[420px] animate-pulse p-5"
+                aria-hidden="true"
+              >
+                <div className="h-52 w-full bg-white/[0.04]" />
+                <div className="mt-5 h-4 w-1/3 bg-white/[0.06]" />
+                <div className="mt-3 h-6 w-3/4 bg-white/[0.08]" />
+                <div className="mt-3 h-4 w-full bg-white/[0.04]" />
+                <div className="mt-8 h-10 w-full bg-white/[0.05]" />
+              </div>
+            ))}
+          </div>
+        ) : filteredProducts.length === 0 ? (
           <div className="monolith-plate p-12 text-center">
             <p className="font-display text-2xl font-bold text-[#F4F2EC]">
               Aradığınız filtrede donanım bulunamadı

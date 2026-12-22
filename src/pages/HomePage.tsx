@@ -135,7 +135,7 @@ export const HomePage: React.FC = () => {
   const [activeChamber, setActiveChamber] = useState<number>(0);
   const [activeStage, setActiveStage] = useState<number>(1);
   const { mode: engineMode, setMode: setEngineMode } = useEngineMode();
-  const { products } = useStore();
+  const { products, loading } = useStore();
 
   // 3D magnetic tilt physics for Hero Sculptural Rig
   const tiltX = useMotionValue(0);
@@ -609,7 +609,21 @@ export const HomePage: React.FC = () => {
           </div>
 
           {/* Asymmetric Editorial Grid: Item #0 spans 2 columns as Wide Specimen */}
-          {featuredList.length === 0 ? (
+          {loading && products.length === 0 ? (
+            <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {[0, 1, 2].map((n) => (
+                <div
+                  key={n}
+                  className="monolith-plate h-[400px] animate-pulse p-5"
+                  aria-hidden="true"
+                >
+                  <div className="h-48 w-full bg-white/[0.04]" />
+                  <div className="mt-5 h-4 w-1/3 bg-white/[0.06]" />
+                  <div className="mt-3 h-6 w-2/3 bg-white/[0.08]" />
+                </div>
+              ))}
+            </div>
+          ) : featuredList.length === 0 ? (
             <div className="monolith-plate mt-10 p-10 text-center">
               <p className="font-display text-lg font-bold text-[#F4F2EC]">
                 Bu vitrin filtresinde şu an listelenen ürün yok

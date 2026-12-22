@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /yonetim
 Disallow: /api/
+
+Sitemap: https://www.tugonxgaming.com/sitemap.xml

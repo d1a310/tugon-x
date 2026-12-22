@@ -10,6 +10,7 @@ import {
 } from '../data/siteData';
 
 const LOCAL_STORE_KEY = 'tugonx_store_products_v1';
+const CLOUD_CACHE_STORE_KEY = 'tugonx_cloud_products_cache_v1';
 const LOCAL_BUILDER_KEY = 'tugonx_builder_catalog_v1';
 const LOCAL_AUTH_KEY = 'tugonx_local_admin_auth_v1';
 const LOCAL_DEFAULT_ID = 'yonetim@tugonx.com';
@@ -207,8 +208,33 @@ function saveLocalBuilder(catalog: BuilderCatalog) {
   }
 }
 
+function loadInitialProducts(): StoreProduct[] {
+  // In local dev preview, seed immediately from localStorage / defaults.
+  // In production, prefer cached cloud inventory (or empty until /api/products resolves)
+  // so visitors never see a flash of demo products before real Redis stock loads.
+  if (IS_DEV) return loadLocalProducts();
+  try {
+    const cached = localStorage.getItem(CLOUD_CACHE_STORE_KEY);
+    if (cached !== null) {
+      const parsed = JSON.parse(cached) as StoreProduct[];
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return [];
+}
+
+function saveCloudProductsCache(list: StoreProduct[]) {
+  try {
+    localStorage.setItem(CLOUD_CACHE_STORE_KEY, JSON.stringify(list));
+  } catch {
+    // ignore storage quota (e.g. large base64 images)
+  }
+}
+
 export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [products, setProducts] = useState<StoreProduct[]>(() => loadLocalProducts());
+  const [products, setProducts] = useState<StoreProduct[]>(() => loadInitialProducts());
   const [builderCatalog, setBuilderCatalog] = useState<BuilderCatalog>(() => loadLocalBuilder());
   const [loading, setLoading] = useState<boolean>(true);
   const [storageMode, setStorageMode] = useState<StorageMode>('local');
@@ -248,6 +274,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (prodData.mode === 'cloud' && Array.isArray(prodData.products)) {
         setStorageMode('cloud');
         setProducts(prodData.products);
+        saveCloudProductsCache(prodData.products);
       } else {
         setStorageMode('local');
         setProducts(loadLocalProducts());
@@ -279,6 +306,12 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   useEffect(() => {
     void refreshProducts();
   }, [refreshProducts]);
+
+  useEffect(() => {
+    if (storageMode === 'cloud' && !loading) {
+      saveCloudProductsCache(products);
+    }
+  }, [storageMode, loading, products]);
 
   const loginAdmin = useCallback(
     async (identifier: string, password: string): Promise<AuthLoginResult> => {

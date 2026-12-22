@@ -20,10 +20,42 @@ import { RepairPage } from './pages/RepairPage';
 import { ContactPage } from './pages/ContactPage';
 import { AdminPage } from './pages/AdminPage';
 
+const SITE_ORIGIN = 'https://www.tugonxgaming.com';
+
+const ROUTE_TITLES: Record<string, string> = {
+  '/': 'TUGON-X BİLGİSAYAR | Kayseri Sıfır & 2. El Toplama PC, Alım-Satım, Test, Bakım & Tamir',
+  '/magaza': 'Mağaza — Sıfır & 2. El Bilgisayar ve Donanım | TUGON-X BİLGİSAYAR Kayseri',
+  '/toplama-pc': 'PC Toplama Sihirbazı | TUGON-X BİLGİSAYAR Kayseri',
+  '/alim-satim': 'Bilgisayar Alım, Satım & Takas | TUGON-X BİLGİSAYAR Kayseri',
+  '/test-bakim': 'Stres Testi, Ekspertiz & Termal Bakım | TUGON-X BİLGİSAYAR Kayseri',
+  '/tamir': 'Anakart, Ekran Kartı & Laptop Tamiri | TUGON-X BİLGİSAYAR Kayseri',
+  '/iletisim': 'İletişim — Kayseri Bilgisayar Servisi | TUGON-X BİLGİSAYAR (0551 512 95 27)',
+  '/yonetim': 'Yönetim Paneli | TUGON-X BİLGİSAYAR',
+};
+
 const ScrollToTop: React.FC = () => {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+
+    document.title = ROUTE_TITLES[pathname] ?? ROUTE_TITLES['/'];
+
+    const canonicalUrl = `${SITE_ORIGIN}${pathname === '/' ? '/' : pathname}`;
+    let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      document.head.appendChild(canonical);
+    }
+    canonical.href = canonicalUrl;
+
+    let robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    if (!robots) {
+      robots = document.createElement('meta');
+      robots.name = 'robots';
+      document.head.appendChild(robots);
+    }
+    robots.content = pathname.startsWith('/yonetim') ? 'noindex, nofollow' : 'index, follow';
   }, [pathname]);
   return null;
 };
