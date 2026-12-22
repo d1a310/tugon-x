@@ -74,10 +74,10 @@ export const StorePage: React.FC = () => {
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div>
-              <span className="font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
+              <span className="font-mono text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
                 02 // TUGON-X KAYSERİ MAĞAZA &amp; CANLI STOK
               </span>
-              <h1 className="mt-2.5 font-[var(--font-display)] text-[28px] leading-[1.06] font-extrabold tracking-tight text-[#F4F2EC] sm:text-4xl lg:text-5xl">
+              <h1 className="mt-2.5 font-display text-[28px] leading-[1.06] font-extrabold tracking-tight text-[#F4F2EC] sm:text-4xl lg:text-5xl">
                 Donanım <span className="text-molten">Envanteri.</span>
               </h1>
               <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#F4F2EC]/60 sm:text-base">
@@ -90,7 +90,7 @@ export const StorePage: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2.5">
               <Link
                 to="/toplama-pc"
-                className="clip-notch-tr inline-flex items-center gap-2 border border-white/18 bg-black/55 px-5 py-3 font-[var(--font-poster)] text-sm font-bold tracking-[0.16em] text-[#F4F2EC] transition hover:border-[var(--accent)] hover:bg-[rgba(var(--accent-rgb),0.14)]"
+                className="clip-notch-tr inline-flex items-center gap-2 border border-white/18 bg-black/55 px-5 py-3 font-poster text-sm font-bold tracking-[0.16em] text-[#F4F2EC] transition hover:border-[var(--accent)] hover:bg-[rgba(var(--accent-rgb),0.14)]"
               >
                 <Cpu className="h-4 w-4 text-[var(--accent)]" />
                 <span>KENDİ PC’Nİ TOPLA</span>
@@ -99,7 +99,7 @@ export const StorePage: React.FC = () => {
               <button
                 type="button"
                 onClick={openDrawer}
-                className="clip-notch-tr inline-flex items-center gap-2 bg-[var(--accent)] px-5 py-3 font-[var(--font-poster)] text-sm font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC]"
+                className="clip-notch-tr inline-flex items-center gap-2 bg-[var(--accent)] px-5 py-3 font-poster text-sm font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC]"
               >
                 <ShoppingBag className="h-4 w-4" />
                 <span>SEPETİM ({totalCount})</span>
@@ -128,7 +128,7 @@ export const StorePage: React.FC = () => {
                     key={cond}
                     type="button"
                     onClick={() => setCondition(cond)}
-                    className={`shrink-0 border px-3 py-2 font-[var(--font-mono)] text-[10px] font-semibold tracking-wider transition ${
+                    className={`shrink-0 border px-3 py-2 font-mono text-[10px] font-semibold tracking-wider transition ${
                       condition === cond
                         ? 'border-[var(--accent)] bg-[var(--accent)] text-[#050506]'
                         : 'border-white/12 bg-black/60 text-[#F4F2EC]/60 hover:border-white/30 hover:text-white'
@@ -147,7 +147,7 @@ export const StorePage: React.FC = () => {
                     setSortBy(e.target.value as 'featured' | 'price-asc' | 'price-desc')
                   }
                   aria-label="Sıralama"
-                  className="w-full appearance-none border border-white/12 bg-black/70 py-3 pr-4 pl-9 font-[var(--font-mono)] text-xs font-medium text-[#F4F2EC] focus:border-[var(--accent)] focus:outline-none"
+                  className="w-full appearance-none border border-white/12 bg-black/70 py-3 pr-4 pl-9 font-mono text-xs font-medium text-[#F4F2EC] focus:border-[var(--accent)] focus:outline-none"
                 >
                   <option value="featured">Önerilen Sıra</option>
                   <option value="price-asc">Fiyat: Artan</option>
@@ -169,7 +169,7 @@ export const StorePage: React.FC = () => {
                       key={cat}
                       type="button"
                       onClick={() => setCategory(cat)}
-                      className={`inline-flex items-center gap-2 border px-4 py-2 font-[var(--font-mono)] text-[11px] font-semibold tracking-wider transition ${
+                      className={`inline-flex items-center gap-2 border px-4 py-2 font-mono text-[11px] font-semibold tracking-wider transition ${
                         category === cat
                           ? 'border-[var(--accent)] bg-[rgba(var(--accent-rgb),0.16)] text-white'
                           : 'border-white/10 bg-black/40 text-[#F4F2EC]/55 hover:border-white/25 hover:text-white'
@@ -185,7 +185,7 @@ export const StorePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setOnlyInStock((v) => !v)}
-                className={`inline-flex items-center gap-2 border px-3.5 py-2 font-[var(--font-mono)] text-[10px] font-semibold tracking-[0.14em] transition ${
+                className={`inline-flex items-center gap-2 border px-3.5 py-2 font-mono text-[10px] font-semibold tracking-[0.14em] transition ${
                   onlyInStock
                     ? 'border-[var(--diag)] bg-[var(--diag)]/15 text-[var(--diag)]'
                     : 'border-white/12 bg-black/50 text-[#F4F2EC]/60 hover:text-white'
@@ -205,7 +205,7 @@ export const StorePage: React.FC = () => {
 
       {/* Product Specimen Grid */}
       <section className="mx-auto max-w-[1440px] px-4 pt-10 sm:px-6">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 font-[var(--font-mono)] text-[11px] tracking-wider text-[#F4F2EC]/55">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] tracking-wider text-[#F4F2EC]/55">
           <span>
             <strong className="text-white">{filteredProducts.length}</strong> DONANIM LİSTELENİYOR
           </span>
@@ -217,7 +217,7 @@ export const StorePage: React.FC = () => {
 
         {filteredProducts.length === 0 ? (
           <div className="monolith-plate p-12 text-center">
-            <p className="font-[var(--font-display)] text-2xl font-bold text-[#F4F2EC]">
+            <p className="font-display text-2xl font-bold text-[#F4F2EC]">
               Aradığınız filtrede donanım bulunamadı
             </p>
             <p className="mt-2 text-sm text-[#F4F2EC]/55">
@@ -233,7 +233,7 @@ export const StorePage: React.FC = () => {
                   setCondition('Tümü');
                   setOnlyInStock(false);
                 }}
-                className="bg-[var(--accent)] px-6 py-3 font-[var(--font-poster)] text-sm font-bold tracking-[0.16em] text-[#050506]"
+                className="bg-[var(--accent)] px-6 py-3 font-poster text-sm font-bold tracking-[0.16em] text-[#050506]"
               >
                 FİLTRELERİ TEMİZLE
               </button>
@@ -243,7 +243,7 @@ export const StorePage: React.FC = () => {
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-[#25D366] px-6 py-3 font-[var(--font-poster)] text-sm font-bold tracking-[0.16em] text-[#041B0D]"
+                className="inline-flex items-center gap-2 bg-[#25D366] px-6 py-3 font-poster text-sm font-bold tracking-[0.16em] text-[#041B0D]"
               >
                 <MessageCircle className="h-4 w-4" />
                 <span>WHATSAPP’TAN TEDARİK SOR</span>
@@ -276,7 +276,7 @@ export const StorePage: React.FC = () => {
               <Sparkles className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="font-[var(--font-display)] text-lg font-bold text-[#F4F2EC]">
+              <h3 className="font-display text-lg font-bold text-[#F4F2EC]">
                 Aradığınız Özel Model Listede Yok mu?
               </h3>
               <p className="mt-1 max-w-xl text-xs leading-relaxed text-[#F4F2EC]/60">
@@ -292,7 +292,7 @@ export const StorePage: React.FC = () => {
             )}
             target="_blank"
             rel="noopener noreferrer"
-            className="clip-notch-tr inline-flex shrink-0 items-center gap-2 bg-[#25D366] px-6 py-3.5 font-[var(--font-poster)] text-sm font-bold tracking-[0.16em] text-[#041B0D] transition hover:bg-[#2EE372]"
+            className="clip-notch-tr inline-flex shrink-0 items-center gap-2 bg-[#25D366] px-6 py-3.5 font-poster text-sm font-bold tracking-[0.16em] text-[#041B0D] transition hover:bg-[#2EE372]"
           >
             <MessageCircle className="h-4 w-4" />
             <span>ÖZEL STOK SOR</span>

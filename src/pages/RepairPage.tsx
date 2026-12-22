@@ -86,10 +86,10 @@ export const RepairPage: React.FC = () => {
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <span className="font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
+              <span className="font-mono text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
                 06 // KAYSERİ MİKRO-LEHİMLEME &amp; DONANIM TAMİR SERVİSİ
               </span>
-              <h1 className="mt-2.5 font-[var(--font-display)] text-[26px] leading-[1.08] font-extrabold tracking-tight text-[#F4F2EC] sm:text-4xl lg:text-5xl">
+              <h1 className="mt-2.5 font-display text-[26px] leading-[1.08] font-extrabold tracking-tight text-[#F4F2EC] sm:text-4xl lg:text-5xl">
                 “Değişecek” Denileni{' '}
                 <span className="text-molten">Kart Seviyesinde Kurtarırız.</span>
               </h1>
@@ -108,14 +108,14 @@ export const RepairPage: React.FC = () => {
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="clip-notch-tr inline-flex items-center gap-2 bg-[#25D366] px-6 py-3.5 font-[var(--font-poster)] text-sm font-bold tracking-[0.16em] text-[#041A0D] transition hover:bg-[#2EE372]"
+                  className="clip-notch-tr inline-flex items-center gap-2 bg-[#25D366] px-6 py-3.5 font-poster text-sm font-bold tracking-[0.16em] text-[#041A0D] transition hover:bg-[#2EE372]"
                 >
                   <MessageCircle className="h-4.5 w-4.5" />
                   <span>ACİL TAMİR WHATSAPP HATTI</span>
                 </a>
                 <a
                   href={BRAND.phoneHref}
-                  className="inline-flex items-center gap-2 border border-white/18 bg-black/55 px-6 py-3.5 font-[var(--font-mono)] text-xs font-semibold text-white transition hover:border-[var(--accent)]"
+                  className="inline-flex items-center gap-2 border border-white/18 bg-black/55 px-6 py-3.5 font-mono text-xs font-semibold text-white transition hover:border-[var(--accent)]"
                 >
                   <Phone className="h-4 w-4 text-[var(--accent)]" />
                   <span>{BRAND.phoneDisplay}</span>
@@ -131,7 +131,7 @@ export const RepairPage: React.FC = () => {
                   className="aspect-[4/3] w-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#050506] via-transparent to-transparent" />
-                <div className="absolute inset-x-3 bottom-3 flex items-center gap-2 border border-[var(--accent)]/55 bg-black/88 px-3 py-1.5 font-[var(--font-mono)] text-[9px] text-[var(--accent-soft)] sm:right-auto sm:left-4 sm:text-[10px]">
+                <div className="absolute inset-x-3 bottom-3 flex items-center gap-2 border border-[var(--accent)]/55 bg-black/88 px-3 py-1.5 font-mono text-[9px] text-[var(--accent-soft)] sm:right-auto sm:left-4 sm:text-[10px]">
                   <Wrench className="h-3.5 w-3.5 shrink-0" />
                   <span>YAPILAN ONARIMLARA 6 AY SERVİS GARANTİSİ</span>
                 </div>
@@ -145,10 +145,10 @@ export const RepairPage: React.FC = () => {
       <section className="mx-auto max-w-[1440px] px-4 pt-14 sm:px-6">
         <div className="mb-8 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div>
-            <span className="font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
+            <span className="font-mono text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
               // İNTERAKTİF ARIZA TEŞHİS ASİSTANI
             </span>
-            <h2 className="mt-2 font-[var(--font-display)] text-2xl font-extrabold text-[#F4F2EC] sm:text-3xl">
+            <h2 className="mt-2 font-display text-2xl font-extrabold text-[#F4F2EC] sm:text-3xl">
               Cihazındaki Sorunu Seç, Çözüm Yolunu Gör
             </h2>
           </div>
@@ -166,7 +166,7 @@ export const RepairPage: React.FC = () => {
                       : REPAIR_DIAGNOSTICS.find((x) => x.device === d) ?? REPAIR_DIAGNOSTICS[0];
                   setActiveCase(next);
                 }}
-                className={`border px-3.5 py-2 font-[var(--font-mono)] text-[11px] font-semibold tracking-wider transition ${
+                className={`border px-3.5 py-2 font-mono text-[11px] font-semibold tracking-wider transition ${
                   deviceFilter === d
                     ? 'border-[var(--accent)] bg-[var(--accent)] text-[#050506]'
                     : 'border-white/12 bg-black/60 text-[#F4F2EC]/60 hover:text-white'
@@ -194,10 +194,10 @@ export const RepairPage: React.FC = () => {
                       : 'hover:bg-white/[0.03]'
                   }`}
                 >
-                  <span className="font-[var(--font-mono)] text-[10px] font-semibold tracking-[0.2em] text-[var(--accent-soft)]">
+                  <span className="font-mono text-[10px] font-semibold tracking-[0.2em] text-[var(--accent-soft)]">
                     {item.device.toUpperCase()}
                   </span>
-                  <div className="mt-1 font-[var(--font-display)] text-sm font-bold text-[#F4F2EC]">
+                  <div className="mt-1 font-display text-sm font-bold text-[#F4F2EC]">
                     {item.symptom}
                   </div>
                 </button>
@@ -208,21 +208,21 @@ export const RepairPage: React.FC = () => {
           {/* Right Live Diagnosis Readout */}
           <div className="monolith-surface p-6 sm:p-8 lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
-              <span className="border border-[var(--accent)]/45 bg-[rgba(var(--accent-rgb),0.14)] px-3 py-1 font-[var(--font-mono)] text-[11px] font-semibold text-[var(--accent-soft)]">
+              <span className="border border-[var(--accent)]/45 bg-[rgba(var(--accent-rgb),0.14)] px-3 py-1 font-mono text-[11px] font-semibold text-[var(--accent-soft)]">
                 {activeCase.device}
               </span>
-              <span className="inline-flex items-center gap-1.5 font-[var(--font-mono)] text-xs text-[var(--diag)]">
+              <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--diag)]">
                 <Clock className="h-3.5 w-3.5" />
                 <span>{activeCase.eta}</span>
               </span>
             </div>
 
-            <h3 className="mt-4 font-[var(--font-display)] text-2xl font-bold text-[#F4F2EC]">
+            <h3 className="mt-4 font-display text-2xl font-bold text-[#F4F2EC]">
               {activeCase.symptom}
             </h3>
 
             <div className="mt-6">
-              <h4 className="flex items-center gap-2 font-[var(--font-mono)] text-[10px] font-semibold tracking-[0.22em] text-[#F4F2EC]/55">
+              <h4 className="flex items-center gap-2 font-mono text-[10px] font-semibold tracking-[0.22em] text-[#F4F2EC]/55">
                 <AlertTriangle className="h-4 w-4 text-[#D9A066]" />
                 <span>OLASI TEKNİK NEDENLER</span>
               </h4>
@@ -240,7 +240,7 @@ export const RepairPage: React.FC = () => {
             </div>
 
             <div className="mt-6 border border-[var(--diag)]/30 bg-[var(--diag)]/[0.06] p-4">
-              <h4 className="flex items-center gap-2 font-[var(--font-mono)] text-[10px] font-semibold tracking-[0.22em] text-[var(--diag)]">
+              <h4 className="flex items-center gap-2 font-mono text-[10px] font-semibold tracking-[0.22em] text-[var(--diag)]">
                 <CheckCircle2 className="h-4 w-4" />
                 <span>TUGON-X LABORATUVAR ÇÖZÜM PROSEDÜRÜ</span>
               </h4>
@@ -248,7 +248,7 @@ export const RepairPage: React.FC = () => {
             </div>
 
             <div className="mt-6 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-5 sm:flex-row sm:items-center">
-              <div className="flex items-center gap-2 font-[var(--font-mono)] text-xs text-[#F4F2EC]/75">
+              <div className="flex items-center gap-2 font-mono text-xs text-[#F4F2EC]/75">
                 <ShieldCheck className="h-4 w-4 text-[var(--accent)]" />
                 <span>{activeCase.warranty}</span>
               </div>
@@ -259,7 +259,7 @@ export const RepairPage: React.FC = () => {
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="clip-notch-tr inline-flex w-full items-center justify-center gap-2 bg-[#25D366] px-5 py-3 font-[var(--font-poster)] text-sm font-bold tracking-[0.16em] text-[#041A0D] transition hover:bg-[#2EE372] sm:w-auto"
+                className="clip-notch-tr inline-flex w-full items-center justify-center gap-2 bg-[#25D366] px-5 py-3 font-poster text-sm font-bold tracking-[0.16em] text-[#041A0D] transition hover:bg-[#2EE372] sm:w-auto"
               >
                 <MessageCircle className="h-4 w-4" />
                 <span>BU ARIZA İÇİN SERVİS KAYDI AÇ</span>
@@ -272,10 +272,10 @@ export const RepairPage: React.FC = () => {
       {/* Lab Capabilities Architectural Matrix */}
       <section className="mx-auto max-w-[1440px] px-4 pt-20 sm:px-6">
         <div className="mb-10">
-          <span className="font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
+          <span className="font-mono text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
             // TAMİR UZMANLIK ALANLARIMIZ
           </span>
-          <h2 className="mt-2 font-[var(--font-display)] text-2xl font-extrabold text-[#F4F2EC] sm:text-3xl">
+          <h2 className="mt-2 font-display text-2xl font-extrabold text-[#F4F2EC] sm:text-3xl">
             Her Seviyede Profesyonel Onarım
           </h2>
         </div>
@@ -284,11 +284,11 @@ export const RepairPage: React.FC = () => {
           {REPAIR_CAPABILITIES.map(({ code, icon: Icon, title, items }) => (
             <div key={title} className="bg-[#070709]/95 p-7">
               <div className="flex items-center gap-3.5 border-b border-white/10 pb-4">
-                <span className="font-[var(--font-poster)] text-3xl font-extrabold text-[var(--accent)]">
+                <span className="font-poster text-3xl font-extrabold text-[var(--accent)]">
                   {code}
                 </span>
                 <Icon className="h-5 w-5 text-[#F4F2EC]/65" />
-                <h3 className="font-[var(--font-display)] text-lg font-bold text-[#F4F2EC]">
+                <h3 className="font-display text-lg font-bold text-[#F4F2EC]">
                   {title}
                 </h3>
               </div>

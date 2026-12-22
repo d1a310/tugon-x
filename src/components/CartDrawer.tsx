@@ -93,7 +93,7 @@ export const CartDrawer: React.FC = () => {
               <ShoppingBag className="h-4 w-4" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="font-[var(--font-mono)] text-[9px] tracking-[0.22em] text-[var(--diag)]">
+              <p className="font-mono text-[9px] tracking-[0.22em] text-[var(--diag)]">
                 MANIFESTE EKLENDİ
               </p>
               <p className="truncate text-sm font-semibold text-[#F4F2EC]">{toast.itemName}</p>
@@ -101,7 +101,7 @@ export const CartDrawer: React.FC = () => {
             <button
               type="button"
               onClick={openDrawer}
-              className="shrink-0 bg-[var(--accent)] px-3 py-1.5 font-[var(--font-poster)] text-xs font-bold tracking-[0.14em] text-[#050506] transition hover:bg-[#F4F2EC]"
+              className="shrink-0 bg-[var(--accent)] px-3 py-1.5 font-poster text-xs font-bold tracking-[0.14em] text-[#050506] transition hover:bg-[#F4F2EC]"
             >
               SEPET ({totalCount})
             </button>
@@ -136,10 +136,10 @@ export const CartDrawer: React.FC = () => {
                     <ShoppingBag className="h-5 w-5" />
                   </div>
                   <div>
-                    <h2 className="font-[var(--font-display)] text-lg font-bold text-[#F4F2EC]">
+                    <h2 className="font-display text-lg font-bold text-[#F4F2EC]">
                       SİPARİŞ MANİFESTİ
                     </h2>
-                    <p className="font-[var(--font-mono)] text-[10px] tracking-[0.16em] text-[#F4F2EC]/50">
+                    <p className="font-mono text-[10px] tracking-[0.16em] text-[#F4F2EC]/50">
                       {totalCount > 0
                         ? `${totalCount} KALEM • WHATSAPP DİREKT ONAY`
                         : 'SEPETİNİZ ŞU AN BOŞ'}
@@ -164,7 +164,7 @@ export const CartDrawer: React.FC = () => {
                     <div className="mb-4 flex h-16 w-16 items-center justify-center border border-white/12 bg-white/[0.02] text-[#F4F2EC]/40">
                       <ShoppingBag className="h-7 w-7" />
                     </div>
-                    <h3 className="font-[var(--font-display)] text-lg font-bold text-[#F4F2EC]">
+                    <h3 className="font-display text-lg font-bold text-[#F4F2EC]">
                       Henüz Donanım Seçilmedi
                     </h3>
                     <p className="mt-2 max-w-xs text-xs leading-relaxed text-[#F4F2EC]/55">
@@ -175,14 +175,14 @@ export const CartDrawer: React.FC = () => {
                       <Link
                         to="/magaza"
                         onClick={closeDrawer}
-                        className="bg-[var(--accent)] px-5 py-2.5 font-[var(--font-poster)] text-sm font-bold tracking-[0.14em] text-[#050506] transition hover:bg-[#F4F2EC]"
+                        className="bg-[var(--accent)] px-5 py-2.5 font-poster text-sm font-bold tracking-[0.14em] text-[#050506] transition hover:bg-[#F4F2EC]"
                       >
                         MAĞAZAYA GİT
                       </Link>
                       <Link
                         to="/toplama-pc"
                         onClick={closeDrawer}
-                        className="border border-white/15 bg-white/[0.03] px-5 py-2.5 font-[var(--font-poster)] text-sm font-bold tracking-[0.14em] text-[#F4F2EC] transition hover:border-[var(--accent)]"
+                        className="border border-white/15 bg-white/[0.03] px-5 py-2.5 font-poster text-sm font-bold tracking-[0.14em] text-[#F4F2EC] transition hover:border-[var(--accent)]"
                       >
                         SİSTEM TOPLA
                       </Link>
@@ -190,7 +190,7 @@ export const CartDrawer: React.FC = () => {
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between font-[var(--font-mono)] text-[10px] tracking-[0.18em]">
+                    <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.18em]">
                       <span className="text-[#F4F2EC]/45">SEÇİLİ KALEMLER ({items.length})</span>
                       <button
                         type="button"
@@ -223,11 +223,11 @@ export const CartDrawer: React.FC = () => {
                         <div className="min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="border border-[var(--accent)]/40 bg-[rgba(var(--accent-rgb),0.12)] px-1.5 py-0.5 font-[var(--font-mono)] text-[9px] font-semibold tracking-wider text-[var(--accent-soft)]">
+                              <span className="border border-[var(--accent)]/40 bg-[rgba(var(--accent-rgb),0.12)] px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-wider text-[var(--accent-soft)]">
                                 {item.badge}
                               </span>
                               {isNowSoldOut && (
-                                <span className="inline-flex items-center gap-1 border border-red-500/60 bg-red-500/20 px-1.5 py-0.5 font-[var(--font-mono)] text-[9px] font-bold text-red-300">
+                                <span className="inline-flex items-center gap-1 border border-red-500/60 bg-red-500/20 px-1.5 py-0.5 font-mono text-[9px] font-bold text-red-300">
                                   <AlertTriangle className="h-2.5 w-2.5" />
                                   TÜKENDİ
                                 </span>
@@ -243,7 +243,7 @@ export const CartDrawer: React.FC = () => {
                             </button>
                           </div>
 
-                          <h4 className="mt-1.5 line-clamp-1 font-[var(--font-display)] text-sm font-bold text-[#F4F2EC]">
+                          <h4 className="mt-1.5 line-clamp-1 font-display text-sm font-bold text-[#F4F2EC]">
                             {item.name}
                           </h4>
                           <p className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-[#F4F2EC]/50">
@@ -253,7 +253,7 @@ export const CartDrawer: React.FC = () => {
                           </p>
 
                           <div className="mt-3 flex items-center justify-between">
-                            <span className="font-[var(--font-poster)] text-xl font-bold text-white">
+                            <span className="font-poster text-xl font-bold text-white">
                               {formatTRY(item.price * item.quantity)}
                             </span>
 
@@ -266,7 +266,7 @@ export const CartDrawer: React.FC = () => {
                               >
                                 <Minus className="h-3 w-3" />
                               </button>
-                              <span className="w-7 text-center font-[var(--font-mono)] text-xs font-semibold text-white">
+                              <span className="w-7 text-center font-mono text-xs font-semibold text-white">
                                 {item.quantity}
                               </span>
                               <button
@@ -286,7 +286,7 @@ export const CartDrawer: React.FC = () => {
 
                     {/* Delivery & Checkout Options */}
                     <div className="mt-5 space-y-3.5 border border-white/10 bg-black/45 p-4">
-                      <div className="flex items-center gap-2 font-[var(--font-mono)] text-[10px] tracking-[0.2em] text-[#F4F2EC]/70">
+                      <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.2em] text-[#F4F2EC]/70">
                         <Truck className="h-3.5 w-3.5 text-[var(--accent)]" />
                         <span>TESLİMAT &amp; İŞLEM TERCİHİ</span>
                       </div>
@@ -340,10 +340,10 @@ export const CartDrawer: React.FC = () => {
                   className="border-t border-white/10 bg-[#0B0B0F] px-5 pt-5 sm:px-6"
                 >
                   <div className="mb-1 flex items-baseline justify-between">
-                    <span className="font-[var(--font-mono)] text-[10px] tracking-[0.2em] text-[#F4F2EC]/50">
+                    <span className="font-mono text-[10px] tracking-[0.2em] text-[#F4F2EC]/50">
                       TAHMİNİ TOPLAM
                     </span>
-                    <span className="font-[var(--font-poster)] text-3xl font-bold text-white">
+                    <span className="font-poster text-3xl font-bold text-white">
                       {formatTRY(totalPrice)}
                     </span>
                   </div>
@@ -358,7 +358,7 @@ export const CartDrawer: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => checkoutViaWhatsApp({ customerName, deliveryMethod, note })}
-                    className="clip-notch-tr flex w-full items-center justify-center gap-2.5 bg-[#25D366] px-5 py-3.5 font-[var(--font-poster)] text-base font-bold tracking-[0.16em] text-[#051B0E] transition hover:bg-[#2EE372] active:scale-[0.99]"
+                    className="clip-notch-tr flex w-full items-center justify-center gap-2.5 bg-[#25D366] px-5 py-3.5 font-poster text-base font-bold tracking-[0.16em] text-[#051B0E] transition hover:bg-[#2EE372] active:scale-[0.99]"
                   >
                     <MessageCircle className="h-5 w-5" />
                     <span>WHATSAPP İLE SİPARİŞİ GÖNDER</span>
@@ -367,7 +367,7 @@ export const CartDrawer: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleCopySummary}
-                    className="mt-2.5 flex w-full items-center justify-center gap-2 border border-white/12 bg-white/[0.02] px-4 py-2 font-[var(--font-mono)] text-[11px] text-[#F4F2EC]/70 transition hover:border-white/30 hover:text-white"
+                    className="mt-2.5 flex w-full items-center justify-center gap-2 border border-white/12 bg-white/[0.02] px-4 py-2 font-mono text-[11px] text-[#F4F2EC]/70 transition hover:border-white/30 hover:text-white"
                   >
                     {copied ? (
                       <>

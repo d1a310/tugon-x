@@ -181,7 +181,7 @@ export const HomePage: React.FC = () => {
           className="pointer-events-none absolute inset-x-0 top-[22%] z-0 overflow-hidden text-center select-none"
           aria-hidden="true"
         >
-          <div className="text-stroke-ghost font-[var(--font-display)] text-[16vw] leading-[0.84] font-extrabold tracking-[-0.04em] whitespace-nowrap sm:text-[15vw]">
+          <div className="text-stroke-ghost font-display text-[16vw] leading-[0.84] font-extrabold tracking-[-0.04em] whitespace-nowrap sm:text-[15vw]">
             TUGON—X
           </div>
         </div>
@@ -196,13 +196,13 @@ export const HomePage: React.FC = () => {
               className="lg:col-span-6"
             >
               <div className="flex flex-wrap items-center gap-2.5">
-                <div className="inline-flex items-center gap-2.5 border border-white/15 bg-black/70 px-3 py-1.5 font-[var(--font-mono)] text-[10px] tracking-[0.2em] text-[#F4F2EC]/85">
+                <div className="inline-flex items-center gap-2.5 border border-white/15 bg-black/70 px-3 py-1.5 font-mono text-[10px] tracking-[0.2em] text-[#F4F2EC]/85">
                   <span className="h-1.5 w-1.5 bg-[var(--accent)]" />
                   <span>FIG. 01 // KAYSERİ LAB</span>
                 </div>
 
                 {/* Live 4-Color Hardware Theme Switcher (Desktop & Mobile Instant Access) */}
-                <div className="inline-flex flex-wrap items-center gap-1 border border-white/15 bg-black/75 p-1 font-[var(--font-mono)] text-[9px] tracking-[0.14em]">
+                <div className="inline-flex flex-wrap items-center gap-1 border border-white/15 bg-black/75 p-1 font-mono text-[9px] tracking-[0.14em]">
                   {ENGINE_ORDER.map((k) => {
                     const meta = ENGINE_META[k];
                     const active = engineMode === k;
@@ -231,7 +231,7 @@ export const HomePage: React.FC = () => {
                 </div>
               </div>
 
-              <h1 className="mt-5 font-[var(--font-display)] text-[30px] leading-[1.02] font-extrabold tracking-[-0.025em] sm:text-5xl lg:text-[54px] xl:text-[60px]">
+              <h1 className="mt-5 font-display text-[30px] leading-[1.02] font-extrabold tracking-[-0.025em] sm:text-5xl lg:text-[54px] xl:text-[60px]">
                 <span className="text-titanium block">DONANIMDA</span>
                 <span className="text-molten block">MÜHENDİSLİK</span>
                 <span className="text-titanium block">ANITI.</span>
@@ -249,7 +249,7 @@ export const HomePage: React.FC = () => {
                 <Link
                   to="/magaza"
                   data-cursor="KEŞFET"
-                  className="clip-blade accent-glow group inline-flex items-center gap-2.5 bg-[var(--accent)] px-5 py-3.5 font-[var(--font-poster)] text-sm font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC] sm:px-7 sm:py-4 sm:text-base"
+                  className="clip-blade accent-glow group inline-flex items-center gap-2.5 bg-[var(--accent)] px-5 py-3.5 font-poster text-sm font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC] sm:px-7 sm:py-4 sm:text-base"
                 >
                   <ShoppingBag className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
                   <span>MAĞAZAYA GİR</span>
@@ -259,7 +259,7 @@ export const HomePage: React.FC = () => {
                 <Link
                   to="/toplama-pc"
                   data-cursor="TOPLA"
-                  className="clip-notch-tr inline-flex items-center gap-2 border border-white/20 bg-black/55 px-4 py-3.5 font-[var(--font-poster)] text-sm font-bold tracking-[0.15em] text-[#F4F2EC] transition hover:border-[var(--accent)] hover:bg-[rgba(var(--accent-rgb),0.14)] sm:px-6 sm:py-4 sm:text-base"
+                  className="clip-notch-tr inline-flex items-center gap-2 border border-white/20 bg-black/55 px-4 py-3.5 font-poster text-sm font-bold tracking-[0.15em] text-[#F4F2EC] transition hover:border-[var(--accent)] hover:bg-[rgba(var(--accent-rgb),0.14)] sm:px-6 sm:py-4 sm:text-base"
                 >
                   <Cpu className="h-4 w-4 text-[var(--accent)] sm:h-4.5 sm:w-4.5" />
                   <span>PC SİHİRBAZI</span>
@@ -271,7 +271,7 @@ export const HomePage: React.FC = () => {
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 border border-[#25D366]/40 bg-[#25D366]/10 px-4 py-3.5 font-[var(--font-poster)] text-sm font-bold tracking-[0.14em] text-[#4ADE80] transition hover:bg-[#25D366] hover:text-[#04180C] sm:px-5 sm:py-4 sm:text-base"
+                  className="inline-flex items-center gap-2 border border-[#25D366]/40 bg-[#25D366]/10 px-4 py-3.5 font-poster text-sm font-bold tracking-[0.14em] text-[#4ADE80] transition hover:bg-[#25D366] hover:text-[#04180C] sm:px-5 sm:py-4 sm:text-base"
                 >
                   <MessageCircle className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
                   <span>WHATSAPP</span>
@@ -350,13 +350,13 @@ export const HomePage: React.FC = () => {
                         animate={{ opacity: 1, y: 0 }}
                         className="absolute top-3 right-3 z-20 max-w-[60%] border border-[var(--accent)]/60 bg-black/88 px-2.5 py-2 sm:top-5 sm:right-5 sm:max-w-none sm:px-3.5 sm:py-2.5"
                       >
-                        <div className="truncate font-[var(--font-mono)] text-[8px] tracking-[0.18em] text-[var(--accent-soft)] sm:text-[9px]">
+                        <div className="truncate font-mono text-[8px] tracking-[0.18em] text-[var(--accent-soft)] sm:text-[9px]">
                           {spot.tag} // CANLI NOKTA
                         </div>
-                        <div className="mt-0.5 truncate font-[var(--font-display)] text-[11px] font-bold text-white sm:text-sm">
+                        <div className="mt-0.5 truncate font-display text-[11px] font-bold text-white sm:text-sm">
                           {spot.title}
                         </div>
-                        <div className="mt-0.5 truncate font-[var(--font-mono)] text-[9px] text-[var(--diag)] sm:text-[10px]">
+                        <div className="mt-0.5 truncate font-mono text-[9px] text-[var(--diag)] sm:text-[10px]">
                           {spot.metric}
                         </div>
                       </motion.div>
@@ -366,16 +366,16 @@ export const HomePage: React.FC = () => {
                   {/* Dedicated Non-Overlapping Bottom Rig Identification Strip */}
                   <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-white/12 bg-[#08080B] px-4 py-3 sm:px-5 sm:py-3.5">
                     <div className="min-w-0 flex-1">
-                      <div className="font-[var(--font-mono)] text-[8px] tracking-[0.22em] text-[var(--accent-soft)] sm:text-[9px]">
+                      <div className="font-mono text-[8px] tracking-[0.22em] text-[var(--accent-soft)] sm:text-[9px]">
                         AMİRAL GEMİSİ // TGX-PC01
                       </div>
-                      <div className="truncate font-[var(--font-display)] text-xs font-bold text-white sm:text-sm">
+                      <div className="truncate font-display text-xs font-bold text-white sm:text-sm">
                         TUGON-X APEX RTX 5080 • 9800X3D
                       </div>
                     </div>
                     <Link
                       to="/magaza"
-                      className="inline-flex shrink-0 items-center gap-1.5 border border-[var(--accent)] bg-[var(--accent)] px-3 py-1.5 font-[var(--font-poster)] text-xs font-bold tracking-[0.14em] text-[#050506] transition hover:bg-[#F4F2EC] sm:px-3.5"
+                      className="inline-flex shrink-0 items-center gap-1.5 border border-[var(--accent)] bg-[var(--accent)] px-3 py-1.5 font-poster text-xs font-bold tracking-[0.14em] text-[#050506] transition hover:bg-[#F4F2EC] sm:px-3.5"
                     >
                       <span>STOKLARI GÖR</span>
                       <ArrowUpRight className="h-3.5 w-3.5" />
@@ -394,7 +394,7 @@ export const HomePage: React.FC = () => {
               {[...MARQUEE_TOKENS, ...MARQUEE_TOKENS].map((tok, idx) => (
                 <div
                   key={`${tok}-${idx}`}
-                  className="flex items-center gap-10 font-[var(--font-mono)] text-[11px] tracking-[0.24em] text-[#F4F2EC]/65"
+                  className="flex items-center gap-10 font-mono text-[11px] tracking-[0.24em] text-[#F4F2EC]/65"
                 >
                   <span className="whitespace-nowrap">{tok}</span>
                   <span className="h-1.5 w-1.5 bg-[var(--accent)]" />
@@ -413,12 +413,12 @@ export const HomePage: React.FC = () => {
           {/* Editorial Manifesto Header */}
           <div className="grid grid-cols-1 gap-6 border-b border-[#0A0A0D]/15 pb-10 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-8">
-              <div className="inline-flex items-center gap-2 font-[var(--font-mono)] text-[10px] font-semibold tracking-[0.22em] text-[var(--accent-on-light)] sm:text-[11px]">
+              <div className="inline-flex items-center gap-2 font-mono text-[10px] font-semibold tracking-[0.22em] text-[var(--accent-on-light)] sm:text-[11px]">
                 <span>FIG. 02</span>
                 <span>//</span>
                 <span>MÜHENDİSLİK MANİFESTOSU</span>
               </div>
-              <h2 className="mt-3 font-[var(--font-display)] text-[26px] leading-[1.06] font-extrabold tracking-[-0.025em] text-[#0A0A0D] sm:text-4xl lg:text-[46px]">
+              <h2 className="mt-3 font-display text-[26px] leading-[1.06] font-extrabold tracking-[-0.025em] text-[#0A0A0D] sm:text-4xl lg:text-[46px]">
                 “ÇALIŞIYOR” DEMEYİZ.
                 <span className="block text-[var(--accent-on-light)]">ÖLÇER, KANITLARIZ.</span>
               </h2>
@@ -447,10 +447,10 @@ export const HomePage: React.FC = () => {
                 transition={{ duration: 0.45, delay: i * 0.06 }}
                 className="px-4 py-6 sm:px-7 sm:py-8"
               >
-                <div className="font-[var(--font-poster)] text-4xl leading-none font-extrabold tracking-tight text-[#0A0A0D] sm:text-5xl">
+                <div className="font-poster text-4xl leading-none font-extrabold tracking-tight text-[#0A0A0D] sm:text-5xl">
                   {m.value}
                 </div>
-                <div className="mt-2 font-[var(--font-mono)] text-[9px] font-semibold tracking-[0.14em] text-[#0A0A0D]/60 sm:text-[10px]">
+                <div className="mt-2 font-mono text-[9px] font-semibold tracking-[0.14em] text-[#0A0A0D]/60 sm:text-[10px]">
                   {m.label}
                 </div>
               </motion.div>
@@ -471,14 +471,14 @@ export const HomePage: React.FC = () => {
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
           <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
-              <span className="font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
+              <span className="font-mono text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
                 FIG. 03 // DÖRT DİSİPLİN — TEK LABORATUVAR
               </span>
-              <h2 className="mt-2.5 font-[var(--font-display)] text-2xl font-extrabold tracking-tight text-[#F4F2EC] sm:text-4xl lg:text-[42px]">
+              <h2 className="mt-2.5 font-display text-2xl font-extrabold tracking-tight text-[#F4F2EC] sm:text-4xl lg:text-[42px]">
                 Hizmet <span className="text-molten">Odalarını Keşfet.</span>
               </h2>
             </div>
-            <p className="max-w-md font-[var(--font-mono)] text-xs leading-relaxed text-[#F4F2EC]/55">
+            <p className="max-w-md font-mono text-xs leading-relaxed text-[#F4F2EC]/55">
               Üzerine gelerek her donanım disiplinini genişlet — sistem toplama, anında nakit alım,
               termal revizyon veya mikro-lehimleme tamirine doğrudan geç.
             </p>
@@ -516,10 +516,10 @@ export const HomePage: React.FC = () => {
                     {/* Top Row: Index Number + Icon */}
                     <div className="flex items-start justify-between">
                       <div>
-                        <span className="font-[var(--font-poster)] text-4xl leading-none font-extrabold text-[var(--accent)]">
+                        <span className="font-poster text-4xl leading-none font-extrabold text-[var(--accent)]">
                           {chamber.code}
                         </span>
-                        <div className="mt-1 font-[var(--font-mono)] text-[10px] tracking-[0.22em] text-[#F4F2EC]/70">
+                        <div className="mt-1 font-mono text-[10px] tracking-[0.22em] text-[#F4F2EC]/70">
                           {chamber.tag}
                         </div>
                       </div>
@@ -536,11 +536,11 @@ export const HomePage: React.FC = () => {
 
                     {/* Bottom Copy + Action */}
                     <div>
-                      <div className="mb-2 inline-block border border-white/15 bg-black/75 px-2.5 py-1 font-[var(--font-mono)] text-[10px] tracking-[0.16em] text-[var(--diag)]">
+                      <div className="mb-2 inline-block border border-white/15 bg-black/75 px-2.5 py-1 font-mono text-[10px] tracking-[0.16em] text-[var(--diag)]">
                         {chamber.stat}
                       </div>
 
-                      <h3 className="font-[var(--font-display)] text-xl font-extrabold text-[#F4F2EC] sm:text-2xl">
+                      <h3 className="font-display text-xl font-extrabold text-[#F4F2EC] sm:text-2xl">
                         {chamber.title}
                       </h3>
 
@@ -557,7 +557,7 @@ export const HomePage: React.FC = () => {
                       <Link
                         to={chamber.to}
                         data-cursor="AÇ"
-                        className="clip-notch-tr mt-5 inline-flex items-center gap-2.5 bg-[var(--accent)] px-5 py-2.5 font-[var(--font-poster)] text-sm font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC]"
+                        className="clip-notch-tr mt-5 inline-flex items-center gap-2.5 bg-[var(--accent)] px-5 py-2.5 font-poster text-sm font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC]"
                       >
                         <span>{chamber.cta}</span>
                         <ArrowUpRight className="h-4 w-4" />
@@ -578,10 +578,10 @@ export const HomePage: React.FC = () => {
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
           <div className="flex flex-col justify-between gap-6 border-b border-white/10 pb-8 lg:flex-row lg:items-end">
             <div>
-              <span className="font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
+              <span className="font-mono text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
                 FIG. 04 // CANLI ENVANTER &amp; SERGİ
               </span>
-              <h2 className="mt-2.5 font-[var(--font-display)] text-2xl font-extrabold tracking-tight text-[#F4F2EC] sm:text-4xl lg:text-[42px]">
+              <h2 className="mt-2.5 font-display text-2xl font-extrabold tracking-tight text-[#F4F2EC] sm:text-4xl lg:text-[42px]">
                 Sepete Ekle, <span className="text-molten">WhatsApp’tan Teslim Al.</span>
               </h2>
             </div>
@@ -596,7 +596,7 @@ export const HomePage: React.FC = () => {
                   key={tab.id}
                   type="button"
                   onClick={() => setVitrinFilter(tab.id as 'ALL' | 'SIFIR' | '2EL')}
-                  className={`border px-4 py-2 font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.16em] transition ${
+                  className={`border px-4 py-2 font-mono text-[11px] font-semibold tracking-[0.16em] transition ${
                     vitrinFilter === tab.id
                       ? 'border-[var(--accent)] bg-[var(--accent)] text-[#050506]'
                       : 'border-white/15 bg-black/50 text-[#F4F2EC]/65 hover:border-white/35 hover:text-white'
@@ -611,13 +611,13 @@ export const HomePage: React.FC = () => {
           {/* Asymmetric Editorial Grid: Item #0 spans 2 columns as Wide Specimen */}
           {featuredList.length === 0 ? (
             <div className="monolith-plate mt-10 p-10 text-center">
-              <p className="font-[var(--font-display)] text-lg font-bold text-[#F4F2EC]">
+              <p className="font-display text-lg font-bold text-[#F4F2EC]">
                 Bu vitrin filtresinde şu an listelenen ürün yok
               </p>
               <button
                 type="button"
                 onClick={() => setVitrinFilter('ALL')}
-                className="mt-4 bg-[var(--accent)] px-5 py-2.5 font-[var(--font-poster)] text-sm font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC]"
+                className="mt-4 bg-[var(--accent)] px-5 py-2.5 font-poster text-sm font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC]"
               >
                 TÜM VİTRİNİ GÖSTER
               </button>
@@ -638,17 +638,17 @@ export const HomePage: React.FC = () => {
           {/* Full Catalog Architectural Strip */}
           <div className="monolith-plate mt-8 flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
             <div>
-              <div className="font-[var(--font-mono)] text-[10px] tracking-[0.22em] text-[var(--accent-soft)]">
+              <div className="font-mono text-[10px] tracking-[0.22em] text-[var(--accent-soft)]">
                 KAYSERİ GÜNCEL ENVANTER // {products.length} SEÇKİN DONANIM
               </div>
-              <p className="mt-1 font-[var(--font-display)] text-lg font-bold text-[#F4F2EC]">
+              <p className="mt-1 font-display text-lg font-bold text-[#F4F2EC]">
                 Hazır sistemler, revizyonlu ekran kartları, oyuncu laptopları ve upgrade setleri.
               </p>
             </div>
             <Link
               to="/magaza"
               data-cursor="MAĞAZA"
-              className="clip-notch-tr inline-flex shrink-0 items-center gap-2.5 bg-[#F4F2EC] px-6 py-3.5 font-[var(--font-poster)] text-sm font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[var(--accent)]"
+              className="clip-notch-tr inline-flex shrink-0 items-center gap-2.5 bg-[#F4F2EC] px-6 py-3.5 font-poster text-sm font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[var(--accent)]"
             >
               <span>TÜM MAĞAZAYI AÇ ({products.length})</span>
               <ArrowRight className="h-4 w-4" />
@@ -663,10 +663,10 @@ export const HomePage: React.FC = () => {
       <section className="relative z-10 border-b border-white/10 bg-[#050507]/84 py-20 lg:py-24">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
           <div className="mb-12 max-w-2xl">
-            <span className="font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.26em] text-[var(--diag)]">
+            <span className="font-mono text-[11px] font-semibold tracking-[0.26em] text-[var(--diag)]">
               FIG. 05 // CANLI LABORATUVAR OSİLOSKOBU
             </span>
-            <h2 className="mt-2.5 font-[var(--font-display)] text-2xl font-extrabold tracking-tight text-[#F4F2EC] sm:text-4xl lg:text-[42px]">
+            <h2 className="mt-2.5 font-display text-2xl font-extrabold tracking-tight text-[#F4F2EC] sm:text-4xl lg:text-[42px]">
               6 Aşamalı <span className="text-molten">Mühendislik Protokolü.</span>
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[#F4F2EC]/60">
@@ -693,7 +693,7 @@ export const HomePage: React.FC = () => {
                     }`}
                   >
                     <span
-                      className={`font-[var(--font-poster)] text-3xl leading-none font-extrabold transition ${
+                      className={`font-poster text-3xl leading-none font-extrabold transition ${
                         active ? 'text-[var(--accent)]' : 'text-[#F4F2EC]/30 group-hover:text-white'
                       }`}
                     >
@@ -702,11 +702,11 @@ export const HomePage: React.FC = () => {
 
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="font-[var(--font-display)] text-sm font-bold text-[#F4F2EC] sm:text-base">
+                        <h3 className="font-display text-sm font-bold text-[#F4F2EC] sm:text-base">
                           {step.title}
                         </h3>
                         <span
-                          className={`border px-2 py-0.5 font-[var(--font-mono)] text-[9px] font-semibold tracking-wider ${
+                          className={`border px-2 py-0.5 font-mono text-[9px] font-semibold tracking-wider ${
                             active
                               ? 'border-[var(--diag)]/50 bg-[var(--diag)]/12 text-[var(--diag)]'
                               : 'border-white/12 text-[#F4F2EC]/45'
@@ -745,14 +745,14 @@ export const HomePage: React.FC = () => {
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
           <div className="mb-12 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <span className="font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
+              <span className="font-mono text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
                 FIG. 06 // SAHA TESLİMAT SERTİFİKALARI
               </span>
-              <h2 className="mt-2.5 font-[var(--font-display)] text-2xl font-extrabold text-[#F4F2EC] sm:text-4xl lg:text-[42px]">
+              <h2 className="mt-2.5 font-display text-2xl font-extrabold text-[#F4F2EC] sm:text-4xl lg:text-[42px]">
                 Kayseri’de Güvenenler.
               </h2>
             </div>
-            <div className="inline-flex items-center gap-2 border border-white/12 bg-black/55 px-3.5 py-2 font-[var(--font-mono)] text-[11px] text-[#F4F2EC]/70">
+            <div className="inline-flex items-center gap-2 border border-white/12 bg-black/55 px-3.5 py-2 font-mono text-[11px] text-[#F4F2EC]/70">
               <MapPin className="h-3.5 w-3.5 text-[var(--accent)]" />
               <span>TALAS • MELİKGAZİ • KOCASİNAN</span>
             </div>
@@ -765,7 +765,7 @@ export const HomePage: React.FC = () => {
                 className="flex flex-col justify-between bg-[#070709]/95 p-7 transition hover:bg-[#0D0D11]"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3.5 font-[var(--font-mono)] text-[10px]">
+                  <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3.5 font-mono text-[10px]">
                     <span className="text-[var(--accent-soft)]">
                       CERT // KYS-0{i + 1} — {t.tag}
                     </span>
@@ -778,10 +778,10 @@ export const HomePage: React.FC = () => {
                 </div>
 
                 <div className="mt-6 flex items-baseline justify-between pt-4">
-                  <div className="font-[var(--font-display)] text-base font-bold text-white">
+                  <div className="font-display text-base font-bold text-white">
                     {t.name}
                   </div>
-                  <div className="font-[var(--font-mono)] text-[10px] text-[#F4F2EC]/45">
+                  <div className="font-mono text-[10px] text-[#F4F2EC]/45">
                     {t.role}
                   </div>
                 </div>
@@ -799,10 +799,10 @@ export const HomePage: React.FC = () => {
           <div className="relative overflow-hidden border border-[var(--accent)]/45 bg-gradient-to-br from-[rgba(var(--accent-rgb),0.14)] via-[#09090C]/95 to-[#050506]/95 p-8 sm:p-14">
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
               <div className="lg:col-span-8">
-                <div className="font-[var(--font-mono)] text-[11px] tracking-[0.28em] text-[var(--accent-soft)]">
+                <div className="font-mono text-[11px] tracking-[0.28em] text-[var(--accent-soft)]">
                   FIG. 07 // KAYSERİ AYNI GÜN DESTEK &amp; DÜRÜST FİYAT
                 </div>
-                <h2 className="mt-3 font-[var(--font-display)] text-2xl leading-[1.08] font-extrabold text-[#F4F2EC] sm:text-4xl lg:text-[42px]">
+                <h2 className="mt-3 font-display text-2xl leading-[1.08] font-extrabold text-[#F4F2EC] sm:text-4xl lg:text-[42px]">
                   Hayalindeki Sistemi Kurmaya veya Cihazını Kurtarmaya Hazır mısın?
                 </h2>
                 <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#F4F2EC]/65 sm:text-base">
@@ -818,14 +818,14 @@ export const HomePage: React.FC = () => {
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="clip-blade flex items-center justify-center gap-2.5 bg-[#25D366] px-7 py-4 font-[var(--font-poster)] text-lg font-bold tracking-[0.16em] text-[#041A0D] transition hover:bg-[#2EE372]"
+                  className="clip-blade flex items-center justify-center gap-2.5 bg-[#25D366] px-7 py-4 font-poster text-lg font-bold tracking-[0.16em] text-[#041A0D] transition hover:bg-[#2EE372]"
                 >
                   <MessageCircle className="h-5 w-5" />
                   <span>WHATSAPP’TAN YAZ</span>
                 </a>
                 <a
                   href={BRAND.phoneHref}
-                  className="clip-notch-tr flex items-center justify-center gap-2.5 border border-white/20 bg-black/60 px-7 py-4 font-[var(--font-mono)] text-sm font-semibold text-white transition hover:border-[var(--accent)] hover:bg-[rgba(var(--accent-rgb),0.16)]"
+                  className="clip-notch-tr flex items-center justify-center gap-2.5 border border-white/20 bg-black/60 px-7 py-4 font-mono text-sm font-semibold text-white transition hover:border-[var(--accent)] hover:bg-[rgba(var(--accent-rgb),0.16)]"
                 >
                   <Phone className="h-4 w-4 text-[var(--accent)]" />
                   <span>{BRAND.phoneDisplay}</span>

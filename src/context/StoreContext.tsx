@@ -13,7 +13,10 @@ const LOCAL_STORE_KEY = 'tugonx_store_products_v1';
 const LOCAL_BUILDER_KEY = 'tugonx_builder_catalog_v1';
 const LOCAL_AUTH_KEY = 'tugonx_local_admin_auth_v1';
 const LOCAL_DEFAULT_ID = 'yonetim@tugonx.com';
-const LOCAL_FALLBACK_PASSWORD = 'tugonx2026';
+// SECURITY: The local preview password only exists in `npm run dev`.
+// In production builds this string is stripped from the JS bundle and local login is disabled.
+const IS_DEV = import.meta.env.DEV;
+const LOCAL_FALLBACK_PASSWORD = IS_DEV ? 'tugonx2026' : '';
 
 export type StorageMode = 'cloud' | 'local';
 
@@ -321,8 +324,12 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         // fall through to local preview auth
       }
 
+      if (!IS_DEV) {
+        return { ok: false, error: 'Sunucuya bağlanılamadı. Lütfen daha sonra tekrar deneyin.' };
+      }
       const local = loadLocalAuth();
       if (
+        local.password &&
         cleanId.toLowerCase() === local.identifier.trim().toLowerCase() &&
         cleanPwd === local.password
       ) {
@@ -382,7 +389,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       // fall through to local preview check
     }
 
-    if (clean === 'local-session') {
+    if (IS_DEV && clean === 'local-session') {
       const local = loadLocalAuth();
       return {
         ok: true,

@@ -100,7 +100,7 @@ export const MagneticCursor: React.FC = () => {
         }`}
       >
         {hasLabel ? (
-          <span className="font-[var(--font-mono)] text-[10px] font-semibold tracking-[0.16em]">
+          <span className="font-mono text-[10px] font-semibold tracking-[0.16em]">
             {cursorText}
           </span>
         ) : (

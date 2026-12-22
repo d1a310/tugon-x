@@ -36,7 +36,7 @@ export const ThermalSplitCompare: React.FC = () => {
   return (
     <div className="border border-[#0A0A0D]/15 bg-[#0A0A0D] text-[#F4F2EC] shadow-[0_28px_80px_-24px_rgba(10,10,13,0.4)]">
       {/* Top Instrument Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#0D0D10] px-4 py-3 font-[var(--font-mono)] text-[10px] tracking-[0.2em]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#0D0D10] px-4 py-3 font-mono text-[10px] tracking-[0.2em]">
         <span className="inline-flex items-center gap-2 text-[#FF4D00]">
           <Flame className="h-3.5 w-3.5" />
           <span>SOL: BAKIMSIZ / TERMAL DARBOĞAZ (91°C)</span>
@@ -70,7 +70,7 @@ export const ThermalSplitCompare: React.FC = () => {
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25" />
 
         {/* Right Side HUD Callouts */}
-        <div className="pointer-events-none absolute top-2.5 right-2.5 border border-[#00E599]/50 bg-black/85 px-2 py-1.5 font-[var(--font-mono)] text-[8px] sm:top-4 sm:right-4 sm:px-3 sm:py-2 sm:text-[10px]">
+        <div className="pointer-events-none absolute top-2.5 right-2.5 border border-[#00E599]/50 bg-black/85 px-2 py-1.5 font-mono text-[8px] sm:top-4 sm:right-4 sm:px-3 sm:py-2 sm:text-[10px]">
           <div className="text-[#00E599]">TUGON-X LAB</div>
           <div className="mt-0.5 text-xs font-bold text-white sm:text-base">61°C / 1650 RPM</div>
         </div>
@@ -97,7 +97,7 @@ export const ThermalSplitCompare: React.FC = () => {
           <div className="absolute inset-0 bg-[repeating-linear-gradient(0deg,rgba(255,60,0,0.08)_0px,rgba(255,60,0,0.08)_1px,transparent_1px,transparent_4px)]" />
 
           {/* Left Side Thermal Warning Callout */}
-          <div className="absolute top-2.5 left-2.5 border border-[#FF3B00] bg-black/88 px-2 py-1.5 font-[var(--font-mono)] text-[8px] sm:top-4 sm:left-4 sm:px-3 sm:py-2 sm:text-[10px]">
+          <div className="absolute top-2.5 left-2.5 border border-[#FF3B00] bg-black/88 px-2 py-1.5 font-mono text-[8px] sm:top-4 sm:left-4 sm:px-3 sm:py-2 sm:text-[10px]">
             <div className="text-[#FF3B00]">THROTTLING</div>
             <div className="mt-0.5 text-xs font-bold text-white sm:text-base">91°C / 3450 RPM</div>
           </div>
@@ -108,7 +108,7 @@ export const ThermalSplitCompare: React.FC = () => {
               <span className="animate-radar absolute inline-flex h-full w-full rounded-full bg-[#FF3B00]" />
               <span className="relative h-2 w-2 rounded-full bg-[#FF3B00]" />
             </span>
-            <span className="border border-[#FF3B00]/80 bg-black/90 px-2 py-0.5 font-[var(--font-mono)] text-[9px] text-[#FF7A1A]">
+            <span className="border border-[#FF3B00]/80 bg-black/90 px-2 py-0.5 font-mono text-[9px] text-[#FF7A1A]">
               HOTSPOT 107°C
             </span>
           </div>
@@ -129,11 +129,11 @@ export const ThermalSplitCompare: React.FC = () => {
       {/* Live Interpolated Telemetry Bar */}
       <div className="grid grid-cols-3 divide-x divide-white/10 border-t border-white/10 bg-[#0A0A0D]">
         <div className="px-3 py-3 sm:px-6 sm:py-3.5">
-          <div className="font-[var(--font-mono)] text-[8px] tracking-[0.14em] text-[#F4F2EC]/45 sm:text-[9px] sm:tracking-[0.2em]">
+          <div className="font-mono text-[8px] tracking-[0.14em] text-[#F4F2EC]/45 sm:text-[9px] sm:tracking-[0.2em]">
             ÇEKİRDEK
           </div>
           <div
-            className={`mt-0.5 font-[var(--font-poster)] text-xl font-bold sm:text-3xl ${
+            className={`mt-0.5 font-poster text-xl font-bold sm:text-3xl ${
               gpuTemp <= 70 ? 'text-[#00E599]' : 'text-[#FF3B00]'
             }`}
           >
@@ -141,18 +141,18 @@ export const ThermalSplitCompare: React.FC = () => {
           </div>
         </div>
         <div className="px-3 py-3 sm:px-6 sm:py-3.5">
-          <div className="font-[var(--font-mono)] text-[8px] tracking-[0.14em] text-[#F4F2EC]/45 sm:text-[9px] sm:tracking-[0.2em]">
+          <div className="font-mono text-[8px] tracking-[0.14em] text-[#F4F2EC]/45 sm:text-[9px] sm:tracking-[0.2em]">
             FAN DEVRİ
           </div>
-          <div className="mt-0.5 font-[var(--font-poster)] text-xl font-bold text-[#F4F2EC] sm:text-3xl">
+          <div className="mt-0.5 font-poster text-xl font-bold text-[#F4F2EC] sm:text-3xl">
             {fanRpm} RPM
           </div>
         </div>
         <div className="px-3 py-3 sm:px-6 sm:py-3.5">
-          <div className="font-[var(--font-mono)] text-[8px] tracking-[0.14em] text-[#F4F2EC]/45 sm:text-[9px] sm:tracking-[0.2em]">
+          <div className="font-mono text-[8px] tracking-[0.14em] text-[#F4F2EC]/45 sm:text-[9px] sm:tracking-[0.2em]">
             AKUSTİK
           </div>
-          <div className="mt-0.5 font-[var(--font-poster)] text-xl font-bold text-[#D9A066] sm:text-3xl">
+          <div className="mt-0.5 font-poster text-xl font-bold text-[#D9A066] sm:text-3xl">
             {dbNoise} dBA
           </div>
         </div>

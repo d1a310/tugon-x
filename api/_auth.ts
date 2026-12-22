@@ -57,7 +57,12 @@ export function getDefaultIdentifier(): string {
 
 export function getDefaultPassword(): string {
   const env = getEnv();
-  return (env.ADMIN_PASSWORD || 'tugonx2026').trim();
+  const fromEnv = (env.ADMIN_PASSWORD || '').trim();
+  if (fromEnv) return fromEnv;
+  // SECURITY: Never fall back to a hardcoded password on Vercel (preview/production).
+  // ADMIN_PASSWORD must be set in the Vercel project environment variables.
+  if (env.VERCEL || env.VERCEL_ENV || env.NODE_ENV === 'production') return '';
+  return 'tugonx2026';
 }
 
 export function normalizeIdentifier(val: string): string {
@@ -227,6 +232,7 @@ export async function verifyCredentials(
 
   const defId = getDefaultIdentifier();
   const defPwd = getDefaultPassword();
+  if (!defPwd) return { ok: false, identity: null };
   const idOk = safeEqual(normId, normalizeIdentifier(defId));
   const pwdOk = safeEqual(cleanPwd, defPwd);
   if (idOk && pwdOk) {

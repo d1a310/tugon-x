@@ -63,10 +63,10 @@ export const ContactPage: React.FC = () => {
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
         {/* Header */}
         <div className="max-w-3xl">
-          <span className="font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
+          <span className="font-mono text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
             07 // TUGON-X BİLGİSAYAR • KAYSERİ İLETİŞİM
           </span>
-          <h1 className="mt-2.5 font-[var(--font-display)] text-[26px] leading-[1.08] font-extrabold tracking-tight text-[#F4F2EC] sm:text-4xl lg:text-5xl">
+          <h1 className="mt-2.5 font-display text-[26px] leading-[1.08] font-extrabold tracking-tight text-[#F4F2EC] sm:text-4xl lg:text-5xl">
             Tek Hat, <span className="text-molten">Anında Mühendislik Desteği.</span>
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-[#F4F2EC]/60 sm:text-base">
@@ -80,26 +80,26 @@ export const ContactPage: React.FC = () => {
           {/* Phone */}
           <div className="bg-[#08080B]/95 p-7">
             <Phone className="h-5 w-5 text-[var(--accent)]" />
-            <p className="mt-4 font-[var(--font-mono)] text-[10px] tracking-[0.22em] text-[#F4F2EC]/45">
+            <p className="mt-4 font-mono text-[10px] tracking-[0.22em] text-[#F4F2EC]/45">
               DİREKT TELEFON HATTI
             </p>
             <a
               href={BRAND.phoneHref}
-              className="mt-1.5 block font-[var(--font-poster)] text-3xl font-bold tracking-wider text-white transition hover:text-[var(--accent)]"
+              className="mt-1.5 block font-poster text-3xl font-bold tracking-wider text-white transition hover:text-[var(--accent)]"
             >
               {BRAND.phoneDisplay}
             </a>
             <div className="mt-5 flex gap-2">
               <a
                 href={BRAND.phoneHref}
-                className="flex-1 bg-[var(--accent)] py-2.5 text-center font-[var(--font-poster)] text-sm font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC]"
+                className="flex-1 bg-[var(--accent)] py-2.5 text-center font-poster text-sm font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC]"
               >
                 HEMEN ARA
               </a>
               <button
                 type="button"
                 onClick={handleCopyPhone}
-                className="inline-flex items-center gap-1.5 border border-white/15 bg-white/[0.03] px-3.5 py-2.5 font-[var(--font-mono)] text-xs text-[#F4F2EC] transition hover:border-white/35"
+                className="inline-flex items-center gap-1.5 border border-white/15 bg-white/[0.03] px-3.5 py-2.5 font-mono text-xs text-[#F4F2EC] transition hover:border-white/35"
               >
                 {copiedPhone ? (
                   <>
@@ -119,10 +119,10 @@ export const ContactPage: React.FC = () => {
           {/* WhatsApp */}
           <div className="bg-[#08080B]/95 p-7">
             <MessageCircle className="h-5 w-5 text-[#25D366]" />
-            <p className="mt-4 font-[var(--font-mono)] text-[10px] tracking-[0.22em] text-[#F4F2EC]/45">
+            <p className="mt-4 font-mono text-[10px] tracking-[0.22em] text-[#F4F2EC]/45">
               7/24 WHATSAPP SİPARİŞ &amp; SERVİS
             </p>
-            <div className="mt-1.5 font-[var(--font-display)] text-xl font-bold text-[#F4F2EC]">
+            <div className="mt-1.5 font-display text-xl font-bold text-[#F4F2EC]">
               Hızlı Fotoğraf &amp; Fiyat Al
             </div>
             <p className="mt-1.5 text-xs text-[#F4F2EC]/55">
@@ -134,7 +134,7 @@ export const ContactPage: React.FC = () => {
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className="clip-notch-tr mt-5 flex w-full items-center justify-center gap-2 bg-[#25D366] py-2.5 font-[var(--font-poster)] text-sm font-bold tracking-[0.16em] text-[#041A0D] transition hover:bg-[#2EE372]"
+              className="clip-notch-tr mt-5 flex w-full items-center justify-center gap-2 bg-[#25D366] py-2.5 font-poster text-sm font-bold tracking-[0.16em] text-[#041A0D] transition hover:bg-[#2EE372]"
             >
               <MessageCircle className="h-4 w-4" />
               <span>WHATSAPP BAŞLAT</span>
@@ -144,10 +144,10 @@ export const ContactPage: React.FC = () => {
           {/* Location */}
           <div className="bg-[#08080B]/95 p-7">
             <MapPin className="h-5 w-5 text-[var(--accent)]" />
-            <p className="mt-4 font-[var(--font-mono)] text-[10px] tracking-[0.22em] text-[#F4F2EC]/45">
+            <p className="mt-4 font-mono text-[10px] tracking-[0.22em] text-[#F4F2EC]/45">
               KONUM &amp; ÇALIŞMA SAATLERİ
             </p>
-            <div className="mt-1.5 font-[var(--font-display)] text-xl font-bold text-[#F4F2EC]">
+            <div className="mt-1.5 font-display text-xl font-bold text-[#F4F2EC]">
               Kayseri / Merkez (38°43&apos;N)
             </div>
             <div className="mt-3 space-y-1.5 text-xs text-[#F4F2EC]/60">
@@ -169,7 +169,7 @@ export const ContactPage: React.FC = () => {
             onSubmit={handleCreateTicket}
             className="monolith-surface p-6 sm:p-8 lg:col-span-6"
           >
-            <h2 className="font-[var(--font-display)] text-2xl font-bold text-[#F4F2EC]">
+            <h2 className="font-display text-2xl font-bold text-[#F4F2EC]">
               Hızlı Teklif &amp; Servis Talebi Oluştur
             </h2>
             <p className="mt-1.5 text-xs text-[#F4F2EC]/55">
@@ -190,7 +190,7 @@ export const ContactPage: React.FC = () => {
             <div className="mt-6 space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                  <label className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
                     ADINIZ SOYADINIZ *
                   </label>
                   <input
@@ -203,7 +203,7 @@ export const ContactPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                  <label className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
                     TELEFON NUMARANIZ
                   </label>
                   <input
@@ -217,7 +217,7 @@ export const ContactPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="mb-1.5 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                <label className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
                   HİZMET KONUSU
                 </label>
                 <select
@@ -234,7 +234,7 @@ export const ContactPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="mb-1.5 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                <label className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
                   BÜTÇE, CİHAZ VEYA ARIZA DETAYI *
                 </label>
                 <textarea
@@ -249,7 +249,7 @@ export const ContactPage: React.FC = () => {
 
               <button
                 type="submit"
-                className="clip-notch-tr flex w-full items-center justify-center gap-2 bg-[var(--accent)] px-6 py-4 font-[var(--font-poster)] text-base font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC]"
+                className="clip-notch-tr flex w-full items-center justify-center gap-2 bg-[var(--accent)] px-6 py-4 font-poster text-base font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC]"
               >
                 <Send className="h-4.5 w-4.5" />
                 <span>TALEBİ OLUŞTUR &amp; WHATSAPP’A GÖNDER</span>
@@ -259,10 +259,10 @@ export const ContactPage: React.FC = () => {
 
           {/* FAQ Accordion */}
           <div className="lg:col-span-6">
-            <span className="font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.24em] text-[var(--accent-soft)]">
+            <span className="font-mono text-[11px] font-semibold tracking-[0.24em] text-[var(--accent-soft)]">
               // SIKÇA SORULAN SORULAR
             </span>
-            <h2 className="mt-2 font-[var(--font-display)] text-2xl font-extrabold text-[#F4F2EC] sm:text-3xl">
+            <h2 className="mt-2 font-display text-2xl font-extrabold text-[#F4F2EC] sm:text-3xl">
               Merak Edilen Her Şey
             </h2>
 
@@ -276,7 +276,7 @@ export const ContactPage: React.FC = () => {
                       onClick={() => setOpenFaq(isOpen ? null : idx)}
                       className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-white/[0.03]"
                     >
-                      <span className="font-[var(--font-display)] text-sm font-bold text-[#F4F2EC]">
+                      <span className="font-display text-sm font-bold text-[#F4F2EC]">
                         {item.q}
                       </span>
                       <ChevronDown

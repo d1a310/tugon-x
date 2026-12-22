@@ -85,7 +85,7 @@ export const Navbar: React.FC = () => {
       >
         {/* Ultra-thin Swiss Lab Telemetry Rail (Desktop) */}
         <div className="hidden border-b border-white/[0.06] bg-black/50 lg:block">
-          <div className="mx-auto flex h-8 max-w-[1440px] items-center justify-between px-6 font-[var(--font-mono)] text-[10px] tracking-[0.2em] text-[#F4F2EC]/55">
+          <div className="mx-auto flex h-8 max-w-[1440px] items-center justify-between px-6 font-mono text-[10px] tracking-[0.2em] text-[#F4F2EC]/55">
             <div className="flex items-center gap-4">
               <span className="inline-flex items-center gap-2 text-[#F4F2EC]/85">
                 <span className="relative flex h-1.5 w-1.5">
@@ -164,7 +164,7 @@ export const Navbar: React.FC = () => {
                 {({ isActive }) => (
                   <>
                     <span
-                      className={`font-[var(--font-mono)] text-[9px] transition ${
+                      className={`font-mono text-[9px] transition ${
                         isActive
                           ? 'text-[var(--accent)]'
                           : 'text-[#F4F2EC]/30 group-hover:text-[var(--accent)]'
@@ -172,7 +172,7 @@ export const Navbar: React.FC = () => {
                     >
                       {item.code}
                     </span>
-                    <span className="font-[var(--font-sans)] text-[13px] font-medium tracking-wide">
+                    <span className="font-sans text-[13px] font-medium tracking-wide">
                       {item.label}
                     </span>
                     {isActive && (
@@ -195,7 +195,7 @@ export const Navbar: React.FC = () => {
               onClick={cycleMode}
               title="Renk Temasını Değiştir"
               aria-label="Renk Temasını Değiştir"
-              className="inline-flex h-10 items-center gap-1.5 border border-white/15 bg-white/[0.04] px-2.5 font-[var(--font-mono)] text-[10px] tracking-wider text-[#F4F2EC] transition active:scale-95 lg:hidden"
+              className="inline-flex h-10 items-center gap-1.5 border border-white/15 bg-white/[0.04] px-2.5 font-mono text-[10px] tracking-wider text-[#F4F2EC] transition active:scale-95 lg:hidden"
             >
               <span
                 className="h-2.5 w-2.5 rounded-full"
@@ -209,7 +209,7 @@ export const Navbar: React.FC = () => {
 
             <a
               href={BRAND.phoneHref}
-              className="hidden items-center gap-2 border border-white/12 bg-white/[0.02] px-3 py-2 font-[var(--font-mono)] text-[11px] font-medium text-[#F4F2EC]/85 transition hover:border-[var(--accent)] hover:text-white md:inline-flex"
+              className="hidden items-center gap-2 border border-white/12 bg-white/[0.02] px-3 py-2 font-mono text-[11px] font-medium text-[#F4F2EC]/85 transition hover:border-[var(--accent)] hover:text-white md:inline-flex"
             >
               <Phone className="h-3.5 w-3.5 text-[var(--accent)]" />
               <span>{BRAND.phoneDisplay}</span>
@@ -220,13 +220,13 @@ export const Navbar: React.FC = () => {
               type="button"
               onClick={openDrawer}
               data-cursor="SEPET"
-              className="clip-notch-tr relative inline-flex h-10 items-center gap-2 border border-[var(--accent)]/65 bg-[rgba(var(--accent-rgb),0.14)] px-3.5 font-[var(--font-poster)] text-sm font-bold tracking-[0.14em] text-white transition hover:bg-[var(--accent)] hover:text-[#050506] sm:px-4"
+              className="clip-notch-tr relative inline-flex h-10 items-center gap-2 border border-[var(--accent)]/65 bg-[rgba(var(--accent-rgb),0.14)] px-3.5 font-poster text-sm font-bold tracking-[0.14em] text-white transition hover:bg-[var(--accent)] hover:text-[#050506] sm:px-4"
               aria-label="Sepeti Aç"
             >
               <ShoppingBag className="h-4 w-4" />
               <span className="hidden sm:inline">SEPET</span>
               <span
-                className={`flex h-5 min-w-5 items-center justify-center px-1 font-[var(--font-mono)] text-[10px] font-semibold ${
+                className={`flex h-5 min-w-5 items-center justify-center px-1 font-mono text-[10px] font-semibold ${
                   totalCount > 0 ? 'bg-[#F4F2EC] text-[#050506]' : 'bg-white/15 text-white'
                 }`}
               >
@@ -238,7 +238,7 @@ export const Navbar: React.FC = () => {
               href={quickWhatsApp}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden h-10 items-center gap-1.5 border border-[#25D366]/40 bg-[#25D366]/10 px-3 font-[var(--font-poster)] text-sm font-bold tracking-[0.14em] text-[#4ADE80] transition hover:bg-[#25D366] hover:text-[#04180C] sm:inline-flex"
+              className="hidden h-10 items-center gap-1.5 border border-[#25D366]/40 bg-[#25D366]/10 px-3 font-poster text-sm font-bold tracking-[0.14em] text-[#4ADE80] transition hover:bg-[#25D366] hover:text-[#04180C] sm:inline-flex"
             >
               <MessageCircle className="h-4 w-4" />
               <span className="hidden 2xl:inline">WHATSAPP</span>
@@ -269,7 +269,7 @@ export const Navbar: React.FC = () => {
           >
             {/* 4-Color Theme Grid for Mobile */}
             <div className="mb-6 border-b border-white/10 pb-5">
-              <span className="mb-2.5 block font-[var(--font-mono)] text-[10px] tracking-[0.22em] text-[#F4F2EC]/50">
+              <span className="mb-2.5 block font-mono text-[10px] tracking-[0.22em] text-[#F4F2EC]/50">
                 RENK &amp; MOTOR TEMASI SEÇ
               </span>
               <div className="grid grid-cols-2 gap-2">
@@ -281,7 +281,7 @@ export const Navbar: React.FC = () => {
                       key={key}
                       type="button"
                       onClick={() => setMode(key)}
-                      className={`flex items-center gap-2 border px-3 py-2.5 font-[var(--font-mono)] text-[11px] font-semibold transition ${
+                      className={`flex items-center gap-2 border px-3 py-2.5 font-mono text-[11px] font-semibold transition ${
                         active
                           ? 'border-[var(--accent)] bg-[var(--accent)] text-[#050506]'
                           : 'border-white/15 bg-white/[0.03] text-[#F4F2EC]/80'
@@ -314,14 +314,14 @@ export const Navbar: React.FC = () => {
                   }
                 >
                   <div className="flex items-baseline gap-4">
-                    <span className="font-[var(--font-mono)] text-xs text-[#F4F2EC]/40">
+                    <span className="font-mono text-xs text-[#F4F2EC]/40">
                       {item.code}
                     </span>
-                    <span className="font-[var(--font-display)] text-xl font-bold">
+                    <span className="font-display text-xl font-bold">
                       {item.label}
                     </span>
                   </div>
-                  <span className="font-[var(--font-mono)] text-sm">↗</span>
+                  <span className="font-mono text-sm">↗</span>
                 </NavLink>
               ))}
             </div>
@@ -329,7 +329,7 @@ export const Navbar: React.FC = () => {
             <div className="mt-7 grid grid-cols-2 gap-3 pt-4">
               <a
                 href={BRAND.phoneHref}
-                className="flex items-center justify-center gap-2 border border-white/15 bg-white/[0.04] py-3.5 font-[var(--font-mono)] text-xs font-semibold text-white"
+                className="flex items-center justify-center gap-2 border border-white/15 bg-white/[0.04] py-3.5 font-mono text-xs font-semibold text-white"
               >
                 <Phone className="h-4 w-4 text-[var(--accent)]" />
                 <span>{BRAND.phoneDisplay}</span>
@@ -338,7 +338,7 @@ export const Navbar: React.FC = () => {
                 href={quickWhatsApp}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 bg-[#25D366] py-3.5 font-[var(--font-poster)] text-sm font-bold tracking-[0.14em] text-[#051B0E]"
+                className="flex items-center justify-center gap-2 bg-[#25D366] py-3.5 font-poster text-sm font-bold tracking-[0.14em] text-[#051B0E]"
               >
                 <MessageCircle className="h-4 w-4" />
                 <span>WHATSAPP YAZ</span>

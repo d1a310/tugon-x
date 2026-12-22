@@ -75,10 +75,10 @@ export const TradePage: React.FC = () => {
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <span className="font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
+              <span className="font-mono text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
                 04 // KAYSERİ NAKİT ALIM, SATIM &amp; TAKAS MERKEZİ
               </span>
-              <h1 className="mt-2.5 font-[var(--font-display)] text-[26px] leading-[1.08] font-extrabold tracking-tight text-[#F4F2EC] sm:text-4xl lg:text-5xl">
+              <h1 className="mt-2.5 font-display text-[26px] leading-[1.08] font-extrabold tracking-tight text-[#F4F2EC] sm:text-4xl lg:text-5xl">
                 Değerinde Sat, <span className="text-molten">Güce Yüksel.</span>
               </h1>
               <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#F4F2EC]/60 sm:text-base">
@@ -96,7 +96,7 @@ export const TradePage: React.FC = () => {
                 ].map(({ icon: Icon, title, sub }) => (
                   <div key={title} className="bg-[#08080B]/95 p-4">
                     <Icon className="h-5 w-5 text-[var(--accent)]" />
-                    <div className="mt-2.5 font-[var(--font-display)] text-xs font-bold text-[#F4F2EC]">
+                    <div className="mt-2.5 font-display text-xs font-bold text-[#F4F2EC]">
                       {title}
                     </div>
                     <div className="mt-0.5 text-[11px] text-[#F4F2EC]/50">{sub}</div>
@@ -114,10 +114,10 @@ export const TradePage: React.FC = () => {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#050506] via-transparent to-transparent" />
                 <div className="absolute right-4 bottom-4 left-4 flex items-center justify-between border border-white/15 bg-black/85 px-4 py-3 backdrop-blur-md">
-                  <span className="font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/70">
+                  <span className="font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/70">
                     KAYSERİ ANINDA ALIM HATTI
                   </span>
-                  <span className="font-[var(--font-mono)] text-xs font-semibold text-[var(--accent-soft)]">
+                  <span className="font-mono text-xs font-semibold text-[var(--accent-soft)]">
                     {BRAND.phoneDisplay}
                   </span>
                 </div>
@@ -140,7 +140,7 @@ export const TradePage: React.FC = () => {
                 <RefreshCw className="h-5 w-5" />
               </div>
               <div>
-                <h2 className="font-[var(--font-display)] text-2xl font-bold text-[#F4F2EC]">
+                <h2 className="font-display text-2xl font-bold text-[#F4F2EC]">
                   Hızlı Değerleme &amp; Takas Formu
                 </h2>
                 <p className="text-xs text-[#F4F2EC]/55">
@@ -156,7 +156,7 @@ export const TradePage: React.FC = () => {
                   key={t}
                   type="button"
                   onClick={() => setDealType(t)}
-                  className={`border py-3 font-[var(--font-poster)] text-sm font-bold tracking-[0.16em] transition ${
+                  className={`border py-3 font-poster text-sm font-bold tracking-[0.16em] transition ${
                     dealType === t
                       ? 'border-[var(--accent)] bg-[var(--accent)] text-[#050506]'
                       : 'border-white/12 bg-black/60 text-[#F4F2EC]/60 hover:border-white/30'
@@ -169,7 +169,7 @@ export const TradePage: React.FC = () => {
 
             <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                <label className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
                   CİHAZ / PARÇA TÜRÜ
                 </label>
                 <select
@@ -186,7 +186,7 @@ export const TradePage: React.FC = () => {
               </div>
 
               <div>
-                <label className="mb-1.5 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                <label className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
                   KOZMETİK &amp; GARANTİ DURUMU
                 </label>
                 <select
@@ -204,7 +204,7 @@ export const TradePage: React.FC = () => {
             </div>
 
             <div className="mt-4">
-              <label className="mb-1.5 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+              <label className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
                 DONANIM ÖZELLİKLERİ / MODEL BİLGİSİ
               </label>
               <textarea
@@ -220,7 +220,7 @@ export const TradePage: React.FC = () => {
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               {dealType === 'Takas & Yükseltme' && (
                 <div>
-                  <label className="mb-1.5 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                  <label className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
                     GEÇMEK İSTEDİĞİNİZ ÜRÜN / SİSTEM
                   </label>
                   <input
@@ -234,7 +234,7 @@ export const TradePage: React.FC = () => {
               )}
 
               <div className={dealType === 'Nakit Satış' ? 'sm:col-span-2' : ''}>
-                <label className="mb-1.5 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                <label className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
                   AKLINIZDAKİ FİYAT (İSTEĞE BAĞLI)
                 </label>
                 <input
@@ -249,7 +249,7 @@ export const TradePage: React.FC = () => {
 
             <button
               type="submit"
-              className="clip-notch-tr mt-6 flex w-full items-center justify-center gap-2.5 bg-[#25D366] px-6 py-4 font-[var(--font-poster)] text-base font-bold tracking-[0.16em] text-[#041A0D] transition hover:bg-[#2EE372]"
+              className="clip-notch-tr mt-6 flex w-full items-center justify-center gap-2.5 bg-[#25D366] px-6 py-4 font-poster text-base font-bold tracking-[0.16em] text-[#041A0D] transition hover:bg-[#2EE372]"
             >
               <MessageCircle className="h-5 w-5" />
               <span>WHATSAPP’TAN ANINDA TEKLİF AL</span>
@@ -259,10 +259,10 @@ export const TradePage: React.FC = () => {
           {/* 3-Step Architectural Process */}
           <div className="flex flex-col justify-between gap-5 lg:col-span-5">
             <div className="monolith-plate p-6 sm:p-8">
-              <span className="font-[var(--font-mono)] text-[10px] font-semibold tracking-[0.24em] text-[var(--accent-soft)]">
+              <span className="font-mono text-[10px] font-semibold tracking-[0.24em] text-[var(--accent-soft)]">
                 // 3 ADIMDA NAKİT ALIM
               </span>
-              <h3 className="mt-2 font-[var(--font-display)] text-2xl font-bold text-[#F4F2EC]">
+              <h3 className="mt-2 font-display text-2xl font-bold text-[#F4F2EC]">
                 Süreç Nasıl İşler?
               </h3>
 
@@ -285,11 +285,11 @@ export const TradePage: React.FC = () => {
                   },
                 ].map((s) => (
                   <div key={s.step} className="flex gap-4 py-4 first:pt-0 last:pb-0">
-                    <span className="font-[var(--font-poster)] text-3xl leading-none font-extrabold text-[var(--accent)]">
+                    <span className="font-poster text-3xl leading-none font-extrabold text-[var(--accent)]">
                       {s.step}
                     </span>
                     <div>
-                      <h4 className="font-[var(--font-display)] text-sm font-bold text-[#F4F2EC]">
+                      <h4 className="font-display text-sm font-bold text-[#F4F2EC]">
                         {s.title}
                       </h4>
                       <p className="mt-1 text-xs leading-relaxed text-[#F4F2EC]/55">{s.desc}</p>
@@ -303,7 +303,7 @@ export const TradePage: React.FC = () => {
               <div className="flex items-start gap-3">
                 <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[var(--diag)]" />
                 <div>
-                  <h4 className="font-[var(--font-display)] text-sm font-bold text-[#F4F2EC]">
+                  <h4 className="font-display text-sm font-bold text-[#F4F2EC]">
                     Toplu Ofis &amp; İnternet Kafe Alımları
                   </h4>
                   <p className="mt-1 text-xs leading-relaxed text-[#F4F2EC]/70">
@@ -321,11 +321,11 @@ export const TradePage: React.FC = () => {
       {tradeStock.length > 0 && (
         <section className="mx-auto max-w-[1440px] px-4 pt-20 sm:px-6">
           <div className="mb-8">
-            <span className="inline-flex items-center gap-1.5 font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.22em] text-[var(--accent-soft)]">
+            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-[0.22em] text-[var(--accent-soft)]">
               <Sparkles className="h-3.5 w-3.5" />
               <span>TAKASA UYGUN GÜNCEL STOKLAR</span>
             </span>
-            <h2 className="mt-2 font-[var(--font-display)] text-2xl font-extrabold text-[#F4F2EC] sm:text-3xl">
+            <h2 className="mt-2 font-display text-2xl font-extrabold text-[#F4F2EC] sm:text-3xl">
               Sepete Ekle veya Eski Cihazınla Takas Et
             </h2>
           </div>

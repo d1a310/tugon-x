@@ -171,7 +171,7 @@ export const MonolithIntro: React.FC<MonolithIntroProps> = ({ visible, onComplet
             {/* Top Safe-Area Telemetry Bar */}
             <div
               style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}
-              className="relative z-10 flex items-center justify-between px-4 font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/65 sm:px-8 sm:tracking-[0.22em]"
+              className="relative z-10 flex items-center justify-between px-4 font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/65 sm:px-8 sm:tracking-[0.22em]"
             >
               <div className="flex items-center gap-2">
                 <span
@@ -225,7 +225,7 @@ export const MonolithIntro: React.FC<MonolithIntroProps> = ({ visible, onComplet
             {/* Bottom Safe-Area Registration + Integrated Skip Trigger (Zero Mobile Overlap) */}
             <div
               style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
-              className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-between border-t border-white/[0.08] px-4 pt-3.5 font-[var(--font-mono)] text-[10px] tracking-[0.16em] text-[#F4F2EC]/55 sm:px-8 sm:pt-4 sm:tracking-[0.2em]"
+              className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-between border-t border-white/[0.08] px-4 pt-3.5 font-mono text-[10px] tracking-[0.16em] text-[#F4F2EC]/55 sm:px-8 sm:pt-4 sm:tracking-[0.2em]"
             >
               <span>38°43&apos;N 35°29&apos;E</span>
               <span className="hidden sm:inline">
@@ -388,7 +388,7 @@ export const MonolithIntro: React.FC<MonolithIntroProps> = ({ visible, onComplet
                 initial={{ y: '110%', opacity: 0 }}
                 animate={{ y: '0%', opacity: 1 }}
                 transition={{ duration: 0.58, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-                className="font-[var(--font-display)] text-3xl font-extrabold tracking-[0.14em] text-[#F4F2EC] sm:text-5xl sm:tracking-[0.18em] md:text-6xl"
+                className="font-display text-3xl font-extrabold tracking-[0.14em] text-[#F4F2EC] sm:text-5xl sm:tracking-[0.18em] md:text-6xl"
                 style={{
                   textShadow: isIgnited
                     ? `0 0 32px rgba(${palette.rgb.join(',')}, 0.42)`
@@ -404,7 +404,7 @@ export const MonolithIntro: React.FC<MonolithIntroProps> = ({ visible, onComplet
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35, delay: 0.28 }}
-              className="mt-3.5 inline-flex items-center gap-2 border border-white/15 bg-black/85 px-3 py-1.5 font-[var(--font-mono)] text-[9px] tracking-[0.14em] text-[#F4F2EC]/85 sm:mt-4 sm:px-4 sm:text-[10px] sm:tracking-[0.22em]"
+              className="mt-3.5 inline-flex items-center gap-2 border border-white/15 bg-black/85 px-3 py-1.5 font-mono text-[9px] tracking-[0.14em] text-[#F4F2EC]/85 sm:mt-4 sm:px-4 sm:text-[10px] sm:tracking-[0.22em]"
             >
               <span
                 className="h-1.5 w-1.5 shrink-0"

@@ -267,10 +267,10 @@ export const BuildPcPage: React.FC = () => {
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <span className="font-[var(--font-mono)] text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
+              <span className="font-mono text-[11px] font-semibold tracking-[0.26em] text-[var(--accent-soft)]">
                 03 // İNTERAKTİF TUGON-X SİSTEM MİMARİ KONFİGÜRATÖRÜ
               </span>
-              <h1 className="mt-2.5 font-[var(--font-display)] text-[26px] leading-[1.08] font-extrabold tracking-tight text-[#F4F2EC] sm:text-4xl lg:text-5xl">
+              <h1 className="mt-2.5 font-display text-[26px] leading-[1.08] font-extrabold tracking-tight text-[#F4F2EC] sm:text-4xl lg:text-5xl">
                 Sıfır, Hibrit veya 2. El <span className="text-molten">Sistemini Kur.</span>
               </h1>
               <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#F4F2EC]/60 sm:text-base">
@@ -290,10 +290,10 @@ export const BuildPcPage: React.FC = () => {
                     onClick={() => applyPreset(p)}
                     className="border border-white/15 bg-black/55 px-3.5 py-2 text-left transition hover:border-[var(--accent)] hover:bg-[rgba(var(--accent-rgb),0.12)]"
                   >
-                    <div className="font-[var(--font-display)] text-xs font-bold text-[#F4F2EC]">
+                    <div className="font-display text-xs font-bold text-[#F4F2EC]">
                       {p.label}
                     </div>
-                    <div className="font-[var(--font-mono)] text-[10px] text-[#F4F2EC]/45">
+                    <div className="font-mono text-[10px] text-[#F4F2EC]/45">
                       {p.tag}
                     </div>
                   </button>
@@ -309,7 +309,7 @@ export const BuildPcPage: React.FC = () => {
                   className="aspect-[16/10] w-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#050506] via-transparent to-transparent" />
-                <div className="absolute inset-x-3 bottom-3 flex items-center gap-2 border border-[var(--diag)]/45 bg-black/88 px-3 py-1.5 font-[var(--font-mono)] text-[9px] text-[var(--diag)] sm:right-auto sm:left-4 sm:text-[10px]">
+                <div className="absolute inset-x-3 bottom-3 flex items-center gap-2 border border-[var(--diag)]/45 bg-black/88 px-3 py-1.5 font-mono text-[9px] text-[var(--diag)] sm:right-auto sm:left-4 sm:text-[10px]">
                   <Sparkles className="h-3.5 w-3.5 shrink-0" />
                   <span>ÜCRETSİZ MONTAJ + BIOS + XMP/EXPO + 2 SAAT OCCT</span>
                 </div>
@@ -356,12 +356,12 @@ export const BuildPcPage: React.FC = () => {
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-[var(--font-mono)] text-[10px] tracking-[0.2em] text-[var(--accent-soft)]">
+                  <span className="font-mono text-[10px] tracking-[0.2em] text-[var(--accent-soft)]">
                     {m.code}
                   </span>
                   {active && <CheckCircle2 className="h-4.5 w-4.5 text-[var(--accent)]" />}
                 </div>
-                <div className="mt-1.5 font-[var(--font-display)] text-base font-bold text-[#F4F2EC]">
+                <div className="mt-1.5 font-display text-base font-bold text-[#F4F2EC]">
                   {m.title}
                 </div>
                 <p className="mt-1 text-xs text-[#F4F2EC]/55">{m.desc}</p>
@@ -381,15 +381,15 @@ export const BuildPcPage: React.FC = () => {
                 <div key={key} className="monolith-plate p-5 sm:p-6">
                   <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3.5">
                     <div className="flex items-center gap-3">
-                      <span className="font-[var(--font-poster)] text-2xl font-bold text-[var(--accent)]">
+                      <span className="font-poster text-2xl font-bold text-[var(--accent)]">
                         {code}
                       </span>
                       <Icon className="h-4 w-4 text-[#F4F2EC]/60" />
-                      <h2 className="font-[var(--font-display)] text-base font-bold text-[#F4F2EC]">
+                      <h2 className="font-display text-base font-bold text-[#F4F2EC]">
                         {title}
                       </h2>
                     </div>
-                    <span className="font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/45">
+                    <span className="font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/45">
                       {mode === 'HIBRIT' && (key === 'gpu' || key === 'cpu')
                         ? 'TESTLİ 2. EL'
                         : mode === '2EL'
@@ -399,7 +399,7 @@ export const BuildPcPage: React.FC = () => {
                   </div>
 
                   {list.length === 0 ? (
-                    <div className="border border-white/10 bg-black/45 px-4 py-6 text-center font-[var(--font-mono)] text-xs text-[#F4F2EC]/50">
+                    <div className="border border-white/10 bg-black/45 px-4 py-6 text-center font-mono text-xs text-[#F4F2EC]/50">
                       Bu kategoride şu an listelenmiş parça yok — WhatsApp’tan özel tedarik
                       sorabilirsiniz.
                     </div>
@@ -425,14 +425,14 @@ export const BuildPcPage: React.FC = () => {
                         >
                           <div className="flex items-start justify-between gap-2">
                             <span
-                              className={`font-[var(--font-display)] text-sm font-bold ${
+                              className={`font-display text-sm font-bold ${
                                 isOut ? 'text-[#F4F2EC]/55 line-through' : 'text-[#F4F2EC]'
                               }`}
                             >
                               {opt.label}
                             </span>
                             {isOut ? (
-                              <span className="inline-flex shrink-0 items-center gap-1 border border-red-500/60 bg-red-500/15 px-1.5 py-0.5 font-[var(--font-mono)] text-[9px] font-bold text-red-300">
+                              <span className="inline-flex shrink-0 items-center gap-1 border border-red-500/60 bg-red-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-red-300">
                                 <Ban className="h-2.5 w-2.5" />
                                 TÜKENDİ
                               </span>
@@ -443,7 +443,7 @@ export const BuildPcPage: React.FC = () => {
                             )}
                           </div>
                           <p className="mt-1 text-[11px] text-[#F4F2EC]/55">{opt.sublabel}</p>
-                          <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2 font-[var(--font-mono)] text-xs">
+                          <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2 font-mono text-xs">
                             <span className="text-[#F4F2EC]/40">{opt.watts}W</span>
                             <span
                               className={`font-semibold ${
@@ -468,19 +468,19 @@ export const BuildPcPage: React.FC = () => {
             <div className="monolith-surface sticky top-28 p-6">
               <div className="flex items-center justify-between border-b border-white/10 pb-4">
                 <div>
-                  <span className="font-[var(--font-mono)] text-[10px] tracking-[0.2em] text-[var(--accent-soft)]">
+                  <span className="font-mono text-[10px] tracking-[0.2em] text-[var(--accent-soft)]">
                     CANLI MİMARİ ÖZETİ
                   </span>
-                  <h3 className="mt-0.5 font-[var(--font-display)] text-xl font-bold text-white">
+                  <h3 className="mt-0.5 font-display text-xl font-bold text-white">
                     {modeLabel}
                   </h3>
                 </div>
                 {summary.hasOutOfStock ? (
-                  <span className="border border-red-500/55 bg-red-500/15 px-2.5 py-1 font-[var(--font-mono)] text-[10px] font-semibold text-red-300">
+                  <span className="border border-red-500/55 bg-red-500/15 px-2.5 py-1 font-mono text-[10px] font-semibold text-red-300">
                     STOK EKSİK
                   </span>
                 ) : (
-                  <span className="border border-[var(--diag)]/45 bg-[var(--diag)]/12 px-2.5 py-1 font-[var(--font-mono)] text-[10px] font-semibold text-[var(--diag)]">
+                  <span className="border border-[var(--diag)]/45 bg-[var(--diag)]/12 px-2.5 py-1 font-mono text-[10px] font-semibold text-[var(--diag)]">
                     UYUMLU ✓
                   </span>
                 )}
@@ -511,10 +511,10 @@ export const BuildPcPage: React.FC = () => {
                     />
                   </svg>
                   <div className="absolute text-center">
-                    <div className="font-[var(--font-poster)] text-2xl leading-none font-bold text-white">
+                    <div className="font-poster text-2xl leading-none font-bold text-white">
                       {summary.perfIndex}
                     </div>
-                    <div className="font-[var(--font-mono)] text-[8px] tracking-widest text-[#F4F2EC]/50">
+                    <div className="font-mono text-[8px] tracking-widest text-[#F4F2EC]/50">
                       GÜÇ SKORU
                     </div>
                   </div>
@@ -522,19 +522,19 @@ export const BuildPcPage: React.FC = () => {
 
                 <div className="flex-1 space-y-2.5">
                   <div>
-                    <div className="flex items-center gap-1 font-[var(--font-mono)] text-[9px] tracking-[0.18em] text-[#F4F2EC]/45">
+                    <div className="flex items-center gap-1 font-mono text-[9px] tracking-[0.18em] text-[#F4F2EC]/45">
                       <Zap className="h-3 w-3 text-[var(--accent)]" />
                       <span>TAHMİNİ TÜKETİM</span>
                     </div>
-                    <div className="font-[var(--font-poster)] text-2xl leading-tight font-bold text-white">
+                    <div className="font-poster text-2xl leading-tight font-bold text-white">
                       ~{summary.totalWatts}W
                     </div>
                   </div>
                   <div>
-                    <div className="font-[var(--font-mono)] text-[9px] tracking-[0.18em] text-[#F4F2EC]/45">
+                    <div className="font-mono text-[9px] tracking-[0.18em] text-[#F4F2EC]/45">
                       ÖNERİLEN PSU
                     </div>
-                    <div className="font-[var(--font-mono)] text-xs font-semibold text-[var(--diag)]">
+                    <div className="font-mono text-xs font-semibold text-[var(--diag)]">
                       {summary.recommendedPsu}
                     </div>
                   </div>
@@ -552,7 +552,7 @@ export const BuildPcPage: React.FC = () => {
                   ['Kasa/PSU', summary.picked.cooling.label],
                 ].map(([k, v]) => (
                   <div key={k} className="flex items-start justify-between gap-3 py-2">
-                    <span className="shrink-0 font-[var(--font-mono)] text-[10px] text-[#F4F2EC]/45">
+                    <span className="shrink-0 font-mono text-[10px] text-[#F4F2EC]/45">
                       {k}
                     </span>
                     <span className="text-right font-medium text-[#F4F2EC]">{v}</span>
@@ -562,7 +562,7 @@ export const BuildPcPage: React.FC = () => {
 
               {/* Dynamic FPS Gauges */}
               <div className="mt-5 space-y-3 border border-white/10 bg-black/55 p-4">
-                <p className="font-[var(--font-mono)] text-[10px] tracking-[0.2em] text-[#F4F2EC]/50">
+                <p className="font-mono text-[10px] tracking-[0.2em] text-[#F4F2EC]/50">
                   TAHMİNİ OYUN &amp; RENDER TELEMETRİSİ
                 </p>
                 {[
@@ -590,7 +590,7 @@ export const BuildPcPage: React.FC = () => {
                   <div key={bar.name}>
                     <div className="mb-1 flex justify-between text-[11px]">
                       <span className="text-[#F4F2EC]/60">{bar.name}</span>
-                      <span className="font-[var(--font-mono)] font-semibold text-white">
+                      <span className="font-mono font-semibold text-white">
                         {bar.val}
                       </span>
                     </div>
@@ -607,16 +607,16 @@ export const BuildPcPage: React.FC = () => {
               {/* Pricing & Checkout */}
               <div className="mt-6 border-t border-white/10 pt-5">
                 {summary.savings > 0 && (
-                  <div className="mb-2.5 inline-flex items-center gap-1.5 border border-[var(--diag)]/35 bg-[var(--diag)]/10 px-3 py-1 font-[var(--font-mono)] text-[10px] font-semibold text-[var(--diag)]">
+                  <div className="mb-2.5 inline-flex items-center gap-1.5 border border-[var(--diag)]/35 bg-[var(--diag)]/10 px-3 py-1 font-mono text-[10px] font-semibold text-[var(--diag)]">
                     SIFIRA GÖRE TASARRUF: {formatTRY(summary.savings)}
                   </div>
                 )}
 
                 <div className="flex items-baseline justify-between">
-                  <span className="font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/50">
+                  <span className="font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/50">
                     TAHMİNİ TOPLAM
                   </span>
-                  <span className="font-[var(--font-poster)] text-4xl font-bold text-white">
+                  <span className="font-poster text-4xl font-bold text-white">
                     {formatTRY(summary.totalPrice)}
                   </span>
                 </div>
@@ -629,7 +629,7 @@ export const BuildPcPage: React.FC = () => {
                     type="button"
                     disabled={summary.hasOutOfStock}
                     onClick={handleAddBuildToCart}
-                    className="clip-notch-tr flex w-full items-center justify-center gap-2 bg-[var(--accent)] px-5 py-3.5 font-[var(--font-poster)] text-base font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC] disabled:cursor-not-allowed disabled:bg-white/15 disabled:text-[#F4F2EC]/45"
+                    className="clip-notch-tr flex w-full items-center justify-center gap-2 bg-[var(--accent)] px-5 py-3.5 font-poster text-base font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC] disabled:cursor-not-allowed disabled:bg-white/15 disabled:text-[#F4F2EC]/45"
                   >
                     {summary.hasOutOfStock ? (
                       <>
@@ -653,7 +653,7 @@ export const BuildPcPage: React.FC = () => {
                     href={directWhatsAppUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex w-full items-center justify-center gap-2 border border-[#25D366]/45 bg-[#25D366]/10 px-5 py-3 font-[var(--font-poster)] text-sm font-bold tracking-[0.16em] text-[#4ADE80] transition hover:bg-[#25D366] hover:text-[#041A0D]"
+                    className="flex w-full items-center justify-center gap-2 border border-[#25D366]/45 bg-[#25D366]/10 px-5 py-3 font-poster text-sm font-bold tracking-[0.16em] text-[#4ADE80] transition hover:bg-[#25D366] hover:text-[#041A0D]"
                   >
                     <MessageCircle className="h-4 w-4" />
                     <span>DİREKT WHATSAPP’TAN FİYAT AL</span>

@@ -821,7 +821,7 @@ export const AdminPage: React.FC = () => {
   if (checkingSession) {
     return (
       <div className="flex min-h-screen items-center justify-center px-4 pt-32 pb-20">
-        <div className="monolith-surface flex items-center gap-3.5 px-6 py-5 font-[var(--font-mono)] text-xs text-[#F4F2EC]/75">
+        <div className="monolith-surface flex items-center gap-3.5 px-6 py-5 font-mono text-xs text-[#F4F2EC]/75">
           <RefreshCw className="h-4 w-4 animate-spin text-[var(--accent)]" />
           <span>YÖNETİCİ OTURUMU DOĞRULANIYOR...</span>
         </div>
@@ -841,10 +841,10 @@ export const AdminPage: React.FC = () => {
               <Lock className="h-5 w-5" />
             </div>
             <div>
-              <span className="font-[var(--font-mono)] text-[10px] tracking-[0.22em] text-[var(--accent-soft)]">
+              <span className="font-mono text-[10px] tracking-[0.22em] text-[var(--accent-soft)]">
                 TUGON-X // YETKİLİ GİRİŞİ
               </span>
-              <h1 className="font-[var(--font-display)] text-2xl font-extrabold text-[#F4F2EC]">
+              <h1 className="font-display text-2xl font-extrabold text-[#F4F2EC]">
                 Mağaza &amp; PC Topla Yönetimi
               </h1>
             </div>
@@ -858,7 +858,7 @@ export const AdminPage: React.FC = () => {
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
             <div>
-              <label className="mb-1.5 block font-[var(--font-mono)] text-[10px] tracking-[0.2em] text-[#F4F2EC]/55">
+              <label className="mb-1.5 block font-mono text-[10px] tracking-[0.2em] text-[#F4F2EC]/55">
                 YÖNETİCİ GMAIL VEYA ID
               </label>
               <div className="relative">
@@ -871,13 +871,13 @@ export const AdminPage: React.FC = () => {
                   value={loginIdInput}
                   onChange={(e) => setLoginIdInput(e.target.value)}
                   placeholder="ornek@gmail.com veya yönetici ID"
-                  className="w-full border border-white/15 bg-black/70 py-3.5 pr-4 pl-10 font-[var(--font-mono)] text-sm text-white placeholder:text-[#F4F2EC]/30 focus:border-[var(--accent)] focus:outline-none"
+                  className="w-full border border-white/15 bg-black/70 py-3.5 pr-4 pl-10 font-mono text-sm text-white placeholder:text-[#F4F2EC]/30 focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1.5 block font-[var(--font-mono)] text-[10px] tracking-[0.2em] text-[#F4F2EC]/55">
+              <label className="mb-1.5 block font-mono text-[10px] tracking-[0.2em] text-[#F4F2EC]/55">
                 YÖNETİCİ ŞİFRESİ
               </label>
               <div className="relative">
@@ -889,7 +889,7 @@ export const AdminPage: React.FC = () => {
                   value={loginPasswordInput}
                   onChange={(e) => setLoginPasswordInput(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full border border-white/15 bg-black/70 py-3.5 pr-11 pl-10 font-[var(--font-mono)] text-sm text-white placeholder:text-[#F4F2EC]/30 focus:border-[var(--accent)] focus:outline-none"
+                  className="w-full border border-white/15 bg-black/70 py-3.5 pr-11 pl-10 font-mono text-sm text-white placeholder:text-[#F4F2EC]/30 focus:border-[var(--accent)] focus:outline-none"
                 />
                 <button
                   type="button"
@@ -912,13 +912,13 @@ export const AdminPage: React.FC = () => {
             <button
               type="submit"
               disabled={loginBusy}
-              className="clip-notch-tr w-full bg-[var(--accent)] py-3.5 font-[var(--font-poster)] text-base font-bold tracking-[0.18em] text-[#050506] transition hover:bg-[#F4F2EC] disabled:opacity-60"
+              className="clip-notch-tr w-full bg-[var(--accent)] py-3.5 font-poster text-base font-bold tracking-[0.18em] text-[#050506] transition hover:bg-[#F4F2EC] disabled:opacity-60"
             >
               {loginBusy ? 'DOĞRULANIYOR...' : 'PANELE GİRİŞ YAP'}
             </button>
           </form>
 
-          <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4 font-[var(--font-mono)] text-[10px] text-[#F4F2EC]/45">
+          <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4 font-mono text-[10px] text-[#F4F2EC]/45">
             <span>PBKDF2 ŞİFRELİ KORUMA</span>
             <Link to="/magaza" className="transition hover:text-white">
               ← Mağazaya Dön
@@ -941,26 +941,26 @@ export const AdminPage: React.FC = () => {
         <div className="flex flex-col justify-between gap-5 border-b border-white/10 pb-8 lg:flex-row lg:items-end">
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="font-[var(--font-mono)] text-[10px] font-semibold tracking-[0.24em] text-[var(--accent-soft)]">
+              <span className="font-mono text-[10px] font-semibold tracking-[0.24em] text-[var(--accent-soft)]">
                 TUGON-X // ENVANTER KONTROL MERKEZİ
               </span>
               {storageMode === 'cloud' ? (
-                <span className="inline-flex items-center gap-1.5 border border-[#00E599]/45 bg-[#00E599]/12 px-2.5 py-0.5 font-[var(--font-mono)] text-[10px] font-semibold text-[#00E599]">
+                <span className="inline-flex items-center gap-1.5 border border-[#00E599]/45 bg-[#00E599]/12 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#00E599]">
                   <Cloud className="h-3 w-3" />
                   <span>BULUT SENKRON AKTİF</span>
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 border border-amber-400/50 bg-amber-400/12 px-2.5 py-0.5 font-[var(--font-mono)] text-[10px] font-semibold text-amber-300">
+                <span className="inline-flex items-center gap-1.5 border border-amber-400/50 bg-amber-400/12 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-amber-300">
                   <HardDrive className="h-3 w-3" />
                   <span>YEREL ÖNİZLEME MODU</span>
                 </span>
               )}
-              <span className="inline-flex items-center gap-1.5 border border-white/12 bg-white/[0.03] px-2.5 py-0.5 font-[var(--font-mono)] text-[10px] text-[#F4F2EC]/70">
+              <span className="inline-flex items-center gap-1.5 border border-white/12 bg-white/[0.03] px-2.5 py-0.5 font-mono text-[10px] text-[#F4F2EC]/70">
                 <Mail className="h-3 w-3 text-[var(--accent-soft)]" />
                 <span>{accountInfo.identifier}</span>
               </span>
             </div>
-            <h1 className="mt-2 font-[var(--font-display)] text-[26px] leading-[1.08] font-extrabold text-[#F4F2EC] sm:text-4xl lg:text-5xl">
+            <h1 className="mt-2 font-display text-[26px] leading-[1.08] font-extrabold text-[#F4F2EC] sm:text-4xl lg:text-5xl">
               Mağaza &amp; PC Topla <span className="text-molten">Yönetimi.</span>
             </h1>
           </div>
@@ -970,7 +970,7 @@ export const AdminPage: React.FC = () => {
               <button
                 type="button"
                 onClick={openNewProductEditor}
-                className="clip-notch-tr inline-flex items-center gap-2 bg-[var(--accent)] px-5 py-3 font-[var(--font-poster)] text-sm font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC]"
+                className="clip-notch-tr inline-flex items-center gap-2 bg-[var(--accent)] px-5 py-3 font-poster text-sm font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC]"
               >
                 <Plus className="h-4.5 w-4.5" />
                 <span>MAĞAZAYA YENİ ÜRÜN EKLE</span>
@@ -981,7 +981,7 @@ export const AdminPage: React.FC = () => {
               <button
                 type="button"
                 onClick={openNewPartEditor}
-                className="clip-notch-tr inline-flex items-center gap-2 bg-[var(--accent)] px-5 py-3 font-[var(--font-poster)] text-sm font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC]"
+                className="clip-notch-tr inline-flex items-center gap-2 bg-[var(--accent)] px-5 py-3 font-poster text-sm font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC]"
               >
                 <Plus className="h-4.5 w-4.5" />
                 <span>PC TOPLA’YA YENİ PARÇA EKLE</span>
@@ -990,7 +990,7 @@ export const AdminPage: React.FC = () => {
 
             <Link
               to={activeTab === 'builder' ? '/toplama-pc' : '/magaza'}
-              className="inline-flex items-center gap-1.5 border border-white/15 bg-black/60 px-4 py-3 font-[var(--font-mono)] text-xs text-[#F4F2EC] transition hover:border-[var(--accent)]"
+              className="inline-flex items-center gap-1.5 border border-white/15 bg-black/60 px-4 py-3 font-mono text-xs text-[#F4F2EC] transition hover:border-[var(--accent)]"
             >
               <span>{activeTab === 'builder' ? 'PC TOPLA’YI GÖR' : 'MAĞAZAYI GÖR'}</span>
               <ExternalLink className="h-3.5 w-3.5" />
@@ -1001,7 +1001,7 @@ export const AdminPage: React.FC = () => {
               onClick={handleManualRefresh}
               disabled={refreshing || loading}
               title="Buluttan güncel stokları yenile"
-              className="inline-flex items-center gap-1.5 border border-white/15 bg-black/60 px-3.5 py-3 font-[var(--font-mono)] text-xs text-[#F4F2EC]/80 transition hover:border-[var(--accent)] hover:text-white disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 border border-white/15 bg-black/60 px-3.5 py-3 font-mono text-xs text-[#F4F2EC]/80 transition hover:border-[var(--accent)] hover:text-white disabled:opacity-50"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${refreshing || loading ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">YENİLE</span>
@@ -1010,7 +1010,7 @@ export const AdminPage: React.FC = () => {
             <button
               type="button"
               onClick={() => handleLogout(undefined, true)}
-              className="inline-flex items-center gap-1.5 border border-white/15 bg-white/[0.03] px-3.5 py-3 font-[var(--font-mono)] text-xs text-[#F4F2EC]/70 transition hover:border-red-500/60 hover:text-red-300"
+              className="inline-flex items-center gap-1.5 border border-white/15 bg-white/[0.03] px-3.5 py-3 font-mono text-xs text-[#F4F2EC]/70 transition hover:border-red-500/60 hover:text-red-300"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span>ÇIKIŞ</span>
@@ -1040,15 +1040,15 @@ export const AdminPage: React.FC = () => {
                 <ShoppingBag className="h-5 w-5" />
               </div>
               <div>
-                <div className="font-[var(--font-mono)] text-[9px] tracking-[0.18em] text-[var(--accent-soft)] sm:text-[10px]">
+                <div className="font-mono text-[9px] tracking-[0.18em] text-[var(--accent-soft)] sm:text-[10px]">
                   01 // VİTRİN &amp; MAĞAZA
                 </div>
-                <div className="font-[var(--font-display)] text-base font-bold text-white sm:text-lg">
+                <div className="font-display text-base font-bold text-white sm:text-lg">
                   Mağaza Ürünleri ({storeStats.total})
                 </div>
               </div>
             </div>
-            <span className="hidden font-[var(--font-mono)] text-xs text-[#F4F2EC]/55 xl:inline">
+            <span className="hidden font-mono text-xs text-[#F4F2EC]/55 xl:inline">
               {storeStats.inStock} stokta • {storeStats.soldOut} tükendi
             </span>
           </button>
@@ -1073,15 +1073,15 @@ export const AdminPage: React.FC = () => {
                 <Cpu className="h-5 w-5" />
               </div>
               <div>
-                <div className="font-[var(--font-mono)] text-[9px] tracking-[0.18em] text-[var(--accent-soft)] sm:text-[10px]">
+                <div className="font-mono text-[9px] tracking-[0.18em] text-[var(--accent-soft)] sm:text-[10px]">
                   02 // SİSTEM SİHİRBAZI
                 </div>
-                <div className="font-[var(--font-display)] text-base font-bold text-white sm:text-lg">
+                <div className="font-display text-base font-bold text-white sm:text-lg">
                   PC Topla Parçaları ({builderStats.total})
                 </div>
               </div>
             </div>
-            <span className="hidden font-[var(--font-mono)] text-xs text-[#F4F2EC]/55 xl:inline">
+            <span className="hidden font-mono text-xs text-[#F4F2EC]/55 xl:inline">
               {builderStats.inStock} stokta • {builderStats.soldOut} tükendi
             </span>
           </button>
@@ -1116,15 +1116,15 @@ export const AdminPage: React.FC = () => {
                 )}
               </div>
               <div className="min-w-0">
-                <div className="font-[var(--font-mono)] text-[9px] tracking-[0.18em] text-[var(--accent-soft)] sm:text-[10px]">
+                <div className="font-mono text-[9px] tracking-[0.18em] text-[var(--accent-soft)] sm:text-[10px]">
                   03 // YETKİLİ HESAP
                 </div>
-                <div className="font-[var(--font-display)] text-base font-bold text-white sm:text-lg">
+                <div className="font-display text-base font-bold text-white sm:text-lg">
                   Gmail / ID &amp; Şifre
                 </div>
               </div>
             </div>
-            <span className="hidden font-[var(--font-mono)] text-[10px] text-[#F4F2EC]/55 xl:inline">
+            <span className="hidden font-mono text-[10px] text-[#F4F2EC]/55 xl:inline">
               {accountInfo.customized ? 'KİŞİSEL' : 'İLK KURULUM'}
             </span>
           </button>
@@ -1158,7 +1158,7 @@ export const AdminPage: React.FC = () => {
               className="pointer-events-none fixed inset-x-4 z-[140] flex justify-center"
             >
               <div
-                className={`flex max-w-md items-center gap-2.5 border px-4 py-3 font-[var(--font-mono)] text-xs shadow-[0_20px_50px_rgba(0,0,0,0.85)] ${
+                className={`flex max-w-md items-center gap-2.5 border px-4 py-3 font-mono text-xs shadow-[0_20px_50px_rgba(0,0,0,0.85)] ${
                   statusNotice.type === 'ok'
                     ? 'border-[#00E599]/65 bg-[#07150F]/95 text-[#00E599]'
                     : 'border-red-500/65 bg-[#1B090B]/95 text-red-200'
@@ -1202,7 +1202,7 @@ export const AdminPage: React.FC = () => {
                     key={tab.id}
                     type="button"
                     onClick={() => setStockFilter(tab.id as 'ALL' | 'IN_STOCK' | 'SOLD_OUT')}
-                    className={`border px-3 py-2 font-[var(--font-mono)] text-[10px] font-semibold tracking-wider transition ${
+                    className={`border px-3 py-2 font-mono text-[10px] font-semibold tracking-wider transition ${
                       stockFilter === tab.id
                         ? 'border-[var(--accent)] bg-[var(--accent)] text-[#050506]'
                         : 'border-white/12 bg-black/60 text-[#F4F2EC]/65 hover:text-white'
@@ -1216,7 +1216,7 @@ export const AdminPage: React.FC = () => {
                   type="button"
                   onClick={handleResetStoreDefaults}
                   title="Varsayılan kataloğu geri yükle"
-                  className="inline-flex items-center gap-1 border border-white/12 bg-black/60 px-3 py-2 font-[var(--font-mono)] text-[10px] text-[#F4F2EC]/55 transition hover:border-white/30 hover:text-white"
+                  className="inline-flex items-center gap-1 border border-white/12 bg-black/60 px-3 py-2 font-mono text-[10px] text-[#F4F2EC]/55 transition hover:border-white/30 hover:text-white"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span className="hidden md:inline">VARSAYILAN</span>
@@ -1228,7 +1228,7 @@ export const AdminPage: React.FC = () => {
               {filteredProducts.length === 0 ? (
                 <div className="monolith-plate p-10 text-center">
                   <Package className="mx-auto h-8 w-8 text-[#F4F2EC]/35" />
-                  <p className="mt-3 font-[var(--font-display)] text-lg font-bold text-[#F4F2EC]">
+                  <p className="mt-3 font-display text-lg font-bold text-[#F4F2EC]">
                     Listelenecek ürün bulunamadı
                   </p>
                 </div>
@@ -1256,29 +1256,29 @@ export const AdminPage: React.FC = () => {
                             }`}
                           />
                           {isSoldOut && (
-                            <span className="absolute inset-x-0 bottom-0 bg-red-600 py-0.5 text-center font-[var(--font-mono)] text-[8px] font-bold tracking-widest text-white">
+                            <span className="absolute inset-x-0 bottom-0 bg-red-600 py-0.5 text-center font-mono text-[8px] font-bold tracking-widest text-white">
                               TÜKENDİ
                             </span>
                           )}
                         </div>
 
                         <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-2 font-[var(--font-mono)] text-[10px]">
+                          <div className="flex flex-wrap items-center gap-2 font-mono text-[10px]">
                             <span className="text-[var(--accent-soft)]">{item.code}</span>
                             <span className="text-white/20">/</span>
                             <span className="text-[#F4F2EC]/55">{item.category}</span>
                             <span className="text-white/20">/</span>
                             <span className="text-[#F4F2EC]/70">{item.condition}</span>
                           </div>
-                          <h3 className="mt-0.5 truncate font-[var(--font-display)] text-base font-bold text-[#F4F2EC]">
+                          <h3 className="mt-0.5 truncate font-display text-base font-bold text-[#F4F2EC]">
                             {item.name}
                           </h3>
                           <div className="mt-1 flex items-baseline gap-2.5">
-                            <span className="font-[var(--font-poster)] text-2xl font-bold text-white">
+                            <span className="font-poster text-2xl font-bold text-white">
                               {formatTRY(item.price)}
                             </span>
                             {item.oldPrice && (
-                              <span className="font-[var(--font-mono)] text-xs text-[#F4F2EC]/35 line-through">
+                              <span className="font-mono text-xs text-[#F4F2EC]/35 line-through">
                                 {formatTRY(item.oldPrice)}
                               </span>
                             )}
@@ -1292,7 +1292,7 @@ export const AdminPage: React.FC = () => {
                             type="button"
                             disabled={isBusy}
                             onClick={() => handleQuickStock(item.id, 'STOKTA • KAYSERİ')}
-                            className={`px-3 py-2 font-[var(--font-mono)] text-[10px] font-semibold tracking-wider transition ${
+                            className={`px-3 py-2 font-mono text-[10px] font-semibold tracking-wider transition ${
                               isNormalStock
                                 ? 'bg-[#00E599] text-[#050506]'
                                 : 'text-[#F4F2EC]/55 hover:text-white'
@@ -1304,7 +1304,7 @@ export const AdminPage: React.FC = () => {
                             type="button"
                             disabled={isBusy}
                             onClick={() => handleQuickStock(item.id, 'SON 1 ADET')}
-                            className={`px-3 py-2 font-[var(--font-mono)] text-[10px] font-semibold tracking-wider transition ${
+                            className={`px-3 py-2 font-mono text-[10px] font-semibold tracking-wider transition ${
                               isLastOne
                                 ? 'bg-amber-400 text-[#050506]'
                                 : 'text-[#F4F2EC]/55 hover:text-white'
@@ -1316,7 +1316,7 @@ export const AdminPage: React.FC = () => {
                             type="button"
                             disabled={isBusy}
                             onClick={() => handleQuickStock(item.id, 'TÜKENDİ')}
-                            className={`px-3 py-2 font-[var(--font-mono)] text-[10px] font-semibold tracking-wider transition ${
+                            className={`px-3 py-2 font-mono text-[10px] font-semibold tracking-wider transition ${
                               isSoldOut
                                 ? 'bg-red-500 text-white'
                                 : 'text-[#F4F2EC]/55 hover:text-red-300'
@@ -1330,7 +1330,7 @@ export const AdminPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => openEditProductEditor(item)}
-                            className="inline-flex items-center gap-1.5 border border-white/15 bg-white/[0.03] px-3 py-2 font-[var(--font-mono)] text-[10px] font-semibold text-[#F4F2EC] transition hover:border-[var(--accent)] hover:text-white"
+                            className="inline-flex items-center gap-1.5 border border-white/15 bg-white/[0.03] px-3 py-2 font-mono text-[10px] font-semibold text-[#F4F2EC] transition hover:border-[var(--accent)] hover:text-white"
                           >
                             <Edit3 className="h-3.5 w-3.5" />
                             <span>DÜZENLE</span>
@@ -1341,7 +1341,7 @@ export const AdminPage: React.FC = () => {
                               type="button"
                               disabled={isBusy}
                               onClick={() => handleDeleteProduct(item.id)}
-                              className="inline-flex items-center gap-1 border border-red-500 bg-red-500 px-3 py-2 font-[var(--font-mono)] text-[10px] font-bold text-white"
+                              className="inline-flex items-center gap-1 border border-red-500 bg-red-500 px-3 py-2 font-mono text-[10px] font-bold text-white"
                             >
                               <Check className="h-3.5 w-3.5" />
                               <span>SİL ONAY</span>
@@ -1382,7 +1382,7 @@ export const AdminPage: React.FC = () => {
                       key={cat.key}
                       type="button"
                       onClick={() => setBuilderCategory(cat.key)}
-                      className={`inline-flex items-center gap-2 border px-3.5 py-2 font-[var(--font-mono)] text-[11px] font-semibold tracking-wider transition ${
+                      className={`inline-flex items-center gap-2 border px-3.5 py-2 font-mono text-[11px] font-semibold tracking-wider transition ${
                         active
                           ? 'border-[var(--accent)] bg-[var(--accent)] text-[#050506]'
                           : 'border-white/12 bg-black/60 text-[#F4F2EC]/65 hover:border-white/30 hover:text-white'
@@ -1404,7 +1404,7 @@ export const AdminPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleResetBuilderDefaults}
-                className="inline-flex items-center gap-1.5 border border-white/12 bg-black/60 px-3 py-2 font-[var(--font-mono)] text-[10px] text-[#F4F2EC]/55 transition hover:border-white/30 hover:text-white"
+                className="inline-flex items-center gap-1.5 border border-white/12 bg-black/60 px-3 py-2 font-mono text-[10px] text-[#F4F2EC]/55 transition hover:border-white/30 hover:text-white"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>VARSAYILAN PARÇALAR</span>
@@ -1416,7 +1416,7 @@ export const AdminPage: React.FC = () => {
               {activeBuilderList.length === 0 ? (
                 <div className="monolith-plate p-10 text-center">
                   <Cpu className="mx-auto h-8 w-8 text-[#F4F2EC]/35" />
-                  <p className="mt-3 font-[var(--font-display)] text-lg font-bold text-[#F4F2EC]">
+                  <p className="mt-3 font-display text-lg font-bold text-[#F4F2EC]">
                     Bu kategoride parça yok — yukarıdan yeni parça ekleyin
                   </p>
                 </div>
@@ -1433,7 +1433,7 @@ export const AdminPage: React.FC = () => {
                       }`}
                     >
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2 font-[var(--font-mono)] text-[10px]">
+                        <div className="flex flex-wrap items-center gap-2 font-mono text-[10px]">
                           <span className="text-[var(--accent-soft)]">
                             {BUILDER_CATEGORIES.find((c) => c.key === builderCategory)?.label.toUpperCase()}
                           </span>
@@ -1444,7 +1444,7 @@ export const AdminPage: React.FC = () => {
                         </div>
 
                         <h3
-                          className={`mt-1 font-[var(--font-display)] text-base font-bold ${
+                          className={`mt-1 font-display text-base font-bold ${
                             isInStock ? 'text-[#F4F2EC]' : 'text-[#F4F2EC]/55 line-through'
                           }`}
                         >
@@ -1452,7 +1452,7 @@ export const AdminPage: React.FC = () => {
                         </h3>
                         <p className="text-xs text-[#F4F2EC]/55">{part.sublabel}</p>
 
-                        <div className="mt-2 flex flex-wrap items-center gap-4 font-[var(--font-mono)] text-xs">
+                        <div className="mt-2 flex flex-wrap items-center gap-4 font-mono text-xs">
                           <span className="text-[#F4F2EC]">
                             Sıfır: <strong className="text-white">{formatTRY(part.priceNew)}</strong>
                           </span>
@@ -1471,7 +1471,7 @@ export const AdminPage: React.FC = () => {
                             type="button"
                             disabled={isBusy}
                             onClick={() => handleTogglePartStock(part.id, true)}
-                            className={`px-3.5 py-2 font-[var(--font-mono)] text-[10px] font-semibold tracking-wider transition ${
+                            className={`px-3.5 py-2 font-mono text-[10px] font-semibold tracking-wider transition ${
                               isInStock
                                 ? 'bg-[#00E599] text-[#050506]'
                                 : 'text-[#F4F2EC]/55 hover:text-white'
@@ -1483,7 +1483,7 @@ export const AdminPage: React.FC = () => {
                             type="button"
                             disabled={isBusy}
                             onClick={() => handleTogglePartStock(part.id, false)}
-                            className={`px-3.5 py-2 font-[var(--font-mono)] text-[10px] font-semibold tracking-wider transition ${
+                            className={`px-3.5 py-2 font-mono text-[10px] font-semibold tracking-wider transition ${
                               !isInStock
                                 ? 'bg-red-500 text-white'
                                 : 'text-[#F4F2EC]/55 hover:text-red-300'
@@ -1497,7 +1497,7 @@ export const AdminPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => openEditPartEditor(part)}
-                            className="inline-flex items-center gap-1.5 border border-white/15 bg-white/[0.03] px-3 py-2 font-[var(--font-mono)] text-[10px] font-semibold text-[#F4F2EC] transition hover:border-[var(--accent)] hover:text-white"
+                            className="inline-flex items-center gap-1.5 border border-white/15 bg-white/[0.03] px-3 py-2 font-mono text-[10px] font-semibold text-[#F4F2EC] transition hover:border-[var(--accent)] hover:text-white"
                           >
                             <Edit3 className="h-3.5 w-3.5" />
                             <span>DÜZENLE</span>
@@ -1508,7 +1508,7 @@ export const AdminPage: React.FC = () => {
                               type="button"
                               disabled={isBusy}
                               onClick={() => handleDeletePart(part.id)}
-                              className="inline-flex items-center gap-1 border border-red-500 bg-red-500 px-3 py-2 font-[var(--font-mono)] text-[10px] font-bold text-white"
+                              className="inline-flex items-center gap-1 border border-red-500 bg-red-500 px-3 py-2 font-mono text-[10px] font-bold text-white"
                             >
                               <Check className="h-3.5 w-3.5" />
                               <span>SİL ONAY</span>
@@ -1546,10 +1546,10 @@ export const AdminPage: React.FC = () => {
                     <ShieldCheck className="h-5 w-5" />
                   </div>
                   <div>
-                    <span className="font-[var(--font-mono)] text-[10px] tracking-[0.2em] text-[var(--accent-soft)]">
+                    <span className="font-mono text-[10px] tracking-[0.2em] text-[var(--accent-soft)]">
                       AKTİF YETKİLİ HESAP
                     </span>
-                    <h2 className="font-[var(--font-display)] text-lg font-bold text-white">
+                    <h2 className="font-display text-lg font-bold text-white">
                       Giriş Kimliği &amp; Güvenlik
                     </h2>
                   </div>
@@ -1557,31 +1557,31 @@ export const AdminPage: React.FC = () => {
 
                 <div className="mt-5 space-y-3.5 text-xs">
                   <div className="border border-white/10 bg-black/55 p-3.5">
-                    <div className="font-[var(--font-mono)] text-[9px] tracking-[0.2em] text-[#F4F2EC]/45">
+                    <div className="font-mono text-[9px] tracking-[0.2em] text-[#F4F2EC]/45">
                       AKTİF GİRİŞ KİMLİĞİ (GMAIL / ID)
                     </div>
-                    <div className="mt-1 break-all font-[var(--font-mono)] text-sm font-semibold text-white">
+                    <div className="mt-1 break-all font-mono text-sm font-semibold text-white">
                       {accountInfo.identifier}
                     </div>
                   </div>
 
                   <div className="border border-white/10 bg-black/55 p-3.5">
-                    <div className="font-[var(--font-mono)] text-[9px] tracking-[0.2em] text-[#F4F2EC]/45">
+                    <div className="font-mono text-[9px] tracking-[0.2em] text-[#F4F2EC]/45">
                       GÜVENLİK DURUMU
                     </div>
                     {accountInfo.customized ? (
-                      <div className="mt-1.5 flex items-center gap-2 font-[var(--font-mono)] text-xs font-semibold text-[#00E599]">
+                      <div className="mt-1.5 flex items-center gap-2 font-mono text-xs font-semibold text-[#00E599]">
                         <CheckCircle2 className="h-4 w-4 shrink-0" />
                         <span>KİŞİSELLEŞTİRİLDİ • PBKDF2-SHA256 ŞİFRELİ</span>
                       </div>
                     ) : (
-                      <div className="mt-1.5 flex items-center gap-2 font-[var(--font-mono)] text-xs font-semibold text-amber-300">
+                      <div className="mt-1.5 flex items-center gap-2 font-mono text-xs font-semibold text-amber-300">
                         <AlertCircle className="h-4 w-4 shrink-0" />
                         <span>İLK KURULUM BİLGİSİ — KENDİ BİLGİNİZİ BELİRLEYİN</span>
                       </div>
                     )}
                     {accountInfo.updatedAt && (
-                      <div className="mt-1.5 font-[var(--font-mono)] text-[10px] text-[#F4F2EC]/45">
+                      <div className="mt-1.5 font-mono text-[10px] text-[#F4F2EC]/45">
                         Son güncelleme:{' '}
                         {new Date(accountInfo.updatedAt).toLocaleString('tr-TR', {
                           dateStyle: 'medium',
@@ -1618,10 +1618,10 @@ export const AdminPage: React.FC = () => {
               className="monolith-surface p-6 sm:p-8 lg:col-span-7"
             >
               <div className="border-b border-white/10 pb-5">
-                <span className="font-[var(--font-mono)] text-[10px] tracking-[0.22em] text-[var(--accent-soft)]">
+                <span className="font-mono text-[10px] tracking-[0.22em] text-[var(--accent-soft)]">
                   YÖNETİCİ KİMLİK &amp; ŞİFRE DEĞİŞTİRME
                 </span>
-                <h2 className="mt-1 font-[var(--font-display)] text-xl font-bold text-white sm:text-2xl">
+                <h2 className="mt-1 font-display text-xl font-bold text-white sm:text-2xl">
                   Gmail / ID ve Şifreni Güncelle
                 </h2>
                 <p className="mt-1.5 text-xs text-[#F4F2EC]/55">
@@ -1651,7 +1651,7 @@ export const AdminPage: React.FC = () => {
               <div className="mt-6 space-y-5">
                 {/* Step 1: Current Password Confirmation */}
                 <div>
-                  <label className="mb-1.5 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/60">
+                  <label className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/60">
                     1. MEVCUT ŞİFRENİZ (GÜVENLİK ONAYI) *
                   </label>
                   <div className="relative">
@@ -1663,7 +1663,7 @@ export const AdminPage: React.FC = () => {
                       value={secCurrentPwd}
                       onChange={(e) => setSecCurrentPwd(e.target.value)}
                       placeholder="Şu an giriş yaptığınız şifreyi yazın"
-                      className="w-full border border-white/15 bg-black/70 py-3 pr-11 pl-10 font-[var(--font-mono)] text-sm text-white placeholder:text-[#F4F2EC]/30 focus:border-[var(--accent)] focus:outline-none"
+                      className="w-full border border-white/15 bg-black/70 py-3 pr-11 pl-10 font-mono text-sm text-white placeholder:text-[#F4F2EC]/30 focus:border-[var(--accent)] focus:outline-none"
                     />
                     <button
                       type="button"
@@ -1682,7 +1682,7 @@ export const AdminPage: React.FC = () => {
 
                 {/* Step 2: New Gmail or Custom ID */}
                 <div>
-                  <label className="mb-1.5 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/60">
+                  <label className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/60">
                     2. YENİ YÖNETİCİ GMAIL VEYA ID *
                   </label>
                   <div className="relative">
@@ -1694,7 +1694,7 @@ export const AdminPage: React.FC = () => {
                       value={secNewIdentifier}
                       onChange={(e) => setSecNewIdentifier(e.target.value)}
                       placeholder="Örn: tugonxkayseri@gmail.com veya tugonx_patron"
-                      className="w-full border border-white/15 bg-black/70 py-3 pr-4 pl-10 font-[var(--font-mono)] text-sm text-white placeholder:text-[#F4F2EC]/30 focus:border-[var(--accent)] focus:outline-none"
+                      className="w-full border border-white/15 bg-black/70 py-3 pr-4 pl-10 font-mono text-sm text-white placeholder:text-[#F4F2EC]/30 focus:border-[var(--accent)] focus:outline-none"
                     />
                   </div>
                   <p className="mt-1.5 text-[11px] text-[#F4F2EC]/45">
@@ -1706,7 +1706,7 @@ export const AdminPage: React.FC = () => {
                 {/* Step 3: New Password + Confirm */}
                 <div className="grid grid-cols-1 gap-4 border-t border-white/10 pt-5 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1.5 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/60">
+                    <label className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/60">
                       3. YENİ ŞİFRE (DEĞİŞTİRMEK İÇİN)
                     </label>
                     <div className="relative">
@@ -1717,7 +1717,7 @@ export const AdminPage: React.FC = () => {
                         value={secNewPwd}
                         onChange={(e) => setSecNewPwd(e.target.value)}
                         placeholder="En az 6 karakter (opsiyonel)"
-                        className="w-full border border-white/15 bg-black/70 py-3 pr-11 pl-10 font-[var(--font-mono)] text-sm text-white placeholder:text-[#F4F2EC]/30 focus:border-[var(--accent)] focus:outline-none"
+                        className="w-full border border-white/15 bg-black/70 py-3 pr-11 pl-10 font-mono text-sm text-white placeholder:text-[#F4F2EC]/30 focus:border-[var(--accent)] focus:outline-none"
                       />
                       <button
                         type="button"
@@ -1735,7 +1735,7 @@ export const AdminPage: React.FC = () => {
 
                     {secNewPwd && (
                       <div className="mt-2">
-                        <div className="mb-1 flex items-center justify-between font-[var(--font-mono)] text-[9px]">
+                        <div className="mb-1 flex items-center justify-between font-mono text-[9px]">
                           <span className="text-[#F4F2EC]/45">ŞİFRE GÜCÜ</span>
                           <span style={{ color: pwdStrength.color }} className="font-semibold">
                             {pwdStrength.label}
@@ -1755,7 +1755,7 @@ export const AdminPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/60">
+                    <label className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/60">
                       4. YENİ ŞİFRE (TEKRAR)
                     </label>
                     <input
@@ -1765,10 +1765,10 @@ export const AdminPage: React.FC = () => {
                       value={secConfirmPwd}
                       onChange={(e) => setSecConfirmPwd(e.target.value)}
                       placeholder="Yeni şifreyi tekrar girin"
-                      className="w-full border border-white/15 bg-black/70 px-4 py-3 font-[var(--font-mono)] text-sm text-white placeholder:text-[#F4F2EC]/30 focus:border-[var(--accent)] focus:outline-none"
+                      className="w-full border border-white/15 bg-black/70 px-4 py-3 font-mono text-sm text-white placeholder:text-[#F4F2EC]/30 focus:border-[var(--accent)] focus:outline-none"
                     />
                     {secConfirmPwd && secNewPwd !== secConfirmPwd && (
-                      <p className="mt-1.5 font-[var(--font-mono)] text-[10px] text-red-400">
+                      <p className="mt-1.5 font-mono text-[10px] text-red-400">
                         Şifreler eşleşmiyor
                       </p>
                     )}
@@ -1776,13 +1776,13 @@ export const AdminPage: React.FC = () => {
                 </div>
 
                 <div className="flex flex-col justify-between gap-3 border-t border-white/10 pt-5 sm:flex-row sm:items-center">
-                  <span className="font-[var(--font-mono)] text-[10px] text-[#F4F2EC]/45">
+                  <span className="font-mono text-[10px] text-[#F4F2EC]/45">
                     Şifre alanı boş bırakılırsa mevcut şifreniz korunur.
                   </span>
                   <button
                     type="submit"
                     disabled={savingSecurity}
-                    className="clip-notch-tr inline-flex items-center justify-center gap-2 bg-[var(--accent)] px-6 py-3.5 font-[var(--font-poster)] text-base font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC] disabled:opacity-60"
+                    className="clip-notch-tr inline-flex items-center justify-center gap-2 bg-[var(--accent)] px-6 py-3.5 font-poster text-base font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC] disabled:opacity-60"
                   >
                     <ShieldCheck className="h-4.5 w-4.5" />
                     <span>
@@ -1818,10 +1818,10 @@ export const AdminPage: React.FC = () => {
               {/* Fixed Non-Scrolling Header */}
               <div className="flex shrink-0 items-center justify-between gap-4 border-b border-white/10 bg-[#050507] px-5 py-4 sm:px-6">
                 <div className="min-w-0 flex-1">
-                  <span className="block font-[var(--font-mono)] text-[10px] tracking-[0.2em] text-[var(--accent-soft)]">
+                  <span className="block font-mono text-[10px] tracking-[0.2em] text-[var(--accent-soft)]">
                     {form.id ? 'ÜRÜN GÜNCELLE' : 'YENİ MAĞAZA ÜRÜNÜ'}
                   </span>
-                  <h2 className="mt-0.5 truncate font-[var(--font-display)] text-lg font-bold text-white sm:text-xl">
+                  <h2 className="mt-0.5 truncate font-display text-lg font-bold text-white sm:text-xl">
                     {form.id ? form.name : 'Mağazaya Yeni Ürün Ekle'}
                   </h2>
                 </div>
@@ -1842,7 +1842,7 @@ export const AdminPage: React.FC = () => {
               >
                 <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain p-5 sm:p-6">
               <div className="border border-white/12 bg-black/50 p-4">
-                <label className="block font-[var(--font-mono)] text-[10px] tracking-[0.2em] text-[#F4F2EC]/60">
+                <label className="block font-mono text-[10px] tracking-[0.2em] text-[#F4F2EC]/60">
                   ÜRÜN FOTOĞRAFI (TELEFON/PC’DEN YÜKLE VEYA HAZIR SEÇ)
                 </label>
 
@@ -1854,7 +1854,7 @@ export const AdminPage: React.FC = () => {
                   />
 
                   <div className="flex-1 space-y-2.5">
-                    <label className="inline-flex cursor-pointer items-center gap-2 border border-[var(--accent)]/60 bg-[rgba(var(--accent-rgb),0.14)] px-4 py-2 font-[var(--font-mono)] text-[11px] font-semibold text-white transition hover:bg-[var(--accent)] hover:text-[#050506]">
+                    <label className="inline-flex cursor-pointer items-center gap-2 border border-[var(--accent)]/60 bg-[rgba(var(--accent-rgb),0.14)] px-4 py-2 font-mono text-[11px] font-semibold text-white transition hover:bg-[var(--accent)] hover:text-[#050506]">
                       <ImagePlus className="h-4 w-4" />
                       <span>
                         {uploadingPhoto ? 'OPTİMİZE EDİLİYOR...' : 'FOTOĞRAF YÜKLE (GALERİ / PC)'}
@@ -1873,7 +1873,7 @@ export const AdminPage: React.FC = () => {
                           key={img.url}
                           type="button"
                           onClick={() => setForm((prev) => ({ ...prev, image: img.url }))}
-                          className={`border px-2 py-1 font-[var(--font-mono)] text-[9px] transition ${
+                          className={`border px-2 py-1 font-mono text-[9px] transition ${
                             form.image === img.url
                               ? 'border-[var(--accent)] bg-[var(--accent)] font-semibold text-[#050506]'
                               : 'border-white/12 bg-black/60 text-[#F4F2EC]/60 hover:text-white'
@@ -1889,7 +1889,7 @@ export const AdminPage: React.FC = () => {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                  <label className="mb-1 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
                     ÜRÜN ADI *
                   </label>
                   <input
@@ -1902,21 +1902,21 @@ export const AdminPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                  <label className="mb-1 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
                     ÜRÜN KODU
                   </label>
                   <input
                     type="text"
                     value={form.code}
                     onChange={(e) => setForm((p) => ({ ...p, code: e.target.value }))}
-                    className="w-full border border-white/12 bg-black/70 px-3.5 py-2.5 font-[var(--font-mono)] text-sm text-white focus:border-[var(--accent)] focus:outline-none"
+                    className="w-full border border-white/12 bg-black/70 px-3.5 py-2.5 font-mono text-sm text-white focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="mb-1 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                  <label className="mb-1 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
                     KATEGORİ
                   </label>
                   <select
@@ -1935,7 +1935,7 @@ export const AdminPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="mb-1 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                  <label className="mb-1 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
                     DURUM
                   </label>
                   <select
@@ -1954,7 +1954,7 @@ export const AdminPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="mb-1 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                  <label className="mb-1 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
                     STOK DURUMU
                   </label>
                   <select
@@ -1975,7 +1975,7 @@ export const AdminPage: React.FC = () => {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="mb-1 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                  <label className="mb-1 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
                     SATIŞ FİYATI (₺) *
                   </label>
                   <input
@@ -1985,12 +1985,12 @@ export const AdminPage: React.FC = () => {
                     value={form.price}
                     onChange={(e) => setForm((p) => ({ ...p, price: e.target.value }))}
                     placeholder="28500"
-                    className="w-full border border-white/12 bg-black/70 px-3.5 py-2.5 font-[var(--font-mono)] text-sm text-white focus:border-[var(--accent)] focus:outline-none"
+                    className="w-full border border-white/12 bg-black/70 px-3.5 py-2.5 font-mono text-sm text-white focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                  <label className="mb-1 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
                     ESKİ FİYAT (İNDİRİM İÇİN)
                   </label>
                   <input
@@ -1999,12 +1999,12 @@ export const AdminPage: React.FC = () => {
                     value={form.oldPrice}
                     onChange={(e) => setForm((p) => ({ ...p, oldPrice: e.target.value }))}
                     placeholder="Opsiyonel"
-                    className="w-full border border-white/12 bg-black/70 px-3.5 py-2.5 font-[var(--font-mono)] text-sm text-white focus:border-[var(--accent)] focus:outline-none"
+                    className="w-full border border-white/12 bg-black/70 px-3.5 py-2.5 font-mono text-sm text-white focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                  <label className="mb-1 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
                     ROZET ETİKETİ
                   </label>
                   <input
@@ -2018,7 +2018,7 @@ export const AdminPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="mb-1 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                <label className="mb-1 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
                   KISA ÖZET (KART ÜZERİNDE GÖRÜNÜR)
                 </label>
                 <input
@@ -2031,20 +2031,20 @@ export const AdminPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="mb-1 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                <label className="mb-1 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
                   DETAYLI ÖZELLİKLER (HER SATIRA “ETİKET: DEĞER” YAZIN)
                 </label>
                 <textarea
                   rows={4}
                   value={form.specsText}
                   onChange={(e) => setForm((p) => ({ ...p, specsText: e.target.value }))}
-                  className="w-full border border-white/12 bg-black/70 px-3.5 py-2.5 font-[var(--font-mono)] text-xs text-white focus:border-[var(--accent)] focus:outline-none"
+                  className="w-full border border-white/12 bg-black/70 px-3.5 py-2.5 font-mono text-xs text-white focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="mb-1 block font-[var(--font-mono)] text-[10px] tracking-[0.16em] text-[#F4F2EC]/55">
+                  <label className="mb-1 block font-mono text-[10px] tracking-[0.16em] text-[#F4F2EC]/55">
                     SICAKLIK NOTU
                   </label>
                   <input
@@ -2055,7 +2055,7 @@ export const AdminPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-[var(--font-mono)] text-[10px] tracking-[0.16em] text-[#F4F2EC]/55">
+                  <label className="mb-1 block font-mono text-[10px] tracking-[0.16em] text-[#F4F2EC]/55">
                     TEST SONUCU
                   </label>
                   <input
@@ -2066,7 +2066,7 @@ export const AdminPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-[var(--font-mono)] text-[10px] tracking-[0.16em] text-[#F4F2EC]/55">
+                  <label className="mb-1 block font-mono text-[10px] tracking-[0.16em] text-[#F4F2EC]/55">
                     GARANTİ
                   </label>
                   <input
@@ -2106,14 +2106,14 @@ export const AdminPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setEditorOpen(false)}
-                    className="border border-white/15 px-5 py-3 font-[var(--font-mono)] text-xs text-[#F4F2EC]/70 transition hover:text-white"
+                    className="border border-white/15 px-5 py-3 font-mono text-xs text-[#F4F2EC]/70 transition hover:text-white"
                   >
                     İPTAL
                   </button>
                   <button
                     type="submit"
                     disabled={savingForm}
-                    className="clip-notch-tr bg-[var(--accent)] px-6 py-3 font-[var(--font-poster)] text-base font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC] disabled:opacity-60"
+                    className="clip-notch-tr bg-[var(--accent)] px-6 py-3 font-poster text-base font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC] disabled:opacity-60"
                   >
                     {savingForm
                       ? 'KAYDEDİLİYOR...'
@@ -2150,10 +2150,10 @@ export const AdminPage: React.FC = () => {
               {/* Fixed Non-Scrolling Header */}
               <div className="flex shrink-0 items-center justify-between gap-4 border-b border-white/10 bg-[#050507] px-5 py-4 sm:px-6">
                 <div className="min-w-0 flex-1">
-                  <span className="block font-[var(--font-mono)] text-[10px] tracking-[0.2em] text-[var(--accent-soft)]">
+                  <span className="block font-mono text-[10px] tracking-[0.2em] text-[var(--accent-soft)]">
                     {partForm.id ? 'PC TOPLA PARÇASINI DÜZENLE' : 'PC TOPLA’YA YENİ PARÇA EKLE'}
                   </span>
-                  <h2 className="mt-0.5 truncate font-[var(--font-display)] text-lg font-bold text-white sm:text-xl">
+                  <h2 className="mt-0.5 truncate font-display text-lg font-bold text-white sm:text-xl">
                     {partForm.id ? partForm.label : 'Yeni Donanım Parçası'}
                   </h2>
                 </div>
@@ -2173,7 +2173,7 @@ export const AdminPage: React.FC = () => {
               >
                 <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain p-5 sm:p-6">
               <div>
-                <label className="mb-1 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                <label className="mb-1 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
                   PARÇA KATEGORİSİ
                 </label>
                 <select
@@ -2196,7 +2196,7 @@ export const AdminPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="mb-1 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                <label className="mb-1 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
                   PARÇA ADI *
                 </label>
                 <input
@@ -2210,7 +2210,7 @@ export const AdminPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="mb-1 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                <label className="mb-1 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
                   ALT AÇIKLAMA
                 </label>
                 <input
@@ -2224,7 +2224,7 @@ export const AdminPage: React.FC = () => {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                  <label className="mb-1 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
                     SIFIR FİYATI (₺) *
                   </label>
                   <input
@@ -2234,11 +2234,11 @@ export const AdminPage: React.FC = () => {
                     value={partForm.priceNew}
                     onChange={(e) => setPartForm((p) => ({ ...p, priceNew: e.target.value }))}
                     placeholder="38500"
-                    className="w-full border border-white/12 bg-black/70 px-3.5 py-2.5 font-[var(--font-mono)] text-sm text-white focus:border-[var(--accent)] focus:outline-none"
+                    className="w-full border border-white/12 bg-black/70 px-3.5 py-2.5 font-mono text-sm text-white focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                  <label className="mb-1 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
                     TESTLİ 2. EL FİYATI (₺) *
                   </label>
                   <input
@@ -2248,14 +2248,14 @@ export const AdminPage: React.FC = () => {
                     value={partForm.priceUsed}
                     onChange={(e) => setPartForm((p) => ({ ...p, priceUsed: e.target.value }))}
                     placeholder="31500"
-                    className="w-full border border-white/12 bg-black/70 px-3.5 py-2.5 font-[var(--font-mono)] text-sm text-white focus:border-[var(--accent)] focus:outline-none"
+                    className="w-full border border-white/12 bg-black/70 px-3.5 py-2.5 font-mono text-sm text-white focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                  <label className="mb-1 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
                     GÜÇ TÜKETİMİ (WATT)
                   </label>
                   <input
@@ -2264,11 +2264,11 @@ export const AdminPage: React.FC = () => {
                     max={800}
                     value={partForm.watts}
                     onChange={(e) => setPartForm((p) => ({ ...p, watts: e.target.value }))}
-                    className="w-full border border-white/12 bg-black/70 px-3.5 py-2.5 font-[var(--font-mono)] text-sm text-white focus:border-[var(--accent)] focus:outline-none"
+                    className="w-full border border-white/12 bg-black/70 px-3.5 py-2.5 font-mono text-sm text-white focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
+                  <label className="mb-1 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
                     PERFORMANS PUANI (30–100)
                   </label>
                   <input
@@ -2277,7 +2277,7 @@ export const AdminPage: React.FC = () => {
                     max={100}
                     value={partForm.score}
                     onChange={(e) => setPartForm((p) => ({ ...p, score: e.target.value }))}
-                    className="w-full border border-white/12 bg-black/70 px-3.5 py-2.5 font-[var(--font-mono)] text-sm text-white focus:border-[var(--accent)] focus:outline-none"
+                    className="w-full border border-white/12 bg-black/70 px-3.5 py-2.5 font-mono text-sm text-white focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
               </div>
@@ -2298,14 +2298,14 @@ export const AdminPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setPartModalOpen(false)}
-                    className="border border-white/15 px-5 py-3 font-[var(--font-mono)] text-xs text-[#F4F2EC]/70 transition hover:text-white"
+                    className="border border-white/15 px-5 py-3 font-mono text-xs text-[#F4F2EC]/70 transition hover:text-white"
                   >
                     İPTAL
                   </button>
                   <button
                     type="submit"
                     disabled={savingPart}
-                    className="clip-notch-tr bg-[var(--accent)] px-6 py-3 font-[var(--font-poster)] text-base font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC] disabled:opacity-60"
+                    className="clip-notch-tr bg-[var(--accent)] px-6 py-3 font-poster text-base font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC] disabled:opacity-60"
                   >
                     {savingPart
                       ? 'KAYDEDİLİYOR...'

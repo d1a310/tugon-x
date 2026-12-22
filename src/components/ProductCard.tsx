@@ -104,7 +104,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         {/* SOLD OUT Architectural Stamp */}
         {isSoldOut && (
           <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
-            <div className="border-2 border-red-500 bg-black/85 px-5 py-2 font-[var(--font-poster)] text-2xl font-extrabold tracking-[0.26em] text-red-400 shadow-[0_0_32px_rgba(239,68,68,0.45)]">
+            <div className="border-2 border-red-500 bg-black/85 px-5 py-2 font-poster text-2xl font-extrabold tracking-[0.26em] text-red-400 shadow-[0_0_32px_rgba(239,68,68,0.45)]">
               TÜKENDİ
             </div>
           </div>
@@ -114,33 +114,33 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <div className="absolute inset-x-3 top-3 z-10 flex flex-wrap items-center justify-between gap-1.5">
           <div className="flex flex-wrap items-center gap-1.5">
             <span
-              className={`border px-2 py-0.5 font-[var(--font-mono)] text-[9px] font-semibold tracking-[0.14em] sm:px-2.5 sm:py-1 sm:text-[10px] ${conditionStyles[product.condition]}`}
+              className={`border px-2 py-0.5 font-mono text-[9px] font-semibold tracking-[0.14em] sm:px-2.5 sm:py-1 sm:text-[10px] ${conditionStyles[product.condition]}`}
             >
               {product.condition}
             </span>
             {isSoldOut ? (
-              <span className="border border-red-500/70 bg-red-500/20 px-2 py-0.5 font-[var(--font-mono)] text-[9px] font-bold tracking-[0.12em] text-red-300 sm:py-1 sm:text-[10px]">
+              <span className="border border-red-500/70 bg-red-500/20 px-2 py-0.5 font-mono text-[9px] font-bold tracking-[0.12em] text-red-300 sm:py-1 sm:text-[10px]">
                 STOK YOK
               </span>
             ) : product.stockStatus === 'SON 1 ADET' ? (
-              <span className="border border-amber-400/60 bg-amber-500/20 px-2 py-0.5 font-[var(--font-mono)] text-[9px] font-bold tracking-[0.12em] text-amber-300 sm:py-1 sm:text-[10px]">
+              <span className="border border-amber-400/60 bg-amber-500/20 px-2 py-0.5 font-mono text-[9px] font-bold tracking-[0.12em] text-amber-300 sm:py-1 sm:text-[10px]">
                 SON 1
               </span>
             ) : null}
           </div>
 
-          <span className="shrink-0 border border-white/15 bg-black/80 px-2 py-0.5 font-[var(--font-mono)] text-[9px] tracking-[0.14em] text-[#F4F2EC]/80 sm:px-2.5 sm:py-1 sm:text-[10px]">
+          <span className="shrink-0 border border-white/15 bg-black/80 px-2 py-0.5 font-mono text-[9px] tracking-[0.14em] text-[#F4F2EC]/80 sm:px-2.5 sm:py-1 sm:text-[10px]">
             {product.code}
           </span>
         </div>
 
         {/* Bottom Thermal Telemetry Bar */}
         <div className="absolute inset-x-3 bottom-3 z-10 flex items-center justify-between gap-2">
-          <span className="inline-flex min-w-0 items-center gap-1.5 border border-white/12 bg-black/85 px-2.5 py-1 font-[var(--font-mono)] text-[10px] text-[#F4F2EC]/90">
+          <span className="inline-flex min-w-0 items-center gap-1.5 border border-white/12 bg-black/85 px-2.5 py-1 font-mono text-[10px] text-[#F4F2EC]/90">
             <Thermometer className="h-3 w-3 shrink-0 text-[var(--accent)]" />
             <span className="truncate">{product.telemetry.temp}</span>
           </span>
-          <span className="inline-flex shrink-0 items-center gap-1 border border-white/15 bg-black/85 px-2.5 py-1 font-[var(--font-mono)] text-[10px] tracking-wider text-[#F4F2EC]/80 transition group-hover:border-[var(--accent)] group-hover:text-white">
+          <span className="inline-flex shrink-0 items-center gap-1 border border-white/15 bg-black/85 px-2.5 py-1 font-mono text-[10px] tracking-wider text-[#F4F2EC]/80 transition group-hover:border-[var(--accent)] group-hover:text-white">
             <span>DOSYA</span>
             <ArrowUpRight className="h-3 w-3" />
           </span>
@@ -155,11 +155,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       >
         <div>
           <div className="flex items-center justify-between gap-2">
-            <span className="font-[var(--font-mono)] text-[10px] font-medium tracking-[0.2em] text-[var(--accent-soft)]">
+            <span className="font-mono text-[10px] font-medium tracking-[0.2em] text-[var(--accent-soft)]">
               {product.badge}
             </span>
             {product.tradeEligible && !isSoldOut && (
-              <span className="inline-flex items-center gap-1 font-[var(--font-mono)] text-[10px] text-[#F4F2EC]/50">
+              <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#F4F2EC]/50">
                 <RefreshCw className="h-2.5 w-2.5 text-[var(--diag)]" />
                 TAKAS
               </span>
@@ -167,7 +167,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </div>
 
           <h3
-            className={`mt-2.5 font-[var(--font-display)] font-bold tracking-tight text-[#F4F2EC] transition group-hover:text-white ${
+            className={`mt-2.5 font-display font-bold tracking-tight text-[#F4F2EC] transition group-hover:text-white ${
               featuredWide ? 'text-xl sm:text-2xl' : 'text-base sm:text-lg'
             }`}
           >
@@ -181,33 +181,33 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           {featuredWide && product.fps && (
             <div className="mt-5 grid grid-cols-3 divide-x divide-white/10 border border-white/10 bg-black/45">
               <div className="px-3 py-2.5">
-                <div className="font-[var(--font-mono)] text-[9px] tracking-wider text-[#F4F2EC]/45">
+                <div className="font-mono text-[9px] tracking-wider text-[#F4F2EC]/45">
                   VALORANT
                 </div>
-                <div className="mt-0.5 font-[var(--font-poster)] text-xl font-bold text-[var(--accent-soft)]">
+                <div className="mt-0.5 font-poster text-xl font-bold text-[var(--accent-soft)]">
                   {product.fps.valorant}+ FPS
                 </div>
               </div>
               <div className="px-3 py-2.5">
-                <div className="font-[var(--font-mono)] text-[9px] tracking-wider text-[#F4F2EC]/45">
+                <div className="font-mono text-[9px] tracking-wider text-[#F4F2EC]/45">
                   CS2
                 </div>
-                <div className="mt-0.5 font-[var(--font-poster)] text-xl font-bold text-[#F4F2EC]">
+                <div className="mt-0.5 font-poster text-xl font-bold text-[#F4F2EC]">
                   {product.fps.cs2}+ FPS
                 </div>
               </div>
               <div className="px-3 py-2.5">
-                <div className="font-[var(--font-mono)] text-[9px] tracking-wider text-[#F4F2EC]/45">
+                <div className="font-mono text-[9px] tracking-wider text-[#F4F2EC]/45">
                   CYBERPUNK
                 </div>
-                <div className="mt-0.5 font-[var(--font-poster)] text-xl font-bold text-[var(--diag)]">
+                <div className="mt-0.5 font-poster text-xl font-bold text-[var(--diag)]">
                   {product.fps.cyberpunk} FPS
                 </div>
               </div>
             </div>
           )}
 
-          <div className="mt-4 flex items-center gap-2 font-[var(--font-mono)] text-[11px] text-[var(--diag)]">
+          <div className="mt-4 flex items-center gap-2 font-mono text-[11px] text-[var(--diag)]">
             <Activity className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">{product.telemetry.testResult}</span>
           </div>
@@ -217,12 +217,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <div className="mt-5 flex flex-wrap items-end justify-between gap-2.5 border-t border-white/[0.09] pt-4">
           <div>
             {product.oldPrice && (
-              <span className="block font-[var(--font-mono)] text-[11px] text-[#F4F2EC]/35 line-through">
+              <span className="block font-mono text-[11px] text-[#F4F2EC]/35 line-through">
                 {formatTRY(product.oldPrice)}
               </span>
             )}
             <span
-              className={`font-[var(--font-poster)] text-2xl leading-none font-bold tracking-wide sm:text-3xl ${
+              className={`font-poster text-2xl leading-none font-bold tracking-wide sm:text-3xl ${
                 isSoldOut ? 'text-[#F4F2EC]/40 line-through' : 'text-[#F4F2EC]'
               }`}
             >
@@ -238,7 +238,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="inline-flex items-center gap-1.5 border border-red-500/45 bg-red-500/12 px-3.5 py-2.5 font-[var(--font-poster)] text-xs font-bold tracking-[0.14em] text-red-300 transition hover:border-[#25D366] hover:bg-[#25D366] hover:text-[#04180C]"
+              className="inline-flex items-center gap-1.5 border border-red-500/45 bg-red-500/12 px-3.5 py-2.5 font-poster text-xs font-bold tracking-[0.14em] text-red-300 transition hover:border-[#25D366] hover:bg-[#25D366] hover:text-[#04180C]"
             >
               <Ban className="h-3.5 w-3.5" />
               <span>TÜKENDİ • MUADİL SOR</span>
@@ -249,7 +249,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               type="button"
               onClick={handleAdd}
               data-cursor="EKLE"
-              className={`clip-notch-tr inline-flex items-center gap-2 px-4 py-2.5 font-[var(--font-poster)] text-sm font-bold tracking-[0.14em] transition active:scale-95 ${
+              className={`clip-notch-tr inline-flex items-center gap-2 px-4 py-2.5 font-poster text-sm font-bold tracking-[0.14em] transition active:scale-95 ${
                 justAdded
                   ? 'bg-[#00E599] text-[#050506]'
                   : 'bg-[var(--accent)] text-[#050506] hover:bg-[#F4F2EC]'

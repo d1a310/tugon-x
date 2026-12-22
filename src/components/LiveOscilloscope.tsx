@@ -260,7 +260,7 @@ export const LiveOscilloscope: React.FC<LiveOscilloscopeProps> = ({
       ref={containerRef}
       className="monolith-plate relative flex h-full flex-col justify-between overflow-hidden"
     >
-      <div className="flex items-center justify-between border-b border-white/10 bg-black/75 px-4 py-3.5 font-[var(--font-mono)] text-[10px] tracking-[0.18em] sm:px-5">
+      <div className="flex items-center justify-between border-b border-white/10 bg-black/75 px-4 py-3.5 font-mono text-[10px] tracking-[0.18em] sm:px-5">
         <div className="flex items-center gap-2.5">
           <span className="h-2 w-2 animate-pulse bg-[var(--diag)]" />
           <span className="text-[#F4F2EC]/80">OSİLOSKOP // CH-{stageCode}</span>
@@ -270,19 +270,19 @@ export const LiveOscilloscope: React.FC<LiveOscilloscopeProps> = ({
 
       <div className="relative h-56 w-full sm:h-72">
         <canvas ref={canvasRef} className="h-full w-full" />
-        <div className="pointer-events-none absolute top-3 left-4 font-[var(--font-mono)] text-[9px] tracking-[0.2em] text-[#F4F2EC]/45">
+        <div className="pointer-events-none absolute top-3 left-4 font-mono text-[9px] tracking-[0.2em] text-[#F4F2EC]/45">
           LIVE TELEMETRY // 60HZ
         </div>
-        <div className="pointer-events-none absolute right-4 bottom-3 border border-[var(--diag)]/45 bg-black/85 px-2.5 py-1 font-[var(--font-mono)] text-[10px] font-semibold text-[var(--diag)]">
+        <div className="pointer-events-none absolute right-4 bottom-3 border border-[var(--diag)]/45 bg-black/85 px-2.5 py-1 font-mono text-[10px] font-semibold text-[var(--diag)]">
           STATUS: PASS
         </div>
       </div>
 
       <div className="border-t border-white/10 bg-black/65 p-5 sm:p-6">
-        <div className="font-[var(--font-mono)] text-[10px] tracking-[0.2em] text-[var(--accent-soft)]">
+        <div className="font-mono text-[10px] tracking-[0.2em] text-[var(--accent-soft)]">
           DONANIM &amp; YAZILIM: {stageTool.toUpperCase()}
         </div>
-        <h3 className="mt-1.5 font-[var(--font-display)] text-lg font-bold text-[#F4F2EC] sm:text-xl">
+        <h3 className="mt-1.5 font-display text-lg font-bold text-[#F4F2EC] sm:text-xl">
           {stageCode} — {stageTitle}
         </h3>
       </div>

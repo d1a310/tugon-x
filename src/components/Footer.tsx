@@ -35,14 +35,14 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
               alım-satım &amp; takas, PTM7950 termal bakım, ekspertiz ve mikro-lehimleme kart tamiri
               laboratuvarı.
             </p>
-            <div className="mt-6 inline-flex items-center gap-2 border border-white/12 bg-white/[0.02] px-3 py-1.5 font-[var(--font-mono)] text-[10px] tracking-[0.18em] text-[var(--diag)]">
+            <div className="mt-6 inline-flex items-center gap-2 border border-white/12 bg-white/[0.02] px-3 py-1.5 font-mono text-[10px] tracking-[0.18em] text-[var(--diag)]">
               <span className="h-1.5 w-1.5 bg-[var(--diag)]" />
               <span>HER CİHAZ TEST RAPORU &amp; GARANTİ İLE TESLİM</span>
             </div>
           </div>
 
           <div className="lg:col-span-2">
-            <h3 className="font-[var(--font-mono)] text-[10px] font-semibold tracking-[0.26em] text-[#F4F2EC]/45">
+            <h3 className="font-mono text-[10px] font-semibold tracking-[0.26em] text-[#F4F2EC]/45">
               // İNDEKS
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-[#F4F2EC]/70">
@@ -58,7 +58,7 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
                 <li key={item.to}>
                   <Link
                     to={item.to}
-                    className="inline-flex items-center gap-1.5 font-[var(--font-mono)] text-xs transition hover:text-[var(--accent-soft)]"
+                    className="inline-flex items-center gap-1.5 font-mono text-xs transition hover:text-[var(--accent-soft)]"
                   >
                     <span>{item.label}</span>
                   </Link>
@@ -68,7 +68,7 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
           </div>
 
           <div className="lg:col-span-3">
-            <h3 className="font-[var(--font-mono)] text-[10px] font-semibold tracking-[0.26em] text-[#F4F2EC]/45">
+            <h3 className="font-mono text-[10px] font-semibold tracking-[0.26em] text-[#F4F2EC]/45">
               // DİSİPLİNLER
             </h3>
             <ul className="mt-4 space-y-2.5 text-xs leading-relaxed text-[#F4F2EC]/60">
@@ -81,13 +81,13 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
           </div>
 
           <div className="lg:col-span-3">
-            <h3 className="font-[var(--font-mono)] text-[10px] font-semibold tracking-[0.26em] text-[#F4F2EC]/45">
+            <h3 className="font-mono text-[10px] font-semibold tracking-[0.26em] text-[#F4F2EC]/45">
               // KAYSERİ DİREKT HAT
             </h3>
             <div className="mt-4 space-y-3 text-xs text-[#F4F2EC]/65">
               <a
                 href={BRAND.phoneHref}
-                className="flex items-center gap-2.5 font-[var(--font-poster)] text-2xl font-bold tracking-wider text-white transition hover:text-[var(--accent)]"
+                className="flex items-center gap-2.5 font-poster text-2xl font-bold tracking-wider text-white transition hover:text-[var(--accent)]"
               >
                 <Phone className="h-4 w-4 text-[var(--accent)]" />
                 <span>{BRAND.phoneDisplay}</span>
@@ -110,7 +110,7 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
                 href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="clip-notch-tr mt-3 inline-flex w-full items-center justify-center gap-2 bg-[#25D366] px-4 py-3 font-[var(--font-poster)] text-sm font-bold tracking-[0.16em] text-[#04180C] transition hover:bg-[#2EE372]"
+                className="clip-notch-tr mt-3 inline-flex w-full items-center justify-center gap-2 bg-[#25D366] px-4 py-3 font-poster text-sm font-bold tracking-[0.16em] text-[#04180C] transition hover:bg-[#2EE372]"
               >
                 <MessageCircle className="h-4 w-4" />
                 <span>WHATSAPP DİREKT HAT</span>
@@ -122,18 +122,18 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
 
         {/* Monumental Edge-to-Edge Kinetic Footer Signature */}
         <div className="group relative my-6 overflow-hidden py-3 select-none sm:my-8 sm:py-4">
-          <div className="text-center font-[var(--font-display)] text-[12.5vw] leading-[0.88] font-extrabold tracking-[-0.04em] text-[#F4F2EC]/[0.06] transition-all duration-700 group-hover:text-[rgba(var(--accent-rgb),0.16)] sm:text-[11.5vw]">
+          <div className="text-center font-display text-[12.5vw] leading-[0.88] font-extrabold tracking-[-0.04em] text-[#F4F2EC]/[0.06] transition-all duration-700 group-hover:text-[rgba(var(--accent-rgb),0.16)] sm:text-[11.5vw]">
             TUGON—X
           </div>
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <span className="border border-white/12 bg-[#040405]/92 px-3 py-1 font-[var(--font-mono)] text-[9px] tracking-[0.26em] text-[#F4F2EC]/70 sm:px-4 sm:py-1.5 sm:text-[10px] sm:tracking-[0.34em]">
+            <span className="border border-white/12 bg-[#040405]/92 px-3 py-1 font-mono text-[9px] tracking-[0.26em] text-[#F4F2EC]/70 sm:px-4 sm:py-1.5 sm:text-[10px] sm:tracking-[0.34em]">
               ATELIER OF SILICON // KAYSERİ
             </span>
           </div>
         </div>
 
         {/* Bottom Copyright + Intro Replay */}
-        <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 font-[var(--font-mono)] text-[11px] text-[#F4F2EC]/45 sm:flex-row">
+        <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 font-mono text-[11px] text-[#F4F2EC]/45 sm:flex-row">
           <p>
             © {new Date().getFullYear()} <strong className="text-[#F4F2EC]">TUGON-X BİLGİSAYAR</strong>{' '}
             — KAYSERİ. TÜM HAKLARI SAKLIDIR.
