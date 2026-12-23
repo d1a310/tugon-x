@@ -265,7 +265,7 @@ export const Navbar: React.FC = () => {
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             style={{ paddingBottom: 'max(2rem, env(safe-area-inset-bottom))' }}
-            className="fixed inset-x-0 top-[66px] bottom-0 z-[55] overflow-y-auto border-t border-white/10 bg-[#050507]/98 px-5 py-6 sm:top-[70px] xl:hidden"
+            className="fixed inset-x-0 top-[66px] bottom-0 z-[55] overflow-y-auto border-t border-white/10 bg-[#050507]/98 px-5 py-6 sm:top-[70px] lg:top-[104px] xl:hidden"
           >
             {/* 4-Color Theme Grid for Mobile */}
             <div className="mb-6 border-b border-white/10 pb-5">
@@ -307,6 +307,7 @@ export const Navbar: React.FC = () => {
                   key={item.to}
                   to={item.to}
                   end={item.to === '/'}
+                  onClick={() => setMobileOpen(false)}
                   className={({ isActive }) =>
                     `flex items-baseline justify-between py-3.5 transition ${
                       isActive ? 'text-[var(--accent)]' : 'text-[#F4F2EC] hover:text-[var(--accent)]'
