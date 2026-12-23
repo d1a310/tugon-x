@@ -144,13 +144,17 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
               target="_blank"
               rel="noopener"
               title="ESMORA Yazılım — Kayseri Web Tasarım ve Yazılım"
-              className="group/esmora inline-flex items-center gap-1.5 text-[10px] tracking-[0.14em] text-[#F4F2EC]/45 transition hover:text-[#F4F2EC]"
+              className="group/esmora mt-1 inline-flex items-center gap-2 rounded-full border border-[#ff2a7a]/35 bg-[#ff2a7a]/[0.07] px-3 py-1 text-[10px] tracking-[0.12em] text-[#F4F2EC]/75 shadow-[0_0_20px_-6px_rgba(255,42,122,0.45)] transition duration-300 hover:border-[#ff2a7a]/80 hover:bg-[#ff2a7a]/[0.14] hover:shadow-[0_0_28px_-4px_rgba(255,42,122,0.75)]"
             >
-              <span>Designed by</span>
-              <span className="font-semibold text-[#F4F2EC]/75 transition group-hover/esmora:text-[var(--accent-soft)]">
+              <span
+                className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff2a7a] shadow-[0_0_8px_#ff2a7a]"
+                aria-hidden="true"
+              />
+              <span className="text-[#F4F2EC]/65">Designed by</span>
+              <span className="bg-gradient-to-r from-[#ff2a7a] via-[#ffd1e6] to-[#c084fc] bg-clip-text font-bold text-transparent drop-shadow-[0_0_10px_rgba(255,42,122,0.55)]">
                 ESMORA Yazılım
               </span>
-              <ArrowUpRight className="h-3 w-3 opacity-60 transition group-hover/esmora:translate-x-0.5 group-hover/esmora:-translate-y-0.5 group-hover/esmora:text-[var(--accent)] group-hover/esmora:opacity-100" />
+              <ArrowUpRight className="h-3 w-3 text-[#ff2a7a] transition duration-300 group-hover/esmora:translate-x-0.5 group-hover/esmora:-translate-y-0.5 group-hover/esmora:text-[#ffd1e6]" />
             </a>
           </div>
 
