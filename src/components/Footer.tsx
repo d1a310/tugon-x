@@ -134,10 +134,25 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
 
         {/* Bottom Copyright + Intro Replay */}
         <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 font-mono text-[11px] text-[#F4F2EC]/45 sm:flex-row">
-          <p>
-            © {new Date().getFullYear()} <strong className="text-[#F4F2EC]">TUGON-X BİLGİSAYAR</strong>{' '}
-            — KAYSERİ. TÜM HAKLARI SAKLIDIR.
-          </p>
+          <div className="flex flex-col items-center gap-1.5 text-center sm:items-start sm:text-left">
+            <p>
+              © {new Date().getFullYear()} <strong className="text-[#F4F2EC]">TUGON-X BİLGİSAYAR</strong>{' '}
+              — KAYSERİ. TÜM HAKLARI SAKLIDIR.
+            </p>
+            <a
+              href="https://www.esmora.com.tr/"
+              target="_blank"
+              rel="noopener"
+              title="ESMORA Yazılım — Kayseri Web Tasarım ve Yazılım"
+              className="group/esmora inline-flex items-center gap-1.5 text-[10px] tracking-[0.14em] text-[#F4F2EC]/45 transition hover:text-[#F4F2EC]"
+            >
+              <span>Designed by</span>
+              <span className="font-semibold text-[#F4F2EC]/75 transition group-hover/esmora:text-[var(--accent-soft)]">
+                ESMORA Yazılım
+              </span>
+              <ArrowUpRight className="h-3 w-3 opacity-60 transition group-hover/esmora:translate-x-0.5 group-hover/esmora:-translate-y-0.5 group-hover/esmora:text-[var(--accent)] group-hover/esmora:opacity-100" />
+            </a>
+          </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <Link
