@@ -175,13 +175,13 @@ export const HomePage: React.FC = () => {
       {/* =================================================================== */}
       {/* MOVEMENT I — MONUMENTAL SPATIAL HERO (3D SCULPTURAL RIG + HOTSPOTS) */}
       {/* =================================================================== */}
-      <section className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden pt-24 pb-0 sm:pt-28 lg:pt-32">
+      <section className="relative flex min-h-[clamp(640px,100svh,980px)] flex-col justify-between overflow-hidden pt-24 pb-0 sm:pt-28 lg:pt-32">
         {/* Giant Background Architectural Ghost Wordmark */}
         <div
           className="pointer-events-none absolute inset-x-0 top-[22%] z-0 overflow-hidden text-center select-none"
           aria-hidden="true"
         >
-          <div className="text-stroke-ghost font-display text-[16vw] leading-[0.84] font-extrabold tracking-[-0.04em] whitespace-nowrap sm:text-[15vw]">
+          <div className="text-stroke-ghost font-display text-[clamp(4rem,15vw,14rem)] leading-[0.84] font-extrabold tracking-[-0.04em] whitespace-nowrap">
             TUGON—X
           </div>
         </div>

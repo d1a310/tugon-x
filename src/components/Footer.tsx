@@ -122,7 +122,7 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
 
         {/* Monumental Edge-to-Edge Kinetic Footer Signature */}
         <div className="group relative my-6 overflow-hidden py-3 select-none sm:my-8 sm:py-4">
-          <div className="text-center font-display text-[12.5vw] leading-[0.88] font-extrabold tracking-[-0.04em] text-[#F4F2EC]/[0.06] transition-all duration-700 group-hover:text-[rgba(var(--accent-rgb),0.16)] sm:text-[11.5vw]">
+          <div className="text-center font-display text-[clamp(2.6rem,11.5vw,10.5rem)] leading-[0.88] font-extrabold tracking-[-0.04em] text-[#F4F2EC]/[0.06] transition-all duration-700 group-hover:text-[rgba(var(--accent-rgb),0.16)]">
             TUGON—X
           </div>
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
