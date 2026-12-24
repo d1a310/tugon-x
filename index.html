@@ -9,6 +9,13 @@
       content="TUGON-X BİLGİSAYAR Kayseri — Sıfır ve 12-nokta testli 2. el toplama bilgisayar, ekran kartı &amp; donanım alım-satım, sepetten anında WhatsApp sipariş, stres testi, termal bakım ve profesyonel tamir. Tel: 0551 512 95 27"
     />
     <meta name="theme-color" content="#050507" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192x192.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="canonical" href="https://www.tugonxgaming.com/" />
 
     <!-- Open Graph / WhatsApp & Social Rich Share Card -->
@@ -40,26 +47,41 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "ComputerStore",
-        "name": "TUGON-X BİLGİSAYAR",
-        "url": "https://www.tugonxgaming.com/",
-        "image": "https://www.tugonxgaming.com/images/hero-rig.jpg",
-        "telephone": "+90-551-512-95-27",
-        "priceRange": "₺₺",
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Kayseri",
-          "addressCountry": "TR"
-        },
-        "areaServed": [
-          { "@type": "City", "name": "Kayseri" },
-          { "@type": "Country", "name": "Türkiye" }
-        ],
-        "description": "Kayseri sıfır ve 2. el toplama bilgisayar, donanım alım-satım ve takas, stres testi, termal bakım ve kart seviyesi bilgisayar tamiri."
+        "@graph": [
+          {
+            "@type": "ComputerStore",
+            "@id": "https://www.tugonxgaming.com/#organization",
+            "name": "TUGON-X BİLGİSAYAR",
+            "alternateName": ["TUGON-X", "Tugon-X Gaming"],
+            "url": "https://www.tugonxgaming.com/",
+            "logo": "https://www.tugonxgaming.com/icon-512x512.png",
+            "image": "https://www.tugonxgaming.com/images/hero-rig.jpg",
+            "telephone": "+90-551-512-95-27",
+            "priceRange": "₺₺",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Kayseri",
+              "addressCountry": "TR"
+            },
+            "areaServed": [
+              { "@type": "City", "name": "Kayseri" },
+              { "@type": "Country", "name": "Türkiye" }
+            ],
+            "description": "Kayseri sıfır ve 2. el toplama bilgisayar, donanım alım-satım ve takas, stres testi, termal bakım ve kart seviyesi bilgisayar tamiri."
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://www.tugonxgaming.com/#website",
+            "url": "https://www.tugonxgaming.com/",
+            "name": "TUGON-X BİLGİSAYAR",
+            "alternateName": "TUGON-X",
+            "inLanguage": "tr-TR",
+            "publisher": { "@id": "https://www.tugonxgaming.com/#organization" }
+          }
+        ]
       }
     </script>
 
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" as="image" href="/images/hero-rig.jpg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
