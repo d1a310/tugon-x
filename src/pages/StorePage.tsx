@@ -231,6 +231,39 @@ export const StorePage: React.FC = () => {
               </div>
             ))}
           </div>
+        ) : products.length === 0 ? (
+          <div className="monolith-plate p-10 text-center sm:p-12">
+            <p className="font-mono text-[10px] tracking-[0.22em] text-[var(--accent-soft)]">
+              KAYSERİ CANLI ENVANTER // GÜNCELLENİYOR
+            </p>
+            <p className="mt-2 font-display text-2xl font-bold text-[#F4F2EC]">
+              Yeni Stoklar &amp; Hazır Sistemler Yükleniyor
+            </p>
+            <p className="mx-auto mt-2 max-w-lg text-sm text-[#F4F2EC]/60">
+              Anlık Kayseri mağaza stokları ve güncel kur fiyatları için WhatsApp’tan doğrudan
+              sorabilir veya PC Toplama Sihirbazı ile kendi sistemini kurabilirsin.
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <Link
+                to="/toplama-pc"
+                className="clip-notch-tr inline-flex items-center gap-2 bg-[var(--accent)] px-6 py-3 font-poster text-sm font-bold tracking-[0.14em] text-[#050506] transition hover:bg-[#F4F2EC]"
+              >
+                <Cpu className="h-4 w-4" />
+                <span>PC SİHİRBAZI’NA GİT</span>
+              </Link>
+              <a
+                href={buildWhatsAppUrl(
+                  'Merhaba TUGON-X! Güncel Kayseri mağaza stoklarınız ve fiyatlar hakkında bilgi alabilir miyim?'
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 bg-[#25D366] px-6 py-3 font-poster text-sm font-bold tracking-[0.14em] text-[#041B0D] transition hover:bg-[#2EE372]"
+              >
+                <MessageCircle className="h-4 w-4" />
+                <span>WHATSAPP’TAN STOK SOR</span>
+              </a>
+            </div>
+          </div>
         ) : filteredProducts.length === 0 ? (
           <div className="monolith-plate p-12 text-center">
             <p className="font-display text-2xl font-bold text-[#F4F2EC]">

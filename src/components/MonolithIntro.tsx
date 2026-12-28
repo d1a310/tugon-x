@@ -352,7 +352,7 @@ export const MonolithIntro: React.FC<MonolithIntroProps> = ({ visible, onComplet
             style={{ willChange: 'transform, opacity' }}
             className="relative z-30 flex max-w-full flex-col items-center px-5 text-center"
           >
-            {/* Official TUGON-X BİLGİSAYAR Emblem Showcase */}
+            {/* Official TUGON-X BİLGİSAYAR Square Emblem Showcase */}
             <motion.div
               initial={{ scale: 0.78, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -363,23 +363,41 @@ export const MonolithIntro: React.FC<MonolithIntroProps> = ({ visible, onComplet
                   ? `0 0 64px rgba(${palette.rgb.join(',')}, 0.52), inset 0 0 28px rgba(${palette.rgb.join(',')}, 0.2)`
                   : '0 20px 50px rgba(0,0,0,0.75)',
               }}
-              className="relative mb-5 flex h-44 w-44 items-center justify-center overflow-hidden rounded-full border-2 bg-black p-2 transition-shadow duration-300 sm:mb-6 sm:h-56 sm:w-56"
+              className="relative mb-5 flex h-44 w-44 items-center justify-center overflow-hidden rounded-2xl border-2 bg-black p-2.5 transition-shadow duration-300 sm:mb-6 sm:h-56 sm:w-56 sm:p-3"
             >
               {isIgnited && (
                 <motion.span
                   initial={{ scale: 1, opacity: 0.85 }}
-                  animate={{ scale: 1.55, opacity: 0 }}
+                  animate={{ scale: 1.45, opacity: 0 }}
                   transition={{ duration: 0.85, ease: 'easeOut' }}
                   style={{ borderColor: palette.hex }}
-                  className="pointer-events-none absolute inset-0 rounded-full border-2"
+                  className="pointer-events-none absolute inset-0 rounded-2xl border-2"
                 />
               )}
+
+              {/* Machined CAD corner accent ticks */}
+              <span
+                style={{ borderColor: palette.hex }}
+                className="pointer-events-none absolute top-1.5 left-1.5 z-20 h-3 w-3 border-t-2 border-l-2 opacity-80"
+              />
+              <span
+                style={{ borderColor: palette.hex }}
+                className="pointer-events-none absolute top-1.5 right-1.5 z-20 h-3 w-3 border-t-2 border-r-2 opacity-80"
+              />
+              <span
+                style={{ borderColor: palette.hex }}
+                className="pointer-events-none absolute bottom-1.5 left-1.5 z-20 h-3 w-3 border-b-2 border-l-2 opacity-80"
+              />
+              <span
+                style={{ borderColor: palette.hex }}
+                className="pointer-events-none absolute right-1.5 bottom-1.5 z-20 h-3 w-3 border-r-2 border-b-2 opacity-80"
+              />
 
               <img
                 src="/images/tugonx-logo.webp"
                 alt="TUGON-X BİLGİSAYAR"
                 draggable={false}
-                className="relative z-10 h-full w-full rounded-full object-contain"
+                className="relative z-10 h-full w-full rounded-xl object-contain"
               />
             </motion.div>
 

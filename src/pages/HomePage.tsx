@@ -623,6 +623,39 @@ export const HomePage: React.FC = () => {
                 </div>
               ))}
             </div>
+          ) : products.length === 0 ? (
+            <div className="monolith-plate mt-10 p-8 text-center sm:p-10">
+              <p className="font-mono text-[10px] tracking-[0.22em] text-[var(--accent-soft)]">
+                KAYSERİ CANLI STOK // GÜNCELLENİYOR
+              </p>
+              <p className="mt-2 font-display text-xl font-bold text-[#F4F2EC]">
+                Yeni Vitrin Sistemleri &amp; Donanımlar Ekleniyor
+              </p>
+              <p className="mx-auto mt-2 max-w-lg text-xs leading-relaxed text-[#F4F2EC]/60 sm:text-sm">
+                Bütçene göre özel sistem toplamak için PC Sihirbazı’nı kullanabilir veya anlık
+                Kayseri mağaza stokları için WhatsApp’tan hemen sorabilirsin.
+              </p>
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                <Link
+                  to="/toplama-pc"
+                  className="clip-notch-tr inline-flex items-center gap-2 bg-[var(--accent)] px-5 py-3 font-poster text-xs font-bold tracking-[0.12em] text-[#050506] transition hover:bg-[#F4F2EC] sm:text-sm"
+                >
+                  <Cpu className="h-4 w-4" />
+                  <span>PC SİHİRBAZI İLE TOPLA</span>
+                </Link>
+                <a
+                  href={buildWhatsAppUrl(
+                    'Merhaba TUGON-X BİLGİSAYAR! Kayseri mağazanızdaki güncel hazır sistem ve donanım stokları hakkında bilgi alabilir miyim?'
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 bg-[#25D366] px-5 py-3 font-poster text-xs font-bold tracking-[0.12em] text-[#041A0D] transition hover:bg-[#2EE372] sm:text-sm"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  <span>WHATSAPP’TAN STOK SOR</span>
+                </a>
+              </div>
+            </div>
           ) : featuredList.length === 0 ? (
             <div className="monolith-plate mt-10 p-10 text-center">
               <p className="font-display text-lg font-bold text-[#F4F2EC]">
@@ -653,7 +686,9 @@ export const HomePage: React.FC = () => {
           <div className="monolith-plate mt-8 flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
             <div>
               <div className="font-mono text-[10px] tracking-[0.22em] text-[var(--accent-soft)]">
-                KAYSERİ GÜNCEL ENVANTER // {products.length} SEÇKİN DONANIM
+                {products.length > 0
+                  ? `KAYSERİ GÜNCEL ENVANTER // ${products.length} SEÇKİN DONANIM`
+                  : 'KAYSERİ GÜNCEL ENVANTER // SIFIR & 2. EL DONANIM'}
               </div>
               <p className="mt-1 font-display text-lg font-bold text-[#F4F2EC]">
                 Hazır sistemler, revizyonlu ekran kartları, oyuncu laptopları ve upgrade setleri.
@@ -664,7 +699,9 @@ export const HomePage: React.FC = () => {
               data-cursor="MAĞAZA"
               className="clip-notch-tr inline-flex shrink-0 items-center gap-2.5 bg-[#F4F2EC] px-6 py-3.5 font-poster text-sm font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[var(--accent)]"
             >
-              <span>TÜM MAĞAZAYI AÇ ({products.length})</span>
+              <span>
+                {products.length > 0 ? `TÜM MAĞAZAYI AÇ (${products.length})` : 'MAĞAZAYA GİT'}
+              </span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
