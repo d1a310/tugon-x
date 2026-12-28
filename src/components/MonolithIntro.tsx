@@ -352,59 +352,43 @@ export const MonolithIntro: React.FC<MonolithIntroProps> = ({ visible, onComplet
             style={{ willChange: 'transform, opacity' }}
             className="relative z-30 flex max-w-full flex-col items-center px-5 text-center"
           >
-            {/* Machined Chamfered Core Emblem Socket */}
+            {/* Official TUGON-X BİLGİSAYAR Emblem Showcase */}
             <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
+              initial={{ scale: 0.78, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
               style={{
-                borderColor: isIgnited ? palette.hex : 'rgba(255,255,255,0.22)',
+                borderColor: isIgnited ? palette.hex : 'rgba(255,255,255,0.2)',
                 boxShadow: isIgnited
-                  ? `0 0 46px rgba(${palette.rgb.join(',')}, 0.48), inset 0 0 20px rgba(${palette.rgb.join(',')}, 0.22)`
-                  : 'none',
+                  ? `0 0 64px rgba(${palette.rgb.join(',')}, 0.52), inset 0 0 28px rgba(${palette.rgb.join(',')}, 0.2)`
+                  : '0 20px 50px rgba(0,0,0,0.75)',
               }}
-              className="clip-notch-tr relative mb-5 flex h-18 w-18 items-center justify-center border bg-[#06070A] transition-shadow duration-300 sm:mb-6 sm:h-24 sm:w-24"
+              className="relative mb-5 flex h-44 w-44 items-center justify-center overflow-hidden rounded-full border-2 bg-black p-2 transition-shadow duration-300 sm:mb-6 sm:h-56 sm:w-56"
             >
               {isIgnited && (
                 <motion.span
                   initial={{ scale: 1, opacity: 0.85 }}
-                  animate={{ scale: 1.75, opacity: 0 }}
-                  transition={{ duration: 0.8, ease: 'easeOut' }}
+                  animate={{ scale: 1.55, opacity: 0 }}
+                  transition={{ duration: 0.85, ease: 'easeOut' }}
                   style={{ borderColor: palette.hex }}
-                  className="pointer-events-none absolute inset-0 border"
+                  className="pointer-events-none absolute inset-0 rounded-full border-2"
                 />
               )}
 
-              <svg viewBox="0 0 48 48" className="h-10 w-10 sm:h-12 sm:w-12" fill="none">
-                <path d="M6 10H38L34.5 16.5H24.5V38H18V16.5H9.5L6 10Z" fill="#F4F2EC" />
-                <path d="M29 22L40 38H33.5L26 27.2L29 22Z" fill={palette.hex} />
-                <path d="M36.5 22L31 30.2L34 34.8L42 22H36.5Z" fill={palette.secondaryHex} />
-              </svg>
+              <img
+                src="/images/tugonx-logo.webp"
+                alt="TUGON-X BİLGİSAYAR"
+                draggable={false}
+                className="relative z-10 h-full w-full rounded-full object-contain"
+              />
             </motion.div>
-
-            {/* Brand Wordmark (pure transform animation, crisp on 320px–4K) */}
-            <div className="overflow-hidden py-1">
-              <motion.h1
-                initial={{ y: '110%', opacity: 0 }}
-                animate={{ y: '0%', opacity: 1 }}
-                transition={{ duration: 0.58, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-                className="font-display text-3xl font-extrabold tracking-[0.14em] text-[#F4F2EC] sm:text-5xl sm:tracking-[0.18em] md:text-6xl"
-                style={{
-                  textShadow: isIgnited
-                    ? `0 0 32px rgba(${palette.rgb.join(',')}, 0.42)`
-                    : 'none',
-                }}
-              >
-                TUGON<span style={{ color: palette.hex }}>—X</span>
-              </motion.h1>
-            </div>
 
             {/* Precision Status Micro-Tag */}
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, delay: 0.28 }}
-              className="mt-3.5 inline-flex items-center gap-2 border border-white/15 bg-black/85 px-3 py-1.5 font-mono text-[9px] tracking-[0.14em] text-[#F4F2EC]/85 sm:mt-4 sm:px-4 sm:text-[10px] sm:tracking-[0.22em]"
+              transition={{ duration: 0.35, delay: 0.24 }}
+              className="mt-2 inline-flex items-center gap-2 border border-white/15 bg-black/85 px-3.5 py-1.5 font-mono text-[9px] tracking-[0.14em] text-[#F4F2EC]/85 sm:px-4 sm:text-[10px] sm:tracking-[0.22em]"
             >
               <span
                 className="h-1.5 w-1.5 shrink-0"
@@ -412,7 +396,7 @@ export const MonolithIntro: React.FC<MonolithIntroProps> = ({ visible, onComplet
               />
               <span>
                 {progress >= 95
-                  ? 'ATELIER OF SILICON // 61.0°C'
+                  ? 'TUGON-X BİLGİSAYAR // KAYSERİ LAB'
                   : `DEVRE ATEŞLEMESİ // ${String(progress).padStart(2, '0')}%`}
               </span>
             </motion.div>

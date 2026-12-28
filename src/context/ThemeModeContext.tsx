@@ -8,9 +8,9 @@ interface EngineModeContextValue {
   cycleMode: () => void;
 }
 
-export const ENGINE_ORDER: EngineMode[] = ['obsidian', 'neon', 'thermal', 'blueprint'];
+export const ENGINE_ORDER: EngineMode[] = ['blueprint', 'obsidian', 'neon', 'thermal'];
 
-const STORAGE_KEY = 'tugonx_engine_mode_v1';
+const STORAGE_KEY = 'tugonx_engine_mode_v2';
 
 const EngineModeContext = createContext<EngineModeContextValue | null>(null);
 
@@ -22,7 +22,7 @@ export const EngineModeProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     } catch {
       // ignore
     }
-    return 'obsidian';
+    return 'blueprint';
   });
 
   useEffect(() => {
