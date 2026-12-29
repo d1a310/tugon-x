@@ -1,14 +1,24 @@
 export const BRAND = {
   name: 'TUGON-X',
   fullName: 'TUGON-X BİLGİSAYAR',
-  tagline: 'Sıfır & 2. El Toplama • Alım-Satım • Test, Bakım & Tamir',
+  tagline: 'Özel Toplama PC • Alım-Satım & Takas • Test, Bakım & Tamir',
   city: 'Kayseri',
+  district: 'Kocasinan / Kayseri',
+  streetAddress: 'Sahabiye Mah., Mustafa Kemal Paşa Blv. No: 53/D',
+  fullAddress: 'Sahabiye Mah., Mustafa Kemal Paşa Blv. No: 53/D, Kocasinan / Kayseri',
+  postalCode: '38010',
+  mapsUrl:
+    'https://www.google.com/maps/search/?api=1&query=Tugon-x+Bilgisayar+Sahabiye+Mustafa+Kemal+Pasa+Bulvari+No+53+D+Kocasinan+Kayseri',
+  mapsEmbedUrl:
+    'https://maps.google.com/maps?q=Sahabiye+Mahallesi+Mustafa+Kemal+Pasa+Bulvari+No+53+Kocasinan+Kayseri&t=&z=16&ie=UTF8&iwloc=&output=embed',
+  instagramUrl: '',
+  instagramHandle: '',
   phoneDisplay: '0551 512 95 27',
   phoneHref: 'tel:+905515129527',
   whatsappNumber: '905515129527',
-  workingHours: 'Pzt – Cmt: 09:30 – 20:00',
-  sundayHours: 'Pazar: Randevulu Teknik Destek & WhatsApp',
-  addressNote: 'Kayseri Merkez — Elden Teslim, Yerinde Test & 81 İle Korumalı Kargo',
+  workingHours: 'Pzt – Cmt: 10:00 – 20:00',
+  sundayHours: 'Pazar: 11:00 – 18:00',
+  addressNote: 'Sahabiye Mah., Mustafa Kemal Paşa Blv. No: 53/D, Kocasinan / Kayseri',
 };
 
 export function buildWhatsAppUrl(message: string): string {
@@ -26,7 +36,7 @@ export type StoreCategory =
   | 'İşlemci & Set'
   | 'Parça & Ekipman';
 
-export type ItemCondition = 'SIFIR' | 'TESTLİ 2. EL' | 'HİBRİT' | 'REVİZYONLU';
+export type ItemCondition = 'SIFIR' | 'TEST ONAYLI' | 'HİBRİT' | 'REVİZYONLU';
 
 export type StockStatus =
   | 'STOKTA • KAYSERİ'
@@ -125,7 +135,7 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     code: 'TGX-PC03',
     name: 'TUGON-X RECON 3080 LAB',
     category: 'Hazır Sistemler',
-    condition: 'TESTLİ 2. EL',
+    condition: 'TEST ONAYLI',
     badge: '12-NOKTA SERTİFİKALI F/P',
     price: 39500,
     oldPrice: 43900,
@@ -210,7 +220,7 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     code: 'TGX-PC06',
     name: 'TUGON-X ESPOR 3060',
     category: 'Hazır Sistemler',
-    condition: 'TESTLİ 2. EL',
+    condition: 'TEST ONAYLI',
     badge: 'ÖĞRENCİ & ESPOR F/P',
     price: 24800,
     stockStatus: 'STOKTA • KAYSERİ',
@@ -238,7 +248,7 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     code: 'TGX-GP01',
     name: 'ASUS TUF RTX 4070 Ti 12GB OC',
     category: 'Ekran Kartları',
-    condition: 'TESTLİ 2. EL',
+    condition: 'TEST ONAYLI',
     badge: 'KUTU + FATURA • GÜVENLİK ETİKETLİ',
     price: 26500,
     oldPrice: 29500,
@@ -314,7 +324,7 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     code: 'TGX-LP01',
     name: 'ASUS ROG Strix G16 • i7-13650HX / RTX 4060',
     category: 'Laptoplar',
-    condition: 'TESTLİ 2. EL',
+    condition: 'TEST ONAYLI',
     badge: 'BAKIMLI • %94 PİL SAĞLIĞI',
     price: 37500,
     oldPrice: 41000,
@@ -340,7 +350,7 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     code: 'TGX-LP02',
     name: 'Lenovo Legion 5 Pro • R7 6800H / RTX 3070 Ti',
     category: 'Laptoplar',
-    condition: 'TESTLİ 2. EL',
+    condition: 'TEST ONAYLI',
     badge: '2K 165Hz • 150W TAM GÜÇ',
     price: 34900,
     stockStatus: 'STOKTA • KAYSERİ',
@@ -739,9 +749,9 @@ export const THERMAL_PACKAGES: ThermalPackage[] = [
   {
     id: 'srv-ekspertiz',
     code: 'TGX-SRV03',
-    tag: '2. EL ALMADAN ÖNCE',
-    title: '2. El Bilgisayar & Parça Ekspertiz',
-    subtitle: 'Kayseri’de ikinci el PC veya ekran kartı almadan önce riski sıfırlayın',
+    tag: 'ALIM ÖNCESİ KONTROL',
+    title: 'Bilgisayar & Parça Ekspertiz',
+    subtitle: 'Kayseri’de PC veya ekran kartı almadan önce riski sıfırlayın',
     duration: '45 – 60 Dakika',
     price: 600,
     priceLabel: '₺600',
@@ -856,7 +866,7 @@ export const TESTIMONIALS = [
     name: 'Mertcan K.',
     role: 'Kayseri / Talas • RTX 4070 Super Sistem',
     quote:
-      'Bütçeme göre sıfır-ikinci el hibrit sistem topladık. Montaj kablolaması fabrikadan çıkmış gibiydi, teslim almadan önce 2 saatlik OCCT ve FurMark raporunu önüme koydular. Kayseri’de böyle şeffaf yer zor bulunur.',
+      'Bütçeme göre özel sistem topladık. Montaj kablolaması fabrikadan çıkmış gibiydi, teslim almadan önce 2 saatlik OCCT ve FurMark raporunu önüme koydular. Kayseri’de böyle şeffaf yer zor bulunur.',
     tag: 'TOPLAMA PC',
   },
   {
@@ -888,8 +898,8 @@ export const FAQS = [
     a: 'Beğendiğiniz hazır sistemleri, ekran kartlarını, laptopları veya bakım paketlerini sepete ekledikten sonra “WhatsApp ile Siparişi Gönder” butonuna basmanız yeterlidir. Tüm sepet özetiniz otomatik olarak 0551 512 95 27 WhatsApp hattımıza düşer; stok, güncel fiyat ve Kayseri elden teslim / kargo detayını anında netleştiririz.',
   },
   {
-    q: '2. el toplama sistem veya ekran kartı alırken nasıl güvenebilirim?',
-    a: 'TUGON-X’te hiçbir 2. el donanım sadece “çalışıyor” diye satılmaz. Her parça FurMark, OCCT, MemTest86 ve mikroskobik PCB kontrolünden geçer. Test sonuçlarını Kayseri’de gözünüzün önünde canlı izleyebilir, yazılı/görsel test raporu ve TUGON-X servis garantisi ile teslim alabilirsiniz.',
+    q: 'Toplama sistem veya ekran kartı alırken nasıl güvenebilirim?',
+    a: 'TUGON-X’te hiçbir donanım sadece “çalışıyor” diye satılmaz. Her parça FurMark, OCCT, MemTest86 ve mikroskobik PCB kontrolünden geçer. Test sonuçlarını Kayseri’de gözünüzün önünde canlı izleyebilir, yazılı/görsel test raporu ve TUGON-X servis garantisi ile teslim alabilirsiniz.',
   },
   {
     q: 'Eski bilgisayarımı veya parçalarımı getirip yeni sistemle takas edebilir miyim?',

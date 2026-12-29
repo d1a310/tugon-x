@@ -93,7 +93,9 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose }) 
                       }`}
                     />
                     <span className="absolute top-3 left-3 border border-[var(--accent)]/60 bg-black/85 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-widest text-[var(--accent-soft)]">
-                      {product.condition}
+                      {(product.condition as string) === 'TESTLİ 2. EL'
+                        ? 'TEST ONAYLI'
+                        : product.condition}
                     </span>
                   </div>
 
@@ -217,7 +219,10 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose }) 
                             id: product.id,
                             code: product.code,
                             name: product.name,
-                            badge: product.condition,
+                            badge:
+                              (product.condition as string) === 'TESTLİ 2. EL'
+                                ? 'TEST ONAYLI'
+                                : product.condition,
                             specSummary: product.shortSpec,
                             price: product.price,
                             image: product.image,

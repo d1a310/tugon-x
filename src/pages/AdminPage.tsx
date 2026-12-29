@@ -64,7 +64,7 @@ const CATEGORIES: StoreCategory[] = [
   'Parça & Ekipman',
 ];
 
-const CONDITIONS: ItemCondition[] = ['SIFIR', 'TESTLİ 2. EL', 'HİBRİT', 'REVİZYONLU'];
+const CONDITIONS: ItemCondition[] = ['SIFIR', 'TEST ONAYLI', 'HİBRİT', 'REVİZYONLU'];
 
 const STOCK_STATUSES: StockStatus[] = [
   'STOKTA • KAYSERİ',
@@ -129,7 +129,7 @@ function createEmptyProductForm(): ProductFormState {
     code: `TGX-${Math.floor(100 + Math.random() * 900)}`,
     name: '',
     category: 'Hazır Sistemler',
-    condition: 'TESTLİ 2. EL',
+    condition: 'SIFIR',
     stockStatus: 'STOKTA • KAYSERİ',
     badge: 'KAYSERİ STOK',
     price: '',
@@ -763,7 +763,7 @@ export const AdminPage: React.FC = () => {
       !Number.isFinite(pNew) ||
       !Number.isFinite(pUsed)
     ) {
-      flashNotice('err', 'Parça adı, sıfır fiyatı ve 2. el fiyatını girin.');
+      flashNotice('err', 'Parça adı, sıfır fiyatı ve test onaylı fiyatını girin.');
       return;
     }
 
@@ -1413,7 +1413,7 @@ export const AdminPage: React.FC = () => {
                             Sıfır: <strong className="text-white">{formatTRY(part.priceNew)}</strong>
                           </span>
                           <span className="text-[#F4F2EC]/75">
-                            Testli 2. El:{' '}
+                            Test Onaylı:{' '}
                             <strong className="text-[var(--accent-soft)]">
                               {formatTRY(part.priceUsed)}
                             </strong>
@@ -2195,7 +2195,7 @@ export const AdminPage: React.FC = () => {
                 </div>
                 <div>
                   <label className="mb-1 block font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/55">
-                    TESTLİ 2. EL FİYATI (₺) *
+                    TEST ONAYLI FİYATI (₺) *
                   </label>
                   <input
                     type="number"

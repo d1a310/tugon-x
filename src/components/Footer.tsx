@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   ArrowUpRight,
   Clock,
+  Instagram,
   Lock,
   MapPin,
   MessageCircle,
@@ -31,8 +32,8 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
           <div className="lg:col-span-4">
             <TugonLogo />
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-[#F4F2EC]/55">
-              Kayseri’de sıfır ve 12-nokta testli 2. el toplama bilgisayar, şeffaf donanım
-              alım-satım &amp; takas, PTM7950 termal bakım, ekspertiz ve mikro-lehimleme kart tamiri
+              Kayseri’de 12-nokta test onaylı özel toplama bilgisayar, şeffaf donanım alım-satım
+              &amp; takas, PTM7950 termal bakım, ekspertiz ve mikro-lehimleme kart tamiri
               laboratuvarı.
             </p>
             <div className="mt-6 inline-flex items-center gap-2 border border-white/12 bg-white/[0.02] px-3 py-1.5 font-mono text-[10px] tracking-[0.18em] text-[var(--diag)]">
@@ -71,9 +72,9 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
               // DİSİPLİNLER
             </h3>
             <ul className="mt-4 space-y-2.5 text-xs leading-relaxed text-[#F4F2EC]/60">
-              <li>Sıfır &amp; Testli 2. El Gaming / Render PC</li>
+              <li>Özel Toplama &amp; Hazır Gaming / Render PC</li>
               <li>Anında Nakit PC, Laptop &amp; Ekran Kartı Alımı</li>
-              <li>2. El Alım Öncesi Ekspertiz &amp; Stres Testi</li>
+              <li>Alım Öncesi Donanım Ekspertiz &amp; Stres Testi</li>
               <li>GPU Termal Ped &amp; Honeywell PTM7950 Revizyonu</li>
               <li>Anakart, GPU &amp; Laptop Mikro-Lehimleme Tamiri</li>
             </ul>
@@ -92,10 +93,20 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
                 <span>{BRAND.phoneDisplay}</span>
               </a>
 
-              <div className="flex items-start gap-2.5 leading-relaxed">
+              <a
+                href={BRAND.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group/addr flex items-start gap-2.5 leading-relaxed transition hover:text-white"
+              >
                 <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
-                <span>{BRAND.addressNote}</span>
-              </div>
+                <span>
+                  {BRAND.fullAddress}
+                  <span className="mt-0.5 block font-mono text-[10px] tracking-[0.14em] text-[var(--accent-soft)] group-hover/addr:underline">
+                    HARİTADA YOL TARİFİ →
+                  </span>
+                </span>
+              </a>
 
               <div className="flex items-start gap-2.5 leading-relaxed">
                 <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
@@ -105,16 +116,31 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
                 </div>
               </div>
 
-              <a
-                href={waHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="clip-notch-tr mt-3 inline-flex w-full items-center justify-center gap-2 bg-[#25D366] px-4 py-3 font-poster text-sm font-bold tracking-[0.16em] text-[#04180C] transition hover:bg-[#2EE372]"
-              >
-                <MessageCircle className="h-4 w-4" />
-                <span>WHATSAPP DİREKT HAT</span>
-                <ArrowUpRight className="h-4 w-4" />
-              </a>
+              <div className="mt-3 flex flex-col gap-2">
+                <a
+                  href={waHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="clip-notch-tr inline-flex w-full items-center justify-center gap-2 bg-[#25D366] px-4 py-3 font-poster text-sm font-bold tracking-[0.16em] text-[#04180C] transition hover:bg-[#2EE372]"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  <span>WHATSAPP DİREKT HAT</span>
+                  <ArrowUpRight className="h-4 w-4" />
+                </a>
+
+                {BRAND.instagramUrl && (
+                  <a
+                    href={BRAND.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex w-full items-center justify-center gap-2 border border-white/15 bg-white/[0.03] px-4 py-2.5 font-poster text-xs font-bold tracking-[0.16em] text-[#F4F2EC] transition hover:border-[#E1306C]/70 hover:bg-[#E1306C]/15 hover:text-white"
+                  >
+                    <Instagram className="h-4 w-4 text-[#E1306C]" />
+                    <span>{BRAND.instagramHandle ? `INSTAGRAM // ${BRAND.instagramHandle}` : 'INSTAGRAM'}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 opacity-70" />
+                  </a>
+                )}
+              </div>
             </div>
           </div>
         </div>

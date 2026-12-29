@@ -218,7 +218,7 @@ export const BuildPcPage: React.FC = () => {
   }, [builderCatalog, selected, mode]);
 
   const modeLabel =
-    mode === 'SIFIR' ? 'SIFIR TOPLAMA' : mode === 'HIBRIT' ? 'HİBRİT TOPLAMA' : 'TESTLİ 2. EL';
+    mode === 'SIFIR' ? 'SIFIR TOPLAMA' : mode === 'HIBRIT' ? 'HİBRİT TOPLAMA' : 'TEST ONAYLI';
 
   const specLine = `${summary.picked.cpu.label} • ${summary.picked.gpu.label} • ${summary.picked.ram.label} • ${summary.picked.storage.label}`;
 
@@ -271,7 +271,7 @@ export const BuildPcPage: React.FC = () => {
                 03 // İNTERAKTİF TUGON-X SİSTEM MİMARİ KONFİGÜRATÖRÜ
               </span>
               <h1 className="mt-2.5 font-display text-[26px] leading-[1.08] font-extrabold tracking-tight text-[#F4F2EC] sm:text-4xl lg:text-5xl">
-                Sıfır, Hibrit veya 2. El <span className="text-molten">Sistemini Kur.</span>
+                Özel veya Hibrit <span className="text-molten">Sistemini Kur.</span>
               </h1>
               <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#F4F2EC]/60 sm:text-base">
                 Parçalarını seç, güç tüketimini ve tahmini oyun FPS değerlerini canlı gör. Hazır
@@ -339,7 +339,7 @@ export const BuildPcPage: React.FC = () => {
             {
               id: '2EL' as BuildMode,
               code: 'MOD 03',
-              title: 'Tamamı Testli 2. El',
+              title: 'Tamamı Test Onaylı',
               desc: 'Maksimum FPS / Minimum Bütçe • 6 Ay TUGON-X Garantili',
             },
           ].map((m) => {
@@ -391,9 +391,9 @@ export const BuildPcPage: React.FC = () => {
                     </div>
                     <span className="font-mono text-[10px] tracking-[0.18em] text-[#F4F2EC]/45">
                       {mode === 'HIBRIT' && (key === 'gpu' || key === 'cpu')
-                        ? 'TESTLİ 2. EL'
+                        ? 'TEST ONAYLI'
                         : mode === '2EL'
-                          ? 'TESTLİ 2. EL'
+                          ? 'TEST ONAYLI'
                           : 'SIFIR'}
                     </span>
                   </div>

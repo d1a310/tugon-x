@@ -82,9 +82,9 @@ export const TradePage: React.FC = () => {
                 Değerinde Sat, <span className="text-molten">Güce Yüksel.</span>
               </h1>
               <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#F4F2EC]/60 sm:text-base">
-                İkinci el ilan sitelerinde haftalarca alıcı bekleme, ölücülerle uğraşma. Çalışan ve
-                temiz masaüstü kasa, ekran kartı, laptop ve donanımlarını Kayseri’de test edip{' '}
-                <strong className="text-white">aynı saat nakit / FAST</strong> alıyor veya yeni
+                İlan sitelerinde haftalarca alıcı bekleme, değerini bilmeyen tekliflerle uğraşma.
+                Çalışan ve temiz masaüstü kasa, ekran kartı, laptop ve donanımlarını Kayseri’de test
+                edip <strong className="text-white">aynı saat nakit / FAST</strong> alıyor veya yeni
                 toplayacağın sistemden anında düşüyoruz.
               </p>
 

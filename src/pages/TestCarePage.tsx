@@ -69,13 +69,13 @@ export const TestCarePage: React.FC = () => {
                 05 // TUGON-X TERMAL &amp; EKSPERTİZ LABORATUVARI
               </span>
               <h1 className="mt-2.5 font-display text-[26px] leading-[1.08] font-extrabold tracking-tight text-[#F4F2EC] sm:text-4xl lg:text-5xl">
-                Isıyı Düşür, <span className="text-molten">2. El Riskini Sıfırla.</span>
+                Isıyı Düşür, <span className="text-molten">Donanım Riskini Sıfırla.</span>
               </h1>
               <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#F4F2EC]/60 sm:text-base">
                 Sıradan beyaz silikon macun değil — endüstriyel{' '}
                 <strong className="text-white">Honeywell PTM7950</strong>, Arctic MX-6 ve doğru
                 mikron ölçülü 15W/mK termal pedlerle GPU, kasa ve laptoplarınızı fabrika serinliğine
-                döndürüyoruz. Ayrıca Kayseri’de 2. el sistem/ekran kartı almadan önce tarafsız{' '}
+                döndürüyoruz. Ayrıca Kayseri’de sistem veya ekran kartı almadan önce tarafsız{' '}
                 <strong className="text-white">12-nokta ekspertiz</strong> hizmeti veriyoruz.
               </p>
             </div>

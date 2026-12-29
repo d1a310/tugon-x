@@ -46,7 +46,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       id: product.id,
       code: product.code,
       name: product.name,
-      badge: product.condition,
+      badge: conditionLabel,
       specSummary: product.shortSpec,
       price: product.price,
       image: product.image,
@@ -55,9 +55,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     window.setTimeout(() => setJustAdded(false), 1400);
   };
 
-  const conditionStyles: Record<StoreProduct['condition'], string> = {
+  const conditionLabel =
+    (product.condition as string) === 'TESTLİ 2. EL' ? 'TEST ONAYLI' : product.condition;
+
+  const conditionStyles: Record<string, string> = {
     SIFIR: 'border-[#00E599]/40 bg-[#00E599]/10 text-[#00E599]',
-    'TESTLİ 2. EL':
+    'TEST ONAYLI':
       'border-[var(--accent)]/50 bg-[rgba(var(--accent-rgb),0.14)] text-[var(--accent-soft)]',
     HİBRİT: 'border-sky-400/40 bg-sky-400/10 text-sky-300',
     REVİZYONLU: 'border-[#D9A066]/45 bg-[#D9A066]/12 text-[#D9A066]',
@@ -114,9 +117,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <div className="absolute inset-x-3 top-3 z-10 flex flex-wrap items-center justify-between gap-1.5">
           <div className="flex flex-wrap items-center gap-1.5">
             <span
-              className={`border px-2 py-0.5 font-mono text-[9px] font-semibold tracking-[0.14em] sm:px-2.5 sm:py-1 sm:text-[10px] ${conditionStyles[product.condition]}`}
+              className={`border px-2 py-0.5 font-mono text-[9px] font-semibold tracking-[0.14em] sm:px-2.5 sm:py-1 sm:text-[10px] ${conditionStyles[conditionLabel] ?? conditionStyles['TEST ONAYLI']}`}
             >
-              {product.condition}
+              {conditionLabel}
             </span>
             {isSoldOut ? (
               <span className="border border-red-500/70 bg-red-500/20 px-2 py-0.5 font-mono text-[9px] font-bold tracking-[0.12em] text-red-300 sm:py-1 sm:text-[10px]">

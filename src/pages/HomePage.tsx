@@ -68,7 +68,7 @@ const FOUR_CHAMBERS = [
     to: '/magaza',
     code: '01',
     tag: 'ÖZEL MONTAJ',
-    title: 'Sıfır & 2. El Toplama PC',
+    title: 'Özel Toplama & Hazır PC',
     desc: 'Bütçene ve oyunlarına göre darboğazsız, fabrika kablolamalı ve 2 saat OCCT stres testinden geçmiş özel sistemler.',
     image: '/images/custom-build.jpg',
     icon: Cpu,
@@ -91,7 +91,7 @@ const FOUR_CHAMBERS = [
     code: '03',
     tag: 'TERMAL LAB',
     title: 'Stres Testi & Bakım',
-    desc: 'Honeywell PTM7950 faz değişimli macun, GPU 15W/mK ped revizyonu ve 2. el alım öncesi tarafsız 12-nokta ekspertiz.',
+    desc: 'Honeywell PTM7950 faz değişimli macun, GPU 15W/mK ped revizyonu ve alım öncesi tarafsız 12-nokta ekspertiz.',
     image: '/images/thermal-lab.jpg',
     icon: Gauge,
     cta: 'PAKETLERİ GÖR',
@@ -231,7 +231,7 @@ export const HomePage: React.FC = () => {
               </h1>
 
               <p className="mt-4 max-w-lg text-sm leading-relaxed text-[#F4F2EC]/65 sm:mt-5 sm:text-[15px]">
-                Sıfır ve 12-nokta testli 2. el toplama bilgisayar, şeffaf alım-satım &amp; takas,
+                12-nokta test onaylı özel toplama bilgisayar, şeffaf alım-satım &amp; takas,
                 PTM7950 termal bakım ve kart seviyesi tamir. Beğendiğin donanımı{' '}
                 <strong className="font-semibold text-[#F4F2EC]">sepete ekle</strong>, tek tıkla
                 WhatsApp’tan Kayseri ekibimize ilet.
@@ -419,7 +419,7 @@ export const HomePage: React.FC = () => {
 
             <div className="lg:col-span-4">
               <p className="text-sm leading-relaxed text-[#0A0A0D]/75">
-                Kayseri’de ister sıfır amiral gemisi kasa topla, ister 2. el ekran kartı al, ister
+                Kayseri’de ister amiral gemisi kasa topla, ister test onaylı ekran kartı al, ister
                 ısınan laptopunu getir — TUGON-X tezgahından çıkan her donanım{' '}
                 <strong className="font-bold text-[#0A0A0D]">
                   mikroskobik denetim, PTM7950 termal optimizasyon ve dijital stres raporu
@@ -655,7 +655,7 @@ export const HomePage: React.FC = () => {
               <div className="font-mono text-[10px] tracking-[0.22em] text-[var(--accent-soft)]">
                 {products.length > 0
                   ? `KAYSERİ GÜNCEL ENVANTER // ${products.length} SEÇKİN DONANIM`
-                  : 'KAYSERİ GÜNCEL ENVANTER // SIFIR & 2. EL DONANIM'}
+                  : 'KAYSERİ GÜNCEL ENVANTER // TEST ONAYLI DONANIM'}
               </div>
               <p className="mt-1 font-display text-lg font-bold text-[#F4F2EC]">
                 Hazır sistemler, revizyonlu ekran kartları, oyuncu laptopları ve upgrade setleri.

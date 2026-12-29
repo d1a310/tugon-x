@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
 import {
+  ArrowUpRight,
   Check,
   ChevronDown,
   Clock,
   Copy,
+  Instagram,
   MapPin,
   MessageCircle,
+  Navigation,
   Phone,
   Send,
   ShieldCheck,
@@ -14,15 +17,16 @@ import {
 import { BRAND, buildWhatsAppUrl, FAQS } from '../data/siteData';
 
 const TOPICS = [
-  'Sıfır / 2. El Toplama PC Teklifi',
+  'Özel Toplama & Hazır PC Teklifi',
   'Mevcut PC / Parça Satışı veya Takas',
-  'Termal Bakım & 2. El Ekspertiz Randevusu',
+  'Termal Bakım & Donanım Ekspertiz Randevusu',
   'Anakart / Ekran Kartı / Laptop Tamiri',
   'Diğer / Genel Bilgi',
 ];
 
 export const ContactPage: React.FC = () => {
   const [copiedPhone, setCopiedPhone] = useState(false);
+  const [copiedAddress, setCopiedAddress] = useState(false);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [topic, setTopic] = useState(TOPICS[0]);
@@ -35,6 +39,16 @@ export const ContactPage: React.FC = () => {
       await navigator.clipboard.writeText(BRAND.phoneDisplay);
       setCopiedPhone(true);
       window.setTimeout(() => setCopiedPhone(false), 2000);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleCopyAddress = async () => {
+    try {
+      await navigator.clipboard.writeText(BRAND.fullAddress);
+      setCopiedAddress(true);
+      window.setTimeout(() => setCopiedAddress(false), 2000);
     } catch {
       // ignore
     }
@@ -145,21 +159,116 @@ export const ContactPage: React.FC = () => {
           <div className="bg-[#08080B]/95 p-7">
             <MapPin className="h-5 w-5 text-[var(--accent)]" />
             <p className="mt-4 font-mono text-[10px] tracking-[0.22em] text-[#F4F2EC]/45">
-              KONUM &amp; ÇALIŞMA SAATLERİ
+              MAĞAZA ADRESİ &amp; ÇALIŞMA SAATLERİ
             </p>
-            <div className="mt-1.5 font-display text-xl font-bold text-[#F4F2EC]">
-              Kayseri / Merkez (38°43&apos;N)
+            <div className="mt-1.5 font-display text-lg leading-snug font-bold text-[#F4F2EC]">
+              {BRAND.streetAddress}
             </div>
+            <p className="mt-0.5 font-mono text-[11px] tracking-[0.14em] text-[var(--accent-soft)]">
+              {BRAND.district}
+            </p>
             <div className="mt-3 space-y-1.5 text-xs text-[#F4F2EC]/60">
               <p className="flex items-center gap-2">
-                <Clock className="h-3.5 w-3.5 text-[var(--accent)]" />
-                <span>{BRAND.workingHours}</span>
+                <Clock className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
+                <span>
+                  {BRAND.workingHours} • {BRAND.sundayHours}
+                </span>
               </p>
               <p className="flex items-center gap-2">
-                <Truck className="h-3.5 w-3.5 text-[var(--diag)]" />
+                <Truck className="h-3.5 w-3.5 shrink-0 text-[var(--diag)]" />
                 <span>Kayseri Elden Teslim + 81 İle Kargo</span>
               </p>
             </div>
+            <div className="mt-4 flex gap-2">
+              <a
+                href={BRAND.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex flex-1 items-center justify-center gap-1.5 border border-[var(--accent)]/60 bg-[rgba(var(--accent-rgb),0.12)] py-2 font-poster text-xs font-bold tracking-[0.14em] text-white transition hover:bg-[var(--accent)] hover:text-[#050506]"
+              >
+                <Navigation className="h-3.5 w-3.5" />
+                <span>YOL TARİFİ</span>
+              </a>
+              <button
+                type="button"
+                onClick={handleCopyAddress}
+                className="inline-flex items-center gap-1.5 border border-white/15 bg-white/[0.03] px-3 py-2 font-mono text-[11px] text-[#F4F2EC] transition hover:border-white/35"
+              >
+                {copiedAddress ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-[var(--diag)]" />
+                    <span className="text-[var(--diag)]">Kopyalandı</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    <span>Adresi Kopyala</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Instagram Strip (renders automatically when BRAND.instagramUrl is set) */}
+        {BRAND.instagramUrl && (
+          <a
+            href={BRAND.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="monolith-plate group mt-4 flex flex-col items-start justify-between gap-4 border border-white/12 bg-[#08080B]/95 p-5 transition hover:border-[#E1306C]/60 sm:flex-row sm:items-center sm:px-7"
+          >
+            <div className="flex items-center gap-4">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-[#E1306C]/45 bg-[#E1306C]/15 text-[#F472B6]">
+                <Instagram className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="font-mono text-[10px] tracking-[0.22em] text-[#F472B6]">
+                  RESMİ INSTAGRAM HESABI
+                </p>
+                <p className="mt-0.5 font-display text-base font-bold text-[#F4F2EC]">
+                  {BRAND.instagramHandle || 'TUGON-X BİLGİSAYAR'} — Güncel Sistemler, Stoklar &amp;
+                  Atölye Paylaşımları
+                </p>
+              </div>
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-1.5 border border-[#E1306C]/50 bg-[#E1306C]/15 px-4 py-2 font-poster text-xs font-bold tracking-[0.16em] text-white transition group-hover:bg-[#E1306C]">
+              <span>INSTAGRAM’DA TAKİP ET</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </span>
+          </a>
+        )}
+
+        {/* Interactive Kayseri Location Map Panel */}
+        <div className="mt-6 overflow-hidden border border-white/12 bg-[#08080B]/95">
+          <div className="flex flex-col items-start justify-between gap-3 border-b border-white/10 px-5 py-4 sm:flex-row sm:items-center sm:px-6">
+            <div>
+              <span className="font-mono text-[10px] tracking-[0.22em] text-[var(--accent-soft)]">
+                // KAYSERİ MAĞAZA &amp; SERVİS KONUMU
+              </span>
+              <p className="mt-0.5 font-display text-sm font-bold text-[#F4F2EC] sm:text-base">
+                {BRAND.fullAddress}
+              </p>
+            </div>
+            <a
+              href={BRAND.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="clip-notch-tr inline-flex shrink-0 items-center gap-2 bg-[var(--accent)] px-4 py-2.5 font-poster text-xs font-bold tracking-[0.14em] text-[#050506] transition hover:bg-[#F4F2EC]"
+            >
+              <Navigation className="h-3.5 w-3.5" />
+              <span>GOOGLE HARİTALAR’DA AÇ</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+          </div>
+          <div className="relative h-64 w-full bg-[#040710] sm:h-80">
+            <iframe
+              title="TUGON-X BİLGİSAYAR — Sahabiye, Kocasinan / Kayseri Harita"
+              src={BRAND.mapsEmbedUrl}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="h-full w-full border-0 brightness-95 contrast-105 grayscale-[0.25] invert-[0.9] hue-rotate-180"
+            />
           </div>
         </div>
 

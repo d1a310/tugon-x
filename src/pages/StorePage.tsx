@@ -297,9 +297,9 @@ export const StorePage: React.FC = () => {
                 Aradığınız Özel Model Listede Yok mu?
               </h3>
               <p className="mt-1 max-w-xl text-xs leading-relaxed text-[#F4F2EC]/60">
-                Günlük değişen Kayseri içi 2. el takas stoklarımız ve sıfır distribütör tedarik
-                listemiz anlık güncellenir. İstediğiniz ekran kartı veya sistemi WhatsApp’tan yazın,
-                anında stok kontrolü yapalım.
+                Günlük değişen Kayseri içi mağaza stoklarımız ve distribütör tedarik listemiz
+                anlık güncellenir. İstediğiniz ekran kartı veya sistemi WhatsApp’tan yazın, anında
+                stok kontrolü yapalım.
               </p>
             </div>
           </div>

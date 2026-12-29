@@ -23,10 +23,18 @@ const VALID_CATEGORIES: StoreCategory[] = [
 
 const VALID_CONDITIONS: ItemCondition[] = [
   'SIFIR',
-  'TESTLİ 2. EL',
+  'TEST ONAYLI',
   'HİBRİT',
   'REVİZYONLU',
 ];
+
+function normalizeCondition(val: unknown): ItemCondition | null {
+  if (val === 'TESTLİ 2. EL') return 'TEST ONAYLI';
+  if (typeof val === 'string' && VALID_CONDITIONS.includes(val as ItemCondition)) {
+    return val as ItemCondition;
+  }
+  return null;
+}
 
 const VALID_STOCK_STATUSES: StockStatus[] = [
   'STOKTA • KAYSERİ',
@@ -80,7 +88,10 @@ async function readAllProducts(redis: Redis): Promise<StoreProduct[]> {
   for (const [k, v] of Object.entries(rawMap)) {
     const parsed = parseRecord<StoreProduct>(v);
     if (parsed && parsed.id) {
-      map[k] = parsed;
+      map[k] = {
+        ...parsed,
+        condition: normalizeCondition(parsed.condition) ?? 'TEST ONAYLI',
+      };
     }
   }
 
@@ -115,7 +126,8 @@ function isSafeImageSrc(src: string): boolean {
 function sanitizeProduct(raw: Partial<StoreProduct>): StoreProduct | null {
   if (!raw.name || !raw.name.trim()) return null;
   if (!raw.category || !VALID_CATEGORIES.includes(raw.category)) return null;
-  if (!raw.condition || !VALID_CONDITIONS.includes(raw.condition)) return null;
+  const condition = normalizeCondition(raw.condition);
+  if (!condition) return null;
 
   const price = Number(raw.price);
   if (!Number.isFinite(price) || price < 0) return null;
@@ -146,7 +158,7 @@ function sanitizeProduct(raw: Partial<StoreProduct>): StoreProduct | null {
     code: (raw.code || `TGX-${Math.floor(100 + Math.random() * 900)}`).trim().toUpperCase(),
     name: raw.name.trim().slice(0, 120),
     category: raw.category,
-    condition: raw.condition,
+    condition,
     badge: (raw.badge || 'TUGON-X SEÇKİN').trim().slice(0, 64).toUpperCase(),
     price: roundedPrice,
     ...(oldPriceVal ? { oldPrice: oldPriceVal } : {}),

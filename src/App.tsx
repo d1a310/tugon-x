@@ -22,8 +22,8 @@ import { AdminPage } from './pages/AdminPage';
 const SITE_ORIGIN = 'https://www.tugonxgaming.com';
 
 const ROUTE_TITLES: Record<string, string> = {
-  '/': 'TUGON-X BİLGİSAYAR | Kayseri Sıfır & 2. El Toplama PC, Alım-Satım, Test, Bakım & Tamir',
-  '/magaza': 'Mağaza — Sıfır & 2. El Bilgisayar ve Donanım | TUGON-X BİLGİSAYAR Kayseri',
+  '/': 'TUGON-X BİLGİSAYAR | Kayseri Toplama PC, Alım-Satım, Test, Bakım & Tamir',
+  '/magaza': 'Mağaza — Hazır Sistemler ve Donanım | TUGON-X BİLGİSAYAR Kayseri',
   '/alim-satim': 'Bilgisayar Alım, Satım & Takas | TUGON-X BİLGİSAYAR Kayseri',
   '/test-bakim': 'Stres Testi, Ekspertiz & Termal Bakım | TUGON-X BİLGİSAYAR Kayseri',
   '/tamir': 'Anakart, Ekran Kartı & Laptop Tamiri | TUGON-X BİLGİSAYAR Kayseri',
