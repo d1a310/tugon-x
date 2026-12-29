@@ -885,7 +885,7 @@ export const TESTIMONIALS = [
 export const FAQS = [
   {
     q: 'Sepete eklediğim ürünler nasıl sipariş edilir?',
-    a: 'Beğendiğiniz hazır sistemleri, ekran kartlarını, kendi topladığınız özel konfigürasyonu veya bakım paketlerini sepete ekledikten sonra “WhatsApp ile Siparişi Gönder” butonuna basmanız yeterlidir. Tüm sepet özetiniz otomatik olarak 0551 512 95 27 WhatsApp hattımıza düşer; stok, güncel fiyat ve Kayseri elden teslim / kargo detayını anında netleştiririz.',
+    a: 'Beğendiğiniz hazır sistemleri, ekran kartlarını, laptopları veya bakım paketlerini sepete ekledikten sonra “WhatsApp ile Siparişi Gönder” butonuna basmanız yeterlidir. Tüm sepet özetiniz otomatik olarak 0551 512 95 27 WhatsApp hattımıza düşer; stok, güncel fiyat ve Kayseri elden teslim / kargo detayını anında netleştiririz.',
   },
   {
     q: '2. el toplama sistem veya ekran kartı alırken nasıl güvenebilirim?',

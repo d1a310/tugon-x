@@ -845,13 +845,13 @@ export const AdminPage: React.FC = () => {
                 TUGON-X // YETKİLİ GİRİŞİ
               </span>
               <h1 className="font-display text-2xl font-extrabold text-[#F4F2EC]">
-                Mağaza &amp; PC Topla Yönetimi
+                Mağaza &amp; Stok Yönetimi
               </h1>
             </div>
           </div>
 
           <p className="mt-4 text-xs leading-relaxed text-[#F4F2EC]/60">
-            Mağaza ürünlerini, PC Topla parçalarını ve hesap güvenliğini yönetmek için{' '}
+            Mağaza ürünlerini, stok durumunu ve hesap güvenliğini yönetmek için{' '}
             <strong className="text-white">Yönetici Gmail / ID</strong> ve{' '}
             <strong className="text-white">Şifreniz</strong> ile giriş yapın.
           </p>
@@ -961,7 +961,7 @@ export const AdminPage: React.FC = () => {
               </span>
             </div>
             <h1 className="mt-2 font-display text-[26px] leading-[1.08] font-extrabold text-[#F4F2EC] sm:text-4xl lg:text-5xl">
-              Mağaza &amp; PC Topla <span className="text-molten">Yönetimi.</span>
+              Mağaza &amp; Stok <span className="text-molten">Yönetimi.</span>
             </h1>
           </div>
 
@@ -977,22 +977,11 @@ export const AdminPage: React.FC = () => {
               </button>
             )}
 
-            {activeTab === 'builder' && (
-              <button
-                type="button"
-                onClick={openNewPartEditor}
-                className="clip-notch-tr inline-flex items-center gap-2 bg-[var(--accent)] px-5 py-3 font-poster text-sm font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC]"
-              >
-                <Plus className="h-4.5 w-4.5" />
-                <span>PC TOPLA’YA YENİ PARÇA EKLE</span>
-              </button>
-            )}
-
             <Link
-              to={activeTab === 'builder' ? '/toplama-pc' : '/magaza'}
+              to="/magaza"
               className="inline-flex items-center gap-1.5 border border-white/15 bg-black/60 px-4 py-3 font-mono text-xs text-[#F4F2EC] transition hover:border-[var(--accent)]"
             >
-              <span>{activeTab === 'builder' ? 'PC TOPLA’YI GÖR' : 'MAĞAZAYI GÖR'}</span>
+              <span>MAĞAZAYI GÖR</span>
               <ExternalLink className="h-3.5 w-3.5" />
             </Link>
 
@@ -1018,8 +1007,8 @@ export const AdminPage: React.FC = () => {
           </div>
         </div>
 
-        {/* 3-TAB MAIN SECTION SWITCHER */}
-        <div className="mt-6 grid grid-cols-1 gap-px border border-white/15 bg-white/15 lg:grid-cols-3">
+        {/* 2-TAB MAIN SECTION SWITCHER */}
+        <div className="mt-6 grid grid-cols-1 gap-px border border-white/15 bg-white/15 lg:grid-cols-2">
           <button
             type="button"
             onClick={() => setActiveTab('store')}
@@ -1055,39 +1044,6 @@ export const AdminPage: React.FC = () => {
 
           <button
             type="button"
-            onClick={() => setActiveTab('builder')}
-            className={`flex items-center justify-between p-4 text-left transition sm:p-5 ${
-              activeTab === 'builder'
-                ? 'bg-[rgba(var(--accent-rgb),0.16)]'
-                : 'bg-[#08080B] hover:bg-[#101116]'
-            }`}
-          >
-            <div className="flex items-center gap-3.5">
-              <div
-                className={`flex h-10 w-10 shrink-0 items-center justify-center border ${
-                  activeTab === 'builder'
-                    ? 'border-[var(--accent)] bg-[var(--accent)] text-[#050506]'
-                    : 'border-white/15 text-[#F4F2EC]/60'
-                }`}
-              >
-                <Cpu className="h-5 w-5" />
-              </div>
-              <div>
-                <div className="font-mono text-[9px] tracking-[0.18em] text-[var(--accent-soft)] sm:text-[10px]">
-                  02 // SİSTEM SİHİRBAZI
-                </div>
-                <div className="font-display text-base font-bold text-white sm:text-lg">
-                  PC Topla Parçaları ({builderStats.total})
-                </div>
-              </div>
-            </div>
-            <span className="hidden font-mono text-xs text-[#F4F2EC]/55 xl:inline">
-              {builderStats.inStock} stokta • {builderStats.soldOut} tükendi
-            </span>
-          </button>
-
-          <button
-            type="button"
             onClick={() => {
               setActiveTab('security');
               setSecurityError('');
@@ -1117,7 +1073,7 @@ export const AdminPage: React.FC = () => {
               </div>
               <div className="min-w-0">
                 <div className="font-mono text-[9px] tracking-[0.18em] text-[var(--accent-soft)] sm:text-[10px]">
-                  03 // YETKİLİ HESAP
+                  02 // YETKİLİ HESAP
                 </div>
                 <div className="font-display text-base font-bold text-white sm:text-lg">
                   Gmail / ID &amp; Şifre

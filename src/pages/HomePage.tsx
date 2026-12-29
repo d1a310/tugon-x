@@ -65,15 +65,15 @@ const HERO_HOTSPOTS = [
 
 const FOUR_CHAMBERS = [
   {
-    to: '/toplama-pc',
+    to: '/magaza',
     code: '01',
     tag: 'ÖZEL MONTAJ',
     title: 'Sıfır & 2. El Toplama PC',
     desc: 'Bütçene ve oyunlarına göre darboğazsız, fabrika kablolamalı ve 2 saat OCCT stres testinden geçmiş özel sistemler.',
     image: '/images/custom-build.jpg',
     icon: Cpu,
-    cta: 'SİHİRBAZI AÇ',
-    stat: 'SIFIR • HİBRİT • TESTLİ 2. EL',
+    cta: 'MAĞAZAYI İNCELE',
+    stat: 'HAZIR & ÖZEL SİSTEMLER',
   },
   {
     to: '/alim-satim',
@@ -130,7 +130,6 @@ const TRUST_METRICS = [
 
 export const HomePage: React.FC = () => {
   const [selectedProduct, setSelectedProduct] = useState<StoreProduct | null>(null);
-  const [vitrinFilter, setVitrinFilter] = useState<'ALL' | 'SIFIR' | '2EL'>('ALL');
   const [activeHotspot, setActiveHotspot] = useState<string>('gpu');
   const [activeChamber, setActiveChamber] = useState<number>(0);
   const [activeStage, setActiveStage] = useState<number>(1);
@@ -158,12 +157,6 @@ export const HomePage: React.FC = () => {
   };
 
   const featuredList = (() => {
-    if (vitrinFilter === 'SIFIR') {
-      return products.filter((p) => p.condition === 'SIFIR').slice(0, 5);
-    }
-    if (vitrinFilter === '2EL') {
-      return products.filter((p) => p.condition !== 'SIFIR').slice(0, 5);
-    }
     const flagged = products.filter((p) => p.featured);
     return (flagged.length > 0 ? flagged : products).slice(0, 5);
   })();
@@ -257,12 +250,12 @@ export const HomePage: React.FC = () => {
                 </Link>
 
                 <Link
-                  to="/toplama-pc"
-                  data-cursor="TOPLA"
+                  to="/alim-satim"
+                  data-cursor="TAKAS"
                   className="clip-notch-tr inline-flex items-center gap-2 border border-white/20 bg-black/55 px-4 py-3 font-poster text-xs font-bold tracking-[0.08em] text-[#F4F2EC] transition hover:border-[var(--accent)] hover:bg-[rgba(var(--accent-rgb),0.14)] sm:px-5 sm:py-3.5 sm:text-sm sm:tracking-[0.12em]"
                 >
-                  <Cpu className="h-4 w-4 text-[var(--accent)]" />
-                  <span>PC SİHİRBAZI</span>
+                  <RefreshCw className="h-4 w-4 text-[var(--accent)]" />
+                  <span>ALIM &amp; TAKAS</span>
                 </Link>
 
                 <a
@@ -586,26 +579,13 @@ export const HomePage: React.FC = () => {
               </h2>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              {[
-                { id: 'ALL', label: 'AMİRAL VİTRİN' },
-                { id: 'SIFIR', label: 'SIFIR STOK' },
-                { id: '2EL', label: 'TESTLİ 2. EL & HİBRİT' },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setVitrinFilter(tab.id as 'ALL' | 'SIFIR' | '2EL')}
-                  className={`border px-4 py-2 font-mono text-[11px] font-semibold tracking-[0.16em] transition ${
-                    vitrinFilter === tab.id
-                      ? 'border-[var(--accent)] bg-[var(--accent)] text-[#050506]'
-                      : 'border-white/15 bg-black/50 text-[#F4F2EC]/65 hover:border-white/35 hover:text-white'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
+            <Link
+              to="/magaza"
+              className="inline-flex shrink-0 items-center gap-2 border border-white/15 bg-black/50 px-4 py-2.5 font-mono text-[11px] font-semibold tracking-[0.16em] text-[#F4F2EC]/80 transition hover:border-[var(--accent)] hover:text-white"
+            >
+              <span>TÜM ENVANTERİ GÖR</span>
+              <ArrowRight className="h-3.5 w-3.5 text-[var(--accent)]" />
+            </Link>
           </div>
 
           {/* Asymmetric Editorial Grid: Item #0 spans 2 columns as Wide Specimen */}
@@ -632,16 +612,16 @@ export const HomePage: React.FC = () => {
                 Yeni Vitrin Sistemleri &amp; Donanımlar Ekleniyor
               </p>
               <p className="mx-auto mt-2 max-w-lg text-xs leading-relaxed text-[#F4F2EC]/60 sm:text-sm">
-                Bütçene göre özel sistem toplamak için PC Sihirbazı’nı kullanabilir veya anlık
-                Kayseri mağaza stokları için WhatsApp’tan hemen sorabilirsin.
+                Anlık Kayseri mağaza stokları ve bütçene özel toplama sistem teklifi için
+                WhatsApp’tan hemen ulaşabilir veya Alım &amp; Takas formu gönderebilirsin.
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
                 <Link
-                  to="/toplama-pc"
+                  to="/alim-satim"
                   className="clip-notch-tr inline-flex items-center gap-2 bg-[var(--accent)] px-5 py-3 font-poster text-xs font-bold tracking-[0.12em] text-[#050506] transition hover:bg-[#F4F2EC] sm:text-sm"
                 >
-                  <Cpu className="h-4 w-4" />
-                  <span>PC SİHİRBAZI İLE TOPLA</span>
+                  <RefreshCw className="h-4 w-4" />
+                  <span>ALIM &amp; TAKAS TEKLİFİ</span>
                 </Link>
                 <a
                   href={buildWhatsAppUrl(
@@ -655,19 +635,6 @@ export const HomePage: React.FC = () => {
                   <span>WHATSAPP’TAN STOK SOR</span>
                 </a>
               </div>
-            </div>
-          ) : featuredList.length === 0 ? (
-            <div className="monolith-plate mt-10 p-10 text-center">
-              <p className="font-display text-lg font-bold text-[#F4F2EC]">
-                Bu vitrin filtresinde şu an listelenen ürün yok
-              </p>
-              <button
-                type="button"
-                onClick={() => setVitrinFilter('ALL')}
-                className="mt-4 bg-[var(--accent)] px-5 py-2.5 font-poster text-sm font-bold tracking-[0.16em] text-[#050506] transition hover:bg-[#F4F2EC]"
-              >
-                TÜM VİTRİNİ GÖSTER
-              </button>
             </div>
           ) : (
             <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">

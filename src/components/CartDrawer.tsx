@@ -168,8 +168,8 @@ export const CartDrawer: React.FC = () => {
                       Henüz Donanım Seçilmedi
                     </h3>
                     <p className="mt-2 max-w-xs text-xs leading-relaxed text-[#F4F2EC]/55">
-                      Hazır sistemleri, 12-nokta testli ekran kartlarını veya kendi topladığınız PC
-                      konfigürasyonunu sepete ekleyip tek tıkla WhatsApp’tan sipariş geçebilirsiniz.
+                      Hazır sistemleri, ekran kartlarını, laptopları veya bakım paketlerini sepete
+                      ekleyip tek tıkla WhatsApp’tan sipariş geçebilirsiniz.
                     </p>
                     <div className="mt-6 flex flex-wrap justify-center gap-2.5">
                       <Link
@@ -180,11 +180,11 @@ export const CartDrawer: React.FC = () => {
                         MAĞAZAYA GİT
                       </Link>
                       <Link
-                        to="/toplama-pc"
+                        to="/alim-satim"
                         onClick={closeDrawer}
                         className="border border-white/15 bg-white/[0.03] px-5 py-2.5 font-poster text-sm font-bold tracking-[0.14em] text-[#F4F2EC] transition hover:border-[var(--accent)]"
                       >
-                        SİSTEM TOPLA
+                        ALIM &amp; TAKAS
                       </Link>
                     </div>
                   </div>

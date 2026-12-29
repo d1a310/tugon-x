@@ -14,11 +14,10 @@ import { BRAND, buildWhatsAppUrl } from '../data/siteData';
 const NAV_LINKS = [
   { to: '/', code: '01', label: 'Ana Sayfa' },
   { to: '/magaza', code: '02', label: 'Mağaza' },
-  { to: '/toplama-pc', code: '03', label: 'PC Topla' },
-  { to: '/alim-satim', code: '04', label: 'Alım & Takas' },
-  { to: '/test-bakim', code: '05', label: 'Termal Lab' },
-  { to: '/tamir', code: '06', label: 'Tamir' },
-  { to: '/iletisim', code: '07', label: 'İletişim' },
+  { to: '/alim-satim', code: '03', label: 'Alım & Takas' },
+  { to: '/test-bakim', code: '04', label: 'Termal Lab' },
+  { to: '/tamir', code: '05', label: 'Tamir' },
+  { to: '/iletisim', code: '06', label: 'İletişim' },
 ];
 
 export const Navbar: React.FC = () => {

@@ -49,11 +49,10 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
               {[
                 { to: '/', label: '01 Ana Sayfa' },
                 { to: '/magaza', label: '02 Mağaza' },
-                { to: '/toplama-pc', label: '03 PC Sihirbazı' },
-                { to: '/alim-satim', label: '04 Alım & Takas' },
-                { to: '/test-bakim', label: '05 Termal Lab' },
-                { to: '/tamir', label: '06 Tamir Servisi' },
-                { to: '/iletisim', label: '07 İletişim' },
+                { to: '/alim-satim', label: '03 Alım & Takas' },
+                { to: '/test-bakim', label: '04 Termal Lab' },
+                { to: '/tamir', label: '05 Tamir Servisi' },
+                { to: '/iletisim', label: '06 İletişim' },
               ].map((item) => (
                 <li key={item.to}>
                   <Link

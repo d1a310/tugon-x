@@ -3,9 +3,8 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   ArrowUpDown,
-  Cpu,
-  Filter,
   MessageCircle,
+  RefreshCw,
   Search,
   ShieldCheck,
   ShoppingBag,
@@ -13,7 +12,6 @@ import {
 } from 'lucide-react';
 import {
   buildWhatsAppUrl,
-  ItemCondition,
   StoreCategory,
   StoreProduct,
 } from '../data/siteData';
@@ -31,18 +29,9 @@ const CATEGORIES: ('Tümü' | StoreCategory)[] = [
   'Parça & Ekipman',
 ];
 
-const CONDITIONS: ('Tümü' | ItemCondition)[] = [
-  'Tümü',
-  'SIFIR',
-  'TESTLİ 2. EL',
-  'HİBRİT',
-  'REVİZYONLU',
-];
-
 export const StorePage: React.FC = () => {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<'Tümü' | StoreCategory>('Tümü');
-  const [condition, setCondition] = useState<'Tümü' | ItemCondition>('Tümü');
   const [onlyInStock, setOnlyInStock] = useState(false);
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc'>('featured');
   const [selectedProduct, setSelectedProduct] = useState<StoreProduct | null>(null);
@@ -53,7 +42,6 @@ export const StorePage: React.FC = () => {
     const q = search.trim().toLowerCase();
     const list = products.filter((p) => {
       if (category !== 'Tümü' && p.category !== category) return false;
-      if (condition !== 'Tümü' && p.condition !== condition) return false;
       if (onlyInStock && p.stockStatus === 'TÜKENDİ') return false;
       if (q) {
         const hay = `${p.name} ${p.shortSpec} ${p.code} ${p.category} ${p.badge}`.toLowerCase();
@@ -65,7 +53,7 @@ export const StorePage: React.FC = () => {
     if (sortBy === 'price-asc') return [...list].sort((a, b) => a.price - b.price);
     if (sortBy === 'price-desc') return [...list].sort((a, b) => b.price - a.price);
     return list;
-  }, [products, search, category, condition, onlyInStock, sortBy]);
+  }, [products, search, category, onlyInStock, sortBy]);
 
   return (
     <div className="min-h-screen pt-24 pb-20 sm:pt-28 lg:pt-36">
@@ -89,11 +77,11 @@ export const StorePage: React.FC = () => {
 
             <div className="flex flex-wrap items-center gap-2.5">
               <Link
-                to="/toplama-pc"
+                to="/alim-satim"
                 className="clip-notch-tr inline-flex items-center gap-2 border border-white/18 bg-black/55 px-5 py-3 font-poster text-sm font-bold tracking-[0.16em] text-[#F4F2EC] transition hover:border-[var(--accent)] hover:bg-[rgba(var(--accent-rgb),0.14)]"
               >
-                <Cpu className="h-4 w-4 text-[var(--accent)]" />
-                <span>KENDİ PC’Nİ TOPLA</span>
+                <RefreshCw className="h-4 w-4 text-[var(--accent)]" />
+                <span>ALIM &amp; TAKAS</span>
               </Link>
 
               <button
@@ -110,7 +98,7 @@ export const StorePage: React.FC = () => {
           {/* Swiss Precision Filter Console */}
           <div className="monolith-plate mt-10 space-y-4 p-4 sm:p-5">
             <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
-              <div className="relative lg:col-span-5">
+              <div className="relative lg:col-span-9">
                 <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#F4F2EC]/40" />
                 <input
                   type="text"
@@ -121,25 +109,7 @@ export const StorePage: React.FC = () => {
                 />
               </div>
 
-              <div className="flex items-center gap-1.5 overflow-x-auto lg:col-span-5">
-                <Filter className="h-4 w-4 shrink-0 text-[#F4F2EC]/40" />
-                {CONDITIONS.map((cond) => (
-                  <button
-                    key={cond}
-                    type="button"
-                    onClick={() => setCondition(cond)}
-                    className={`shrink-0 border px-3 py-2 font-mono text-[10px] font-semibold tracking-wider transition ${
-                      condition === cond
-                        ? 'border-[var(--accent)] bg-[var(--accent)] text-[#050506]'
-                        : 'border-white/12 bg-black/60 text-[#F4F2EC]/60 hover:border-white/30 hover:text-white'
-                    }`}
-                  >
-                    {cond}
-                  </button>
-                ))}
-              </div>
-
-              <div className="relative lg:col-span-2">
+              <div className="relative lg:col-span-3">
                 <ArrowUpDown className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#F4F2EC]/40" />
                 <select
                   value={sortBy}
@@ -241,15 +211,15 @@ export const StorePage: React.FC = () => {
             </p>
             <p className="mx-auto mt-2 max-w-lg text-sm text-[#F4F2EC]/60">
               Anlık Kayseri mağaza stokları ve güncel kur fiyatları için WhatsApp’tan doğrudan
-              sorabilir veya PC Toplama Sihirbazı ile kendi sistemini kurabilirsin.
+              sorabilir veya mevcut bilgisayarınız için Alım &amp; Takas teklifi alabilirsiniz.
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Link
-                to="/toplama-pc"
+                to="/alim-satim"
                 className="clip-notch-tr inline-flex items-center gap-2 bg-[var(--accent)] px-6 py-3 font-poster text-sm font-bold tracking-[0.14em] text-[#050506] transition hover:bg-[#F4F2EC]"
               >
-                <Cpu className="h-4 w-4" />
-                <span>PC SİHİRBAZI’NA GİT</span>
+                <RefreshCw className="h-4 w-4" />
+                <span>ALIM &amp; TAKAS</span>
               </Link>
               <a
                 href={buildWhatsAppUrl(
@@ -279,7 +249,6 @@ export const StorePage: React.FC = () => {
                 onClick={() => {
                   setSearch('');
                   setCategory('Tümü');
-                  setCondition('Tümü');
                   setOnlyInStock(false);
                 }}
                 className="bg-[var(--accent)] px-6 py-3 font-poster text-sm font-bold tracking-[0.16em] text-[#050506]"
@@ -308,7 +277,6 @@ export const StorePage: React.FC = () => {
                 featuredWide={
                   idx === 0 &&
                   category === 'Tümü' &&
-                  condition === 'Tümü' &&
                   !search.trim() &&
                   sortBy === 'featured'
                 }

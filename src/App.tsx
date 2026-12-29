@@ -13,7 +13,6 @@ import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
 import { StorePage } from './pages/StorePage';
-import { BuildPcPage } from './pages/BuildPcPage';
 import { TradePage } from './pages/TradePage';
 import { TestCarePage } from './pages/TestCarePage';
 import { RepairPage } from './pages/RepairPage';
@@ -25,7 +24,6 @@ const SITE_ORIGIN = 'https://www.tugonxgaming.com';
 const ROUTE_TITLES: Record<string, string> = {
   '/': 'TUGON-X BİLGİSAYAR | Kayseri Sıfır & 2. El Toplama PC, Alım-Satım, Test, Bakım & Tamir',
   '/magaza': 'Mağaza — Sıfır & 2. El Bilgisayar ve Donanım | TUGON-X BİLGİSAYAR Kayseri',
-  '/toplama-pc': 'PC Toplama Sihirbazı | TUGON-X BİLGİSAYAR Kayseri',
   '/alim-satim': 'Bilgisayar Alım, Satım & Takas | TUGON-X BİLGİSAYAR Kayseri',
   '/test-bakim': 'Stres Testi, Ekspertiz & Termal Bakım | TUGON-X BİLGİSAYAR Kayseri',
   '/tamir': 'Anakart, Ekran Kartı & Laptop Tamiri | TUGON-X BİLGİSAYAR Kayseri',
@@ -103,7 +101,7 @@ const AppShell: React.FC = () => {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/magaza" element={<StorePage />} />
-          <Route path="/toplama-pc" element={<BuildPcPage />} />
+          <Route path="/toplama-pc" element={<Navigate to="/magaza" replace />} />
           <Route path="/alim-satim" element={<TradePage />} />
           <Route path="/test-bakim" element={<TestCarePage />} />
           <Route path="/tamir" element={<RepairPage />} />
