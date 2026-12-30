@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, MessageCircle, Phone, ShoppingBag, X } from 'lucide-react';
+import { Instagram, Menu, MessageCircle, Phone, ShoppingBag, X } from 'lucide-react';
 import { TugonLogo } from './TugonLogo';
 import { useCart } from '../context/CartContext';
 import {
@@ -233,6 +233,19 @@ export const Navbar: React.FC = () => {
               </span>
             </button>
 
+            {BRAND.instagramUrl && (
+              <a
+                href={BRAND.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="TUGON-X Instagram"
+                title={`Instagram (${BRAND.instagramHandle})`}
+                className="hidden h-10 w-10 items-center justify-center border border-white/15 bg-white/[0.03] text-[#F4F2EC]/80 transition hover:border-[#E1306C]/70 hover:bg-[#E1306C]/15 hover:text-[#F472B6] sm:inline-flex"
+              >
+                <Instagram className="h-4 w-4" />
+              </a>
+            )}
+
             <a
               href={quickWhatsApp}
               target="_blank"
@@ -343,6 +356,17 @@ export const Navbar: React.FC = () => {
                 <MessageCircle className="h-4 w-4" />
                 <span>WHATSAPP YAZ</span>
               </a>
+              {BRAND.instagramUrl && (
+                <a
+                  href={BRAND.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="col-span-2 flex items-center justify-center gap-2 border border-[#E1306C]/45 bg-[#E1306C]/12 py-3 font-poster text-xs font-bold tracking-[0.16em] text-white transition hover:bg-[#E1306C]"
+                >
+                  <Instagram className="h-4 w-4 text-[#F472B6]" />
+                  <span>INSTAGRAM ({BRAND.instagramHandle})</span>
+                </a>
+              )}
             </div>
           </motion.div>
         )}

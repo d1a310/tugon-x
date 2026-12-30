@@ -11,8 +11,8 @@ export const BRAND = {
     'https://www.google.com/maps/search/?api=1&query=Tugon-x+Bilgisayar+Sahabiye+Mustafa+Kemal+Pasa+Bulvari+No+53+D+Kocasinan+Kayseri',
   mapsEmbedUrl:
     'https://maps.google.com/maps?q=Sahabiye+Mahallesi+Mustafa+Kemal+Pasa+Bulvari+No+53+Kocasinan+Kayseri&t=&z=16&ie=UTF8&iwloc=&output=embed',
-  instagramUrl: '',
-  instagramHandle: '',
+  instagramUrl: 'https://www.instagram.com/tugonxbilgisayar/',
+  instagramHandle: '@tugonxbilgisayar',
   phoneDisplay: '0551 512 95 27',
   phoneHref: 'tel:+905515129527',
   whatsappNumber: '905515129527',
